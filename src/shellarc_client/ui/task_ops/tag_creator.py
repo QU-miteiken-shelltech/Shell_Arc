@@ -18,12 +18,14 @@ class CustomTag(InlineExpressionExecutorMixin, QLabel):
 
     def __init__(self, 
                  title: str, 
+                 affiliated_container: MSK_Container,
                  base_color: Optional[str]="#16a085",
                  expression: Optional[str]=None, 
                  parent=None):
         self.title = title
         super().__init__(
             title, parent, 
+            affiliated_container=affiliated_container,
             base_color=base_color, 
             expression=expression
         )
@@ -36,7 +38,6 @@ class CustomTag(InlineExpressionExecutorMixin, QLabel):
             parent=self.parentWidget()
         ).exec()
         super().mouseDoubleClickEvent(event)
-        # keep last: the receiver rebuilds the UI, which deletes this tag
         if result == QDialog.DialogCode.Accepted:
             self.tag_changed_sig.emit()
 

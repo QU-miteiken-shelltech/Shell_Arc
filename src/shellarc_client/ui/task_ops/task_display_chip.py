@@ -84,6 +84,7 @@ class TaskDisplayChip(QWidget):
                 for tag_title, tag_config in mount_file_manager.get_tag_info(file_path=self.file_path).items():
                     new_tag = CustomTag(
                         title=tag_title,
+                        affiliated_container=self.affiliated_container,
                         base_color = tag_config.get("base_color", "#16a085"),
                         expression=tag_config.get("expression", None),
                         parent=self

@@ -21,11 +21,13 @@ else:
 class InlineExpressionExecutorMixin(_MixinBase):
     def __init__(self, 
                  *args,
+                 affiliated_container: MSK_Container,
                  base_color: Optional[str]="#16a085",
                  expression: Optional[str]=None,
                  **kwargs
                  ):
         super().__init__(*args, **kwargs)
+        self.affiliated_container = affiliated_container
         self.expression = expression
         self.base_color = base_color
         self.set_base()
@@ -35,13 +37,13 @@ class InlineExpressionExecutorMixin(_MixinBase):
     def eval_expressions(self):
         working_expression = self.expression
         try:
-            existing_properties = self.parentWidget().affiliated_container.get_existing_properties()
+            existing_properties = self.affiliated_container.get_existing_properties()
             existing_properties_dict: dict[str, MSK_Property] = { prop.prop_name : prop for prop in existing_properties }
             for prop_name in sorted([pname for pname in existing_properties_dict], key=len, reverse=True):
                 if working_expression:  
                     working_expression = working_expression.replace(
                         prop_name, 
-                        (f"self.parentWidget().affiliated_container.request_entity_from_str(prop_name=\"{prop_name}\", "
+                        (f"self.affiliated_container.request_entity_from_str(prop_name=\"{prop_name}\", "
                          f"type_name=\"{existing_properties_dict[prop_name].prop_type.type_name}\")"
                          ".address.value")
                     )
