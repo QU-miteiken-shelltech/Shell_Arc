@@ -10,3 +10,4 @@
 **/package-lock.json
 **/test.py
 test.py
+mypy_audit.txt

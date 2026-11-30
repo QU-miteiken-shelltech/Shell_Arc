@@ -88,6 +88,7 @@ class TaskDisplayChip(QWidget):
                         expression=tag_config.get("expression", None),
                         parent=self
                     )
+                    new_tag.tag_changed_sig.connect(self.refresh_master)
                     self.custom_tag_lo.addWidget(new_tag)
             self.custom_tag_lo.addStretch()
             chip_lo.addLayout(self.custom_tag_lo)
@@ -193,8 +194,10 @@ class TaskDisplayChip(QWidget):
     def add_tag(self):
         result = TagCreatorDialog(parent=self).exec()
         if result == QDialog.DialogCode.Accepted:
-            if self.master_ui_widget is None:
-                return
+            self.refresh_master()
+
+    def refresh_master(self):
+        if self.master_ui_widget is not None:
             self.master_ui_widget.build_ui()
     
     def file_hyperlink_clicked_callback(self, file_path: str):

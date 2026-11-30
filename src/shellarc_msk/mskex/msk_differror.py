@@ -10,3 +10,7 @@ class MSKDiff_NonComparableError(MSKDiffError):
 class MSKDiff_SettingsContradictionError(MSKDiffError):
     def __init__(self, msg: str):
         super().__init__(msg)
+
+class MSKDiff_InsufficientConfigError(MSKDiffError):
+    def __init__(self, msg: str):
+        super().__init__(msg)

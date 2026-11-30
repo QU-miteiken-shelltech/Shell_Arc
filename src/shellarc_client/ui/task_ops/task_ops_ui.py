@@ -24,10 +24,7 @@ class TaskOpsUi(QWidget):
         self.setLayout(self.lo)
 
     def build_ui(self):
-        while self.lo.count():
-            widget = self.lo.takeAt(0).widget()
-            if widget is not None:
-                widget.deleteLater()
+        self._clear_layout(self.lo)
 
         scan_lo = QHBoxLayout()
         scan_lo.addStretch()
@@ -114,6 +111,16 @@ class TaskOpsUi(QWidget):
 
         group_splitter.setSizes([1, 1, 1])
         self.lo.addWidget(group_splitter)
+
+    def _clear_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget() is not None:
+                item.widget().hide()
+                item.widget().deleteLater()
+            elif item.layout() is not None:
+                self._clear_layout(item.layout())
+                item.layout().deleteLater()
 
     def scan_mount_dir(self):
         mount_info = mount_file_manager.scan_mounted_dir()

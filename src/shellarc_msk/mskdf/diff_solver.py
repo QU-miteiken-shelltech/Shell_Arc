@@ -1,8 +1,9 @@
 import mmap
-from typing import Literal, Optional
+from typing import Literal, Optional, Callable
 
 from shellarc_msk.mskex.msk_differror import (
-    MSKDiff_NonComparableError, MSKDiff_SettingsContradictionError
+    MSKDiff_NonComparableError, MSKDiff_SettingsContradictionError,
+    MSKDiff_InsufficientConfigError
 )
 from shellarc_msk.mskex.msk_objerror import MSKObject_FormatError
 
@@ -10,9 +11,11 @@ class MSKDF_DiffSolver:
     def __init__(self, 
                  ours: bytearray | mmap.mmap, 
                  theirs: bytearray,
+                 previous_checked: int,
                  chunk_size: Optional[int]=None):
         self.ours = ours
         self.theirs = theirs
+        self.previous_checked = previous_checked
         self.chunk_size = chunk_size
 
     def identity_diff(self) -> bool:
@@ -20,7 +23,7 @@ class MSKDF_DiffSolver:
 
     def parallel_diff(
             self,
-            ignore_exceeding: Optional[Literal["ours", "theirs"]] = None
+            ignore_exceeding: Optional[Literal["ours", "theirs", "both"]] = None
             ) -> list[tuple[bytes, bytes]]:
         if self.chunk_size is None:
             raise MSKDiff_NonComparableError(
@@ -29,15 +32,18 @@ class MSKDF_DiffSolver:
         
         our_len = len(self.ours)
         their_len = len(self.theirs)
+        if our_len < self.previous_checked or their_len < self.previous_checked:
+            raise MSKDiff_SettingsContradictionError(
+                msg="Current binary file length must not be smaller than the previous checked offset"
+            )
         if our_len % self.chunk_size != 0 or their_len % self.chunk_size != 0:
             raise MSKObject_FormatError("Binary data length invalid")
         if our_len != their_len:
-            if (ignore_exceeding is None or
-                (our_len < their_len and ignore_exceeding == "ours") or
-                (our_len > their_len and ignore_exceeding == "theirs")):
+            if ((our_len > self.previous_checked and ignore_exceeding == "theirs") or
+                (their_len > self.previous_checked and ignore_exceeding == "ours")):
                 raise MSKDiff_SettingsContradictionError(msg="Ignoring policy offended")
-        iterable_len = min(our_len, their_len)
 
+        iterable_len = self.previous_checked
         mv_ours = memoryview(self.ours)[: iterable_len]
         mv_theirs = memoryview(self.theirs)[: iterable_len]
         diffs = []
@@ -66,30 +72,51 @@ class MSKDF_DiffSolver:
 
     def excessive_diff(
             self,
-            exceeding: Literal["ours", "theirs"]="ours"
+            exceeding: Literal["ours", "theirs", "both"]="ours",
+            conflict_solver: Optional[Callable]=None
             ) -> list[bytes] | bytearray:
+        if exceeding == "both" and conflict_solver is None:
+            raise MSKDiff_InsufficientConfigError(
+                msg="A callable conflict solver method is needed to solver multiple exceeding pairs"
+            )
+        
         our_len = len(self.ours)
         their_len = len(self.theirs)
+        if our_len < self.previous_checked or their_len < self.previous_checked:
+            raise MSKDiff_SettingsContradictionError(
+                msg="Current binary file length must not be smaller than the previous checked offset"
+            )
+        if our_len == their_len:
+            return []
+        
+        if ((our_len > self.previous_checked and exceeding == "theirs") or
+            (their_len > self.previous_checked and exceeding == "ours")):
+            raise MSKDiff_SettingsContradictionError(
+                msg="Exceeding target mismatch"
+            )
         if (self.chunk_size is not None and
             (our_len % self.chunk_size != 0 or their_len % self.chunk_size != 0)):
             raise MSKDiff_SettingsContradictionError(
                 msg="Binary data length not eqial while chunk size is fixed"
             )
-        if ((exceeding == "ours" and our_len < their_len) or
-            (exceeding == "theirs" and their_len < our_len)):
-            raise MSKDiff_SettingsContradictionError(
-                msg="Exceeding target mismatch"
-            )
-        if our_len == their_len:
-            return []
         
-        exceeding_start = min(our_len, their_len)
-        ba = self.ours[exceeding_start :] if exceeding == "ours" else self.theirs[exceeding_start :]
-        return (
-            [bytes(ba[i : i + self.chunk_size]) 
-             for i in range(0, len(ba), self.chunk_size)] 
-             if self.chunk_size is not None 
-             else ba
-        )
-
-    
+        exceeding_start = self.previous_checked
+        if (exceeding != "both" or
+            our_len == self.previous_checked or their_len == self.previous_checked):
+            ba = self.ours[exceeding_start :] if exceeding == "ours" else self.theirs[exceeding_start :]
+            return (
+                [bytes(ba[i : i + self.chunk_size]) 
+                for i in range(0, len(ba), self.chunk_size)] 
+                if self.chunk_size is not None 
+                else ba
+            )
+        else:
+            ba = self.ours[exceeding_start :] + self.theirs[exceeding_start :]
+            bytes_list = (
+                [bytes(ba[i : i + self.chunk_size]) 
+                for i in range(0, len(ba), self.chunk_size)] 
+                if self.chunk_size is not None 
+                else ba
+            )
+            return conflict_solver(bytes_list)
+        
