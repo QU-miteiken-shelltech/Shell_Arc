@@ -22,9 +22,16 @@ dependencies = [
 module-name = [
     "shellarc_msk",
     "shellarc_client",
-    "shellarc_devkit"
+    "shellarc_devkit",
+    "shellarc_engine",
+    "shellarc_editor"
 ]
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+]
