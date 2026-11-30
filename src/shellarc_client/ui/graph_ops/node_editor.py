@@ -7,18 +7,19 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QPalette, QPen, QColor, 
-    QBrush
+    QBrush, QFont
 )
 from PySide6.QtWidgets import (
     QApplication, QGraphicsItem, QGraphicsScene,
     QGraphicsEllipseItem, QGraphicsRectItem, QGraphicsLineItem,
-    QGraphicsSimpleTextItem
+    QGraphicsSimpleTextItem, QDialog
 )
 
 from shellarc_msk.mskdn.metanode import MSKDN_Metanode
 from shellarc_msk.mskdn.node import MSKDN_VNode
 from shellarc_msk.mskdn.directional_edge import MSKDN_DirectionalEdge
 from shellarc_client.ui.graph_ops.property_editors import NodePropertyEditor, WirePropertyEditor
+from shellarc_client.ui.editor_ops.expr_editor import InlineExpressionExecutorMixin
 
 
 class MSKDN_PortWidget(QGraphicsEllipseItem):
@@ -58,7 +59,7 @@ class MSKDN_PortWidget(QGraphicsEllipseItem):
             super().mousePressEvent(event)
 
 
-class MSKDN_NodeWidget(QGraphicsRectItem):
+class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
     WIDTH = 140
     HEIGHT = 65
 
@@ -67,26 +68,61 @@ class MSKDN_NodeWidget(QGraphicsRectItem):
                  input_num: int = 1,
                  output_num: int = 1
                  ):
-        QGraphicsRectItem.__init__(self)
+        super().__init__(
+            affiliated_container=metanode,
+            base_color=QApplication.palette().base().color().name(QColor.NameFormat.HexArgb)
+        )
         self.metanode = metanode
         self.input_num = input_num
         self.output_num = output_num
         self.inputs: list[MSKDN_PortWidget] = []
         self.outputs: list[MSKDN_PortWidget] = []
-        self.setBrush(QApplication.palette().base())
         self.setFlags(
             QGraphicsItem.GraphicsItemFlag.ItemIsMovable
             | QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
         )
-        self.title = QGraphicsSimpleTextItem(self.metanode.get_prim_node().address.value, self)
-        font = self.title.font()
+        self.title = QGraphicsSimpleTextItem(self)
+        self._reset_title()
+        self.relayout()
+
+    def _reset_title(self):
+        font = QFont()
         font.setPointSize(20)
         self.title.setFont(font)
+        self.title.setBrush(QApplication.palette().text())
+        self.set_text(self.metanode.get_prim_node().address.value)
+
+    def _center_title(self):
         self.title.setPos(
             (self.WIDTH  - self.title.boundingRect().width()) / 2,
             (self.HEIGHT - self.title.boundingRect().height()) / 2
         )
-        self.relayout()
+
+    # ---- expression functions (the mixin's versions use style sheets, which a graphics item has not)
+    def set_base(self):
+        self.setBrush(QColor(self.base_color))
+        self.setPen(QPen())
+        if hasattr(self, "title"):      # not yet there while the mixin initialises
+            self._reset_title()
+
+    def set_color(self, hex_code: str):
+        self.setBrush(QColor(hex_code))
+
+    def set_fontcolor(self, hex_code: str):
+        self.title.setBrush(QColor(hex_code))
+
+    def set_text(self, text: str):
+        self.title.setText(text)
+        self._center_title()
+
+    def set_fontsize(self, fontsize: int):
+        font = self.title.font()
+        font.setPixelSize(fontsize)
+        self.title.setFont(font)
+        self._center_title()
+
+    def set_padding(self, fontsize: int):
+        print("set_padding is not supported on graph nodes")
 
     def set_port_counts(self, input_num: int, output_num: int):
         self.input_num = input_num
@@ -124,7 +160,12 @@ class MSKDN_NodeWidget(QGraphicsRectItem):
 
     def mouseDoubleClickEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            NodePropertyEditor(node_widget=self).exec()
+            dialog = NodePropertyEditor(node_widget=self)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                self.expression = dialog.expr_widget.expression_editor.toPlainText()
+                self.base_color = dialog.expr_widget.base_color
+                self.set_base()
+                self.eval_expressions()
         super().mouseDoubleClickEvent(event)
 
     def itemChange(self, change, value):

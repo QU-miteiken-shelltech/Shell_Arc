@@ -57,6 +57,7 @@ class TagCreatorDialog(QDialog):
 
         dialog_lo = QVBoxLayout()
         self.expr_editor = InlineExpressionEditor(
+            affiliated_container=self.affiliated_container,
             has_title=True,
             title=self.title,
             expression=self.expression,

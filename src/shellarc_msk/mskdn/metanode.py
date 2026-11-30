@@ -5,6 +5,7 @@ from collections import UserList
 from shellarc_msk.mskdn.node import MSKDN_VNode
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.container_obj import MSK_Container
+from shellarc_msk.mskob.property_obj import MSK_Property
 
 class MSKDN_Metanode(UserList[MSKDN_VNode]):
     def __init__(self, 
@@ -26,6 +27,25 @@ class MSKDN_Metanode(UserList[MSKDN_VNode]):
             if isinstance(entity, MSK_Entity)
         ]
         return cls(iterable=vnodes_from_container)
+
+    def get_existing_properties(
+            self,
+            get_name: bool=False
+            ) -> list[MSK_Property] | list[str]:
+        if get_name:
+            return [vnode.prop.prop_name for vnode in self]
+        return [vnode.prop for vnode in self]
+
+    def request_entity_from_str(self,
+                                prop_name: str,
+                                type_name: str
+                                ) -> MSK_Entity:
+        for vnode in self:
+            if (vnode.prop.prop_name == prop_name and
+                vnode.prop.prop_type.type_name == type_name):
+                return vnode.entity
+        # absent property reads as null
+        return MSK_Entity(entity_chunk=None)
 
     def _validate(self, object):
         if not isinstance(object, MSKDN_VNode):

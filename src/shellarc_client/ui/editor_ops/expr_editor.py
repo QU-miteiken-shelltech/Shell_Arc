@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt, QStringListModel
 
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.property_obj import MSK_Property
+from shellarc_msk.mskdn.metanode import MSKDN_Metanode
 
 if TYPE_CHECKING:
     _MixinBase = QWidget
@@ -21,7 +22,7 @@ else:
 class InlineExpressionExecutorMixin(_MixinBase):
     def __init__(self, 
                  *args,
-                 affiliated_container: MSK_Container,
+                 affiliated_container: MSK_Container | MSKDN_Metanode,
                  base_color: Optional[str]="#16a085",
                  expression: Optional[str]=None,
                  **kwargs
@@ -128,6 +129,7 @@ class CompletionPlainTextEdit(QPlainTextEdit):
 
 class InlineExpressionEditor(QWidget):
     def __init__(self, 
+                 affiliated_container: MSK_Container | MSKDN_Metanode,
                  has_title: bool=True,
                  title: Optional[str]=None, 
                  expression: Optional[str]=None, 
@@ -136,7 +138,7 @@ class InlineExpressionEditor(QWidget):
                  parent=None):
         super().__init__(parent=parent)
         print(self.parentWidget());print("***")
-        self.affiliated_container: MSK_Container = self.parentWidget().affiliated_container
+        self.affiliated_container = affiliated_container
         self.title = title
         self.expression = expression
         self.target_parent = target_parent

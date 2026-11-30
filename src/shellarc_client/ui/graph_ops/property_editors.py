@@ -11,7 +11,8 @@ from PySide6.QtGui import QMouseEvent
 
 if TYPE_CHECKING:
     from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeWidget
-from shellarc_client.ui.graph_ops.block_expression_editor import ExpressionBlockLabel, BlockyExpressionEditor
+from shellarc_client.ui.graph_ops.block_expression_editor import ExpressionBlockLabel
+from shellarc_client.ui.editor_ops.expr_editor import InlineExpressionEditor
 
 
 class NodePropertyEditor(QDialog):
@@ -40,13 +41,19 @@ class NodePropertyEditor(QDialog):
 
         dialog_lo.addLayout(metanode_view_lo)
 
-        blocky_expression_lo = QVBoxLayout()
-        blocky_expression_editor = BlockyExpressionEditor()
-        blocky_expression_lo.addWidget(blocky_expression_editor)
-        blocky_expression_editor.set_operations(
-            {"node color to": "node_widget.colorize_block(__CUSTOM__)"}
+        expr_lo = QVBoxLayout()
+        self.expr_widget = InlineExpressionEditor(
+            affiliated_container=self.metanode,
+            has_title=False,
+            expression=node_widget.expression,
+            base_color=node_widget.base_color,
+            parent=self
         )
-        dialog_lo.addLayout(blocky_expression_lo)
+        expr_lo.addWidget(self.expr_widget)
+        confirm_btn = QPushButton("Confirm")
+        confirm_btn.clicked.connect(self.accept)
+        expr_lo.addWidget(confirm_btn)
+        dialog_lo.addLayout(expr_lo)
         
         self.setLayout(dialog_lo)
 
