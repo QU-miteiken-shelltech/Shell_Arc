@@ -14,3 +14,7 @@ class MSKDiff_SettingsContradictionError(MSKDiffError):
 class MSKDiff_InsufficientConfigError(MSKDiffError):
     def __init__(self, msg: str):
         super().__init__(msg)
+
+class MSKDiff_DataCorruptionError(MSKDiffError):
+    def __init__(self, msg: str):
+        super().__init__(msg)

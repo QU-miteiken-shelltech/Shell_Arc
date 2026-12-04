@@ -86,7 +86,7 @@ class MSKDF_DiffSolver:
             raise MSKDiff_SettingsContradictionError(
                 msg="Current binary file length must not be smaller than the previous checked offset"
             )
-        if our_len == their_len:
+        if our_len - self.previous_checked  == their_len - self.previous_checked == 0:
             return []
         
         if ((our_len > self.previous_checked and exceeding == "theirs") or
@@ -111,12 +111,20 @@ class MSKDF_DiffSolver:
                 else ba
             )
         else:
-            ba = self.ours[exceeding_start :] + self.theirs[exceeding_start :]
-            bytes_list = (
-                [bytes(ba[i : i + self.chunk_size]) 
-                for i in range(0, len(ba), self.chunk_size)] 
-                if self.chunk_size is not None 
-                else ba
-            )
-            return conflict_solver(bytes_list)
+            if self.chunk_size is None:
+                return self.ours[exceeding_start :] + self.theirs[exceeding_start :]
+            ours_ba = self.ours[exceeding_start :]
+            theirs_ba = self.theirs[exceeding_start :]
+            bytes_dict : dict[Literal["ours", "theirs"], list[bytes]] = {
+                "ours": [
+                    bytes(ours_ba[i : i + self.chunk_size]) 
+                    for i in range(0, len(ours_ba), self.chunk_size)
+                ],
+                "theirs": [
+                    bytes(theirs_ba[i : i + self.chunk_size]) 
+                    for i in range(0, len(theirs_ba), self.chunk_size)
+                ]
+            }
+            return conflict_solver(bytes_dict)
+        
         

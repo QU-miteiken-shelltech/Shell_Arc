@@ -14,4 +14,6 @@ mypy_audit.txt
 
 *.diff
 workflows/**
+workflows_claude/**
 src/shellarc_editor/**
+index.html

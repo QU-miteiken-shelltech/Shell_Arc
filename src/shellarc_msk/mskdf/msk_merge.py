@@ -1,4 +1,5 @@
 import shutil
+from typing import Literal
 from collections import defaultdict
 
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
@@ -49,11 +50,13 @@ def merge_container_coll(field_name: str,
     ]
     print("[msk_merge] calculating excessive differences")
 
-    def conflict_solver(bytes_list: list[bytes]):
-        comparison_hash : dict[bytes, list[bytes]] = defaultdict(list)
-        for bytes_item in bytes_list:
-            bytes_prefix = bytes_item[:36]
-            comparison_hash[bytes_prefix].append(bytes_item)
+    def conflict_solver(bytes_dict: dict[Literal["ours", "theirs"], list[bytes]]):
+        ours_prefices = [b[: 32] for b in bytes_dict["ours"]]
+        rtn = bytes_dict["ours"]
+        for b in bytes_dict["theirs"]:
+             if b[: 32] not in ours_prefices:
+                  rtn.append(b)
+        return rtn
     excessive_diffs = container_bin_diff_solver.excessive_diff(
         exceeding="both",
         conflict_solver=conflict_solver
