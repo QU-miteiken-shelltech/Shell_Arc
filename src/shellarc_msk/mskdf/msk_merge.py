@@ -1,4 +1,5 @@
 import shutil
+from collections import defaultdict
 
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_msk.mskut.on_ram_data import MSKUT_OnRamData, MSKUT_OnRamMmap, MSKUT_OnRamTmpData
@@ -10,7 +11,8 @@ from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 def merge_container_coll(field_name: str,
                          incoming_container_bin: bytearray,
                          incoming_address_bin: bytearray,
-                         incoming_address_offset_bin: bytearray
+                         incoming_address_offset_bin: bytearray,
+                         previous_checked: int
                          ) -> int:
     # return 0: have diff / 1: no diff
     print(f"[msk_merge] start: field_name={field_name}")
@@ -26,6 +28,7 @@ def merge_container_coll(field_name: str,
     container_bin_diff_solver = MSKDF_DiffSolver(
         ours=MSKUT_OnRamMmap.container_bins[field_name],
         theirs=incoming_container_bin,
+        previous_checked=previous_checked,
         chunk_size=48
     )
     print("[msk_merge] checking for differences")
@@ -37,16 +40,23 @@ def merge_container_coll(field_name: str,
     MSKUT_OnRamTmpData.adress_offset_bin = incoming_address_offset_bin
     print("[msk_merge] calculating parallel differences")
     parallel_diffs = container_bin_diff_solver.parallel_diff(
-        ignore_exceeding="theirs"
+        ignore_exceeding="both"
     )
     print(f"[msk_merge] parallel differences found: {len(parallel_diffs)}")
     parallel_diff_entities = [
-        MSK_Entity(entity_chunk=b[1], on_ram_data_cls=MSKUT_OnRamTmpData) 
+        MSK_Entity(entity_chunk=b[0], on_ram_data_cls=MSKUT_OnRamTmpData) 
         for b in parallel_diffs
     ]
     print("[msk_merge] calculating excessive differences")
+
+    def conflict_solver(bytes_list: list[bytes]):
+        comparison_hash : dict[bytes, list[bytes]] = defaultdict(list)
+        for bytes_item in bytes_list:
+            bytes_prefix = bytes_item[:36]
+            comparison_hash[bytes_prefix].append(bytes_item)
     excessive_diffs = container_bin_diff_solver.excessive_diff(
-        exceeding="theirs"
+        exceeding="both",
+        conflict_solver=conflict_solver
     )
     print(f"[msk_merge] excessive differences found: {len(excessive_diffs)}")
     excessive_diff_entities = [

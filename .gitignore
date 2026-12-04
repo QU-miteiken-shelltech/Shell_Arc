@@ -11,3 +11,7 @@
 **/test.py
 test.py
 mypy_audit.txt
+
+*.diff
+workflows/**
+src/shellarc_editor/**
