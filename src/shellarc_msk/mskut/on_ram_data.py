@@ -6,6 +6,9 @@ from typing import Optional
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 
 class MSKUT_OnRamData:
+    # True: the tables live only in memory. MSK objects using this class never read them from
+    # the local files and never write them back (see MSK_Address).
+    on_memory_only : bool = False
     # adress / property / type are append-only: kept as bytearray so that += does not copy
     adress_bin : Optional[bytearray] = None
     adress_offset_bin : Optional[bytearray] = None
@@ -21,6 +24,9 @@ class MSKUT_OnRamData:
 
 
 class MSKUT_OnRamTmpData:
+    # Holds the tables of the other side (theirs) during a pull. They are not the local files:
+    # they are set by the caller, changed in memory only, and never written to the local files.
+    on_memory_only : bool = True
     adress_bin : Optional[bytearray] = None
     adress_offset_bin : Optional[bytearray] = None
     field_bin : Optional[bytes] = None

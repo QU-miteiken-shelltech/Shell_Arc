@@ -7,7 +7,9 @@ from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.type_obj import MSK_Type 
 from shellarc_msk.mskcc.msk_objcache import mskcc_object_cache
-from shellarc_msk.mskex.msk_objerror import MSKObject_FormatError, MSKObject_NoneCreationError
+from shellarc_msk.mskex.msk_objerror import (
+    MSKObject_FormatError, MSKObject_NoneCreationError, MSKObject_ExistenceError
+)
 
 class MSK_Address:
     def __init__(self,
@@ -40,6 +42,23 @@ class MSK_Address:
         else:
             allow_make = False
         
+        if getattr(self.on_ram_data_cls, "on_memory_only", False):
+            self._prepare_on_memory_tables()
+        else:
+            self._prepare_file_tables()
+
+
+        my_adress = self._search_target_adress(
+            target_adress_index=self.adress_index if adress_index is None else adress_index,
+            allow_make=allow_make
+        )
+        self.adress_index = my_adress[0]
+        self.type = my_adress[1]
+        self.value = my_adress[2]
+
+
+    def _prepare_file_tables(self) -> None:
+        # the local tables: read from the local files once, written back on every new address
         mskfs_pathsolver = MSKUT_PathSolver()
 
         self.adress_bin_file = mskfs_pathsolver.mskfs_space / ".msk_adress"
@@ -64,16 +83,28 @@ class MSK_Address:
                     "(made by an older format?)"
                 )
             self.on_ram_data_cls.adress_offset_bin = offset_bin
-  
 
-        my_adress = self._search_target_adress(
-            target_adress_index=self.adress_index if adress_index is None else adress_index,
-            allow_make=allow_make
-        )
-        self.adress_index = my_adress[0]
-        self.type = my_adress[1]
-        self.value = my_adress[2]
-
+    def _prepare_on_memory_tables(self) -> None:
+        # tables that live only in memory (e.g. theirs during a pull): they must have been set by
+        # the caller. Never fall back to the local files: that would mix our tables into theirs.
+        # no adress_bin_file / adress_offset_file: _append_binaries writes nothing for these tables
+        if self.on_ram_data_cls.adress_bin is None or self.on_ram_data_cls.adress_offset_bin is None:
+            raise MSKObject_ExistenceError(
+                msg=f"Address tables of {self.on_ram_data_cls.__name__} are not set"
+            )
+        # appended in place (+=, slice assignment): a bytes object given by the caller is copied once
+        if not isinstance(self.on_ram_data_cls.adress_bin, bytearray):
+            self.on_ram_data_cls.adress_bin = bytearray(self.on_ram_data_cls.adress_bin)
+        if not isinstance(self.on_ram_data_cls.adress_offset_bin, bytearray):
+            self.on_ram_data_cls.adress_offset_bin = bytearray(self.on_ram_data_cls.adress_offset_bin)
+        if len(self.on_ram_data_cls.adress_offset_bin) == 0:
+            # an empty table (as the local file gets on creation): one page of empty slots
+            self.on_ram_data_cls.adress_offset_bin += b'\x00' * (120000 * 8)
+        if len(self.on_ram_data_cls.adress_offset_bin) % (120000 * 8) != 0:
+            raise MSKObject_FormatError(
+                msg=f"Address offset table of {self.on_ram_data_cls.__name__} "
+                "is not a whole number of pages"
+            )
 
     @mskcc_object_cache(source=lambda self: self.on_ram_data_cls.adress_bin)
     def _search_target_adress(self,
@@ -185,6 +216,8 @@ class MSK_Address:
                          appended_adress_bytes: bytes, 
                          offset_bin: bytes
                          ) -> None:
+        if getattr(self.on_ram_data_cls, "on_memory_only", False):
+            return  # the in-memory tables were already updated by _make_new_adress
         with open(self.adress_bin_file, "ab") as f:
             f.write(appended_adress_bytes)
         with open(self.adress_offset_file, "wb") as f:

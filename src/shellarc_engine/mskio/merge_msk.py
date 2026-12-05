@@ -59,6 +59,8 @@ def pull_container_coll(field_name: str,
     # pull, the local container is theirs + rows only ours has, and those extra rows are on the
     # remote only once they are uploaded. Recording the local length would let previous_checked
     # run past the remote when the upload does not happen or fails.
+    # After the call, MSKUT_OnRamTmpData holds the address tables to upload (theirs + addresses
+    # only ours has). The caller uploads them and clears them (MSKUT_OnRamTmpData.clear_all()).
     previous_checked = resolve_previous_checked(field_name)
     print(f"[merge_msk] previous_checked={previous_checked}")
     result = msk_merge.pull_container_coll(

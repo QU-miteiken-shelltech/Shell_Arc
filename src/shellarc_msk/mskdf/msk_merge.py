@@ -18,6 +18,9 @@ def pull_container_coll(field_name: str,
                         previous_checked: int
                         ) -> int:
     # return 0: have diff / 1: no diff
+    # MSKUT_OnRamTmpData: set here to theirs address tables, and after the pull it holds
+    # theirs + the addresses only ours has (the address tables to upload). It is NOT cleared here:
+    # the caller uploads it and then calls MSKUT_OnRamTmpData.clear_all() (also on failure).
     print(f"[msk_merge] start: field_name={field_name}")
     mskfs_pathsolver = MSKUT_PathSolver()
     backup_dir = mskfs_pathsolver.mskfs_backup
@@ -50,13 +53,14 @@ def pull_container_coll(field_name: str,
         previous_checked=previous_checked,
         chunk_size=48
     )
+    # set before the identity check: with no difference, theirs tables are still what is uploaded
+    MSKUT_OnRamTmpData.adress_bin = incoming_address_bin
+    MSKUT_OnRamTmpData.adress_offset_bin = incoming_address_offset_bin
+
     print("[msk_merge] checking for differences")
     if container_bin_diff_solver.identity_diff():
         print("[msk_merge] no differences found")
         return 1
-    
-    MSKUT_OnRamTmpData.adress_bin = incoming_address_bin
-    MSKUT_OnRamTmpData.adress_offset_bin = incoming_address_offset_bin
 
     print("[msk_merge] calculating parallel differences")
     parallel_diffs = container_bin_diff_solver.parallel_diff(
@@ -111,9 +115,7 @@ def pull_container_coll(field_name: str,
             adress_value=entity.address.value,
             on_ram_data_cls=MSKUT_OnRamTmpData
         )
-    print("[msk_merge] clearing temporary data")
-    MSKUT_OnRamTmpData.clear_all()
-    print("[msk_merge] merge complete")
+    print("[msk_merge] merge complete (temporary data left for the caller to upload and clear)")
     return 0
 
 
