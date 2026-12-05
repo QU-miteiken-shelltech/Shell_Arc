@@ -46,3 +46,34 @@ def merge_container_coll(field_name: str,
     )
     print(f"[merge_msk] merge record updated: field_name={field_name}")
     return result
+
+
+def pull_container_coll(field_name: str,
+                        incoming_container_bin: bytearray,
+                        incoming_address_bin: bytearray,
+                        incoming_address_offset_bin: bytearray
+                        ) -> int:
+    # Decides previous_checked from client_config.json, runs msk_merge.pull_container_coll,
+    # and on success records the pull datetime and the checked length there.
+    # The checked length is the length of THEIRS (the remote container as downloaded): after the
+    # pull, the local container is theirs + rows only ours has, and those extra rows are on the
+    # remote only once they are uploaded. Recording the local length would let previous_checked
+    # run past the remote when the upload does not happen or fails.
+    previous_checked = resolve_previous_checked(field_name)
+    print(f"[merge_msk] previous_checked={previous_checked}")
+    result = msk_merge.pull_container_coll(
+        field_name=field_name,
+        incoming_container_bin=incoming_container_bin,
+        incoming_address_bin=incoming_address_bin,
+        incoming_address_offset_bin=incoming_address_offset_bin,
+        previous_checked=previous_checked
+    )
+    ReadClientConfig.write_config_item(
+        {
+            "last_merged_at": datetime.now(timezone.utc).isoformat(),
+            "checked_length": len(incoming_container_bin),
+        },
+        "msk_merge", field_name
+    )
+    print(f"[merge_msk] pull record updated: field_name={field_name}")
+    return result

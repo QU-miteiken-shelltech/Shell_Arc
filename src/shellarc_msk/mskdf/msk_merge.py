@@ -1,3 +1,4 @@
+import os
 import shutil
 from typing import Literal
 from collections import defaultdict
@@ -8,6 +9,118 @@ from shellarc_msk.mskdf.diff_solver import MSKDF_DiffSolver
 from shellarc_msk.mskob.adress_obj import MSK_Address
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
+
+
+def pull_container_coll(field_name: str,
+                        incoming_container_bin: bytearray,
+                        incoming_address_bin: bytearray,
+                        incoming_address_offset_bin: bytearray,
+                        previous_checked: int
+                        ) -> int:
+    # return 0: have diff / 1: no diff
+    print(f"[msk_merge] start: field_name={field_name}")
+    mskfs_pathsolver = MSKUT_PathSolver()
+    backup_dir = mskfs_pathsolver.mskfs_backup
+    print("[msk_merge] creating backups")
+    container_path = mskfs_pathsolver.mskfs_space / f".msk_container_{field_name}"
+    adress_path = mskfs_pathsolver.mskfs_space / ".msk_adress"
+    adress_offset_path = mskfs_pathsolver.mskfs_space / ".msk_adress_offset"
+    for src_file in [container_path, adress_path, adress_offset_path]:
+           shutil.copy2(src=src_file, dst=backup_dir)
+    print("[msk_merge] backups created")
+
+    print("[msk_merge] swapping theirs in as the local container")
+    ours_container_bin = bytearray(MSKUT_OnRamMmap.container_bins[field_name])
+    tmp_path = container_path.with_name(container_path.name + ".merging")
+    tmp_path.write_bytes(bytes(incoming_container_bin))
+    os.replace(tmp_path, container_path)
+    MSKUT_OnRamData.container_index_table.clear()  # row numbers belong to the old file
+    old_map = MSKUT_OnRamMmap.container_bins.pop(field_name, None)
+    if hasattr(old_map, "close"):
+        try:
+            old_map.close()
+        except BufferError as e:
+            print(f"[msk_merge] old mmap left open: {e}")
+    MSKUT_OnRamMmap.register(field_name=field_name, filepath=container_path)
+    print("[msk_merge] swapped")
+
+    container_bin_diff_solver = MSKDF_DiffSolver(
+        ours=ours_container_bin,
+        theirs=incoming_container_bin,
+        previous_checked=previous_checked,
+        chunk_size=48
+    )
+    print("[msk_merge] checking for differences")
+    if container_bin_diff_solver.identity_diff():
+        print("[msk_merge] no differences found")
+        return 1
+    
+    MSKUT_OnRamTmpData.adress_bin = incoming_address_bin
+    MSKUT_OnRamTmpData.adress_offset_bin = incoming_address_offset_bin
+
+    print("[msk_merge] calculating parallel differences")
+    parallel_diffs = container_bin_diff_solver.parallel_diff(
+        ignore_exceeding="both"
+    )
+    print(f"[msk_merge] parallel differences found: {len(parallel_diffs)}")
+    parallel_diff_entities = [
+        MSK_Entity(entity_chunk=b[1], on_ram_data_cls=MSKUT_OnRamTmpData) 
+        for b in parallel_diffs
+    ]
+    print("[msk_merge] calculating excessive differences")
+
+    def conflict_solver(
+            bytes_dict: dict[Literal["ours", "theirs"], list[bytes]]
+        ) -> dict[Literal["ours", "theirs"], list[bytes]]:
+        theirs_prefices = [b[: 32] for b in bytes_dict["theirs"]]
+        rtn = { "theirs" : bytes_dict["theirs"], "ours" : [] }
+        for b in bytes_dict["ours"]:
+             if b[: 32] not in theirs_prefices:
+                  rtn["ours"].append(b)
+        return rtn
+    excessive_diffs = container_bin_diff_solver.excessive_diff(
+        exceeding="both",
+        conflict_solver=conflict_solver
+    )
+    print(f"[msk_merge] excessive differences found: {len(excessive_diffs)}")
+    excessive_diff_entities_ours = [
+        MSK_Entity(entity_chunk=b) 
+        for b in excessive_diffs["ours"]
+    ]
+    excessive_diff_entities_theirs = [
+        MSK_Entity(entity_chunk=b, on_ram_data_cls=MSKUT_OnRamTmpData) 
+        for b in excessive_diffs["theirs"]
+    ]
+
+    diff_entities_theirs = parallel_diff_entities + excessive_diff_entities_theirs
+    coll = MSK_ContainerCollection(field_name=field_name)
+    for entity in diff_entities_theirs:
+        new_address = MSK_Address(
+            adress_type=entity.address.type,
+            adress_value=entity.address.value
+        )
+    for entity in excessive_diff_entities_ours:
+        coll.write_entity(
+            container_index=entity.container_index,
+            prop=entity.prop,
+            adress=entity.address,
+            do_override=True
+        )
+        MSK_Address(
+            adress_type=entity.address.type,
+            adress_value=entity.address.value,
+            on_ram_data_cls=MSKUT_OnRamTmpData
+        )
+    print("[msk_merge] clearing temporary data")
+    MSKUT_OnRamTmpData.clear_all()
+    print("[msk_merge] merge complete")
+    return 0
+
+
+
+
+
+
 
 def merge_container_coll(field_name: str,
                          incoming_container_bin: bytearray,
@@ -20,14 +133,31 @@ def merge_container_coll(field_name: str,
     mskfs_pathsolver = MSKUT_PathSolver()
     backup_dir = mskfs_pathsolver.mskfs_backup
     print("[msk_merge] creating backups")
-    for src_file in [mskfs_pathsolver.mskfs_space / f".msk_container_{field_name}",
-                     mskfs_pathsolver.mskfs_space / f".msk_adress",
-                     mskfs_pathsolver.mskfs_space / f".msk_adress_offset"]:
+    container_path = mskfs_pathsolver.mskfs_space / f".msk_container_{field_name}"
+    adress_path = mskfs_pathsolver.mskfs_space / ".msk_adress"
+    adress_offset_path = mskfs_pathsolver.mskfs_space / ".msk_adress_offset"
+    for src_file in [container_path, adress_path, adress_offset_path]:
            shutil.copy2(src=src_file, dst=backup_dir)
     print("[msk_merge] backups created")
 
+    print("[msk_merge] swapping theirs in as the local container")
+    ours_container_bin = bytearray(MSKUT_OnRamMmap.container_bins[field_name])
+    # write aside then rename: the old mmap keeps seeing the old file (no SIGBUS)
+    tmp_path = container_path.with_name(container_path.name + ".merging")
+    tmp_path.write_bytes(bytes(incoming_container_bin))
+    os.replace(tmp_path, container_path)
+    MSKUT_OnRamData.container_index_table.clear()  # row numbers belong to the old file
+    old_map = MSKUT_OnRamMmap.container_bins.pop(field_name, None)
+    if hasattr(old_map, "close"):
+        try:
+            old_map.close()
+        except BufferError as e:
+            print(f"[msk_merge] old mmap left open: {e}")
+    MSKUT_OnRamMmap.register(field_name=field_name, filepath=container_path)
+    print("[msk_merge] swapped")
+
     container_bin_diff_solver = MSKDF_DiffSolver(
-        ours=MSKUT_OnRamMmap.container_bins[field_name],
+        ours=ours_container_bin,
         theirs=incoming_container_bin,
         previous_checked=previous_checked,
         chunk_size=48

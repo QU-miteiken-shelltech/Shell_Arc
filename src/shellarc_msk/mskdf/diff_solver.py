@@ -74,7 +74,7 @@ class MSKDF_DiffSolver:
             self,
             exceeding: Literal["ours", "theirs", "both"]="ours",
             conflict_solver: Optional[Callable]=None
-            ) -> list[bytes] | bytearray:
+            ) -> dict[Literal["ours", "theirs"], list[bytes]] | bytearray:
         if exceeding == "both" and conflict_solver is None:
             raise MSKDiff_InsufficientConfigError(
                 msg="A callable conflict solver method is needed to solver multiple exceeding pairs"
@@ -87,7 +87,7 @@ class MSKDF_DiffSolver:
                 msg="Current binary file length must not be smaller than the previous checked offset"
             )
         if our_len - self.previous_checked  == their_len - self.previous_checked == 0:
-            return []
+            return { "ours": [], "theirs": [] }
         
         if ((our_len > self.previous_checked and exceeding == "theirs") or
             (their_len > self.previous_checked and exceeding == "ours")):
@@ -101,15 +101,16 @@ class MSKDF_DiffSolver:
             )
         
         exceeding_start = self.previous_checked
-        if (exceeding != "both" or
+        if (exceeding != "both" or 
             our_len == self.previous_checked or their_len == self.previous_checked):
+            if exceeding == "both":
+                exceeding = "ours" if their_len == self.previous_checked else "theirs"
             ba = self.ours[exceeding_start :] if exceeding == "ours" else self.theirs[exceeding_start :]
-            return (
-                [bytes(ba[i : i + self.chunk_size]) 
-                for i in range(0, len(ba), self.chunk_size)] 
-                if self.chunk_size is not None 
-                else ba
-            )
+            if self.chunk_size is None:
+                return ba
+            rtn = { "ours": [], "theirs": [] }
+            rtn[exceeding] = [bytes(ba[i : i + self.chunk_size]) for i in range(0, len(ba), self.chunk_size)] 
+            return rtn
         else:
             if self.chunk_size is None:
                 return self.ours[exceeding_start :] + self.theirs[exceeding_start :]
