@@ -328,9 +328,9 @@ class DataOpsUi(QWidget):
         coll = MSK_ContainerCollection(field_name=self.context_field_name)
         k = 0
         for container in coll.container_iter():
-            self.container_table.setItem(k, 0, QTableWidgetItem(container.container_index))
+            self.container_table.setItem(k, 0, QTableWidgetItem(str(container.container_index)))
             for entity in container:
-                self.container_table.setItem(k, prop_col_num[entity.prop.prop_name], QTableWidgetItem(container.container_index))
+                self.container_table.setItem(k, prop_col_num[entity.prop.prop_name], QTableWidgetItem(str(container.container_index)))
             k += 1
 
     def add_container(self):

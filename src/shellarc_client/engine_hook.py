@@ -1,74 +1,84 @@
-import os
-import sys
-import types
-import tempfile
 import importlib.abc
 import importlib.machinery
-from multiprocessing.managers import BaseManager
+import json
+import os
+import sys
+import tempfile
+from getpass import getuser
+from pathlib import Path
+
+from rpyc.core.stream import SocketStream
+from rpyc.utils import classic
+
+TARGET_PACKAGES = ("shellarc_engine", "shellarc_msk")
+# written by the server (shellarc_engine/shellarc_server.py)
+INFO_FILE = Path("tmp") / "server.json"   # under MSK_ROOT
+TEMP_INFO_PATH = Path(tempfile.gettempdir()) / f"shellarc-{getuser()}" / "server.json"
 
 _INSTALLED = False
 
-class _UnifiedManager(BaseManager):
-    pass
-
 class _RemotePackagesFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
-    def __init__(self, target_pkgs: tuple[str, ...], address: str, authkey: bytes):
-        self.target_pkgs = target_pkgs
-        self.address = address
-        self.authkey = authkey
-        self._manager: _UnifiedManager | None = None
-        self._registry_map: dict[str, list[str]] = {}
+    def __init__(self, connection):
+        self.connection = connection
+        self._remote_modules = {}
 
-    def _ensure_connected(self):
-        if self._manager is not None:
-            return
-        _UnifiedManager.register("_get_registry_map")
-        mgr = _UnifiedManager(address=self.address, authkey=self.authkey)
-        mgr.connect()
-        self._registry_map = mgr._get_registry_map()
-
-        for modname, members in self._registry_map.items():
-            for attr_name in members:
-                _UnifiedManager.register(f"{modname}:{attr_name}")
-
-        self._manager = mgr
-
-    def find_spec(self, fullname: str, path, target=None):
-        if any(
-            fullname == pkg or fullname.startswith(pkg + ".")
-            for pkg in self.target_pkgs
-        ):
-            return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
-        return None
+    def find_spec(self, fullname: str, path=None, target=None):
+        if fullname.split(".")[0] not in TARGET_PACKAGES:
+            return None
+        try:
+            self._remote_modules[fullname] = self.connection.modules[fullname]
+        except ImportError:
+            return None
+        return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
 
     def create_module(self, spec):
-        mod = types.ModuleType(spec.name)
-        mod.__path__ = []
-        return mod
+        return None
 
     def exec_module(self, module):
-        self._ensure_connected()
-        modname = module.__name__
-        members = self._registry_map.get(modname, [])
+        remote = self._remote_modules[module.__name__]
+        busy = set()
 
-        for attr_name in members:
-            reg_key = f"{modname}:{attr_name}"
-            setattr(module, attr_name, getattr(self._manager, reg_key))
+        def __getattr__(name):
+            if name in busy:
+                raise AttributeError(name)
+            busy.add(name)
+            try:
+                return getattr(remote, name)
+            finally:
+                busy.discard(name)
 
-def ipc_address() -> str:
-    if os.name == "nt":
-        return r"\\.\pipe\shellarc_unified_service"
-    else:
-        return os.path.join(tempfile.gettempdir(), "shellarc_unified_service.sock")
+        module.__getattr__ = __getattr__
+
+def _info_paths() -> list[Path]:
+    """Under MSK_ROOT first, then the file of a server that was started without a root."""
+    root = os.environ.get("MSK_ROOT", "").strip()
+    paths = [Path(root).expanduser() / INFO_FILE] if root else []
+    return paths + [TEMP_INFO_PATH]
+
+def _connect():
+    error = None
+    for path in _info_paths():
+        try:
+            # the temporary folder is shared on Linux: never trust another user's file
+            if hasattr(os, "getuid") and path.stat().st_uid != os.getuid():
+                continue
+            info = json.loads(path.read_text(encoding="utf-8"))
+            stream = SocketStream.connect(info["host"], info["port"], nodelay=True)
+            stream.sock.sendall(info["token"].encode("ascii"))
+            connection = classic.connect_stream(stream)
+            connection.ping()
+            return connection
+        except (OSError, EOFError, ValueError, KeyError) as e:
+            error = e   # no file, or one left by a server that is gone
+    raise ConnectionError(
+        "The ShellArc engine server is not running. Start it with: "
+        "uv run python -m shellarc_engine.shellarc_server\n"
+        "(If the server has MSK_ROOT set, set the same MSK_ROOT for the client.)"
+    ) from error
 
 def install_shellarc_engine():
     global _INSTALLED
     if _INSTALLED:
         return
-    finder = _RemotePackagesFinder(
-        target_pkgs=("shellarc_engine", "shellarc_msk"),
-        address=ipc_address(),
-        authkey=b"secret_key",
-    )
-    sys.meta_path.insert(0, finder)
+    sys.meta_path.insert(0, _RemotePackagesFinder(_connect()))
     _INSTALLED = True

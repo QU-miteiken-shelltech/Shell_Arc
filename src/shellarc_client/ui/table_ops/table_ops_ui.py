@@ -43,9 +43,9 @@ class TableOpsUi(QWidget):
             build_table_btn = QPushButton("Build table from file")
             build_table_btn.clicked.connect(self.build_table_from_file)
             build_table_lo.addWidget(build_table_btn)
-            capture_table_btn = QPushButton("Capture table to disk")
-            capture_table_btn.clicked.connect(self.capture_table_to_disk)
-            build_table_lo.addWidget(capture_table_btn)
+        capture_table_btn = QPushButton("Capture table to disk")
+        capture_table_btn.clicked.connect(self.capture_table_to_disk)
+        build_table_lo.addWidget(capture_table_btn)
         build_table_lo.addStretch()
         self.lo.addLayout(build_table_lo)
 
