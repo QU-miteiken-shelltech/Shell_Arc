@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from shellarc_engine.config import msk_root
-from shellarc_client.ui.init_ops.init_pages import MskRootPage
+from shellarc_client.ui.init_ops.init_pages import MskRootPage, RemoteImagePage, SysAppScanPage
 from shellarc_client.ui.init_ops.init_page_base import InitSettingPage
 from shellarc_msk.mskut.path_solver import ROOT_ENV_VAR, MSKUT_PathSolver
 
@@ -94,6 +94,8 @@ class InitSettingDialog(QDialog):
         self.stack.currentChanged.connect(self._update_buttons)
         self.root_page = MskRootPage(initial=initial, reason_unset=reason_unset)
         self.add_page(self.root_page)
+        self.add_page(RemoteImagePage())
+        self.add_page(SysAppScanPage())
 
     def add_page(self, page: InitSettingPage) -> None:
         page.complete_changed.connect(self._update_buttons)

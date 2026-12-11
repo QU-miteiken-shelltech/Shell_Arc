@@ -112,5 +112,30 @@ class MskRootPage(InitSettingPage):
 class RemoteImagePage(InitSettingPage):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
-        layout = QVBoxLayout()
-        
+        button = QPushButton("Hello")
+        button.setAutoDefault(False)
+        button.clicked.connect(self._say_hello)
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Page 2"))
+        layout.addWidget(button)
+        layout.addStretch()
+
+    def _say_hello(self) -> None:
+        QMessageBox.information(self, "Page 2", "hello Qt")
+
+
+class ThirdPage(InitSettingPage):
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        button = QPushButton("Hello")
+        button.setAutoDefault(False)
+        button.clicked.connect(self._say_hello)
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Page 3"))
+        layout.addWidget(button)
+        layout.addStretch()
+
+    def _say_hello(self) -> None:
+        QMessageBox.information(self, "Page 3", "hello Qt")
