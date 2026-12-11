@@ -5,11 +5,11 @@ from PySide6.QtWidgets import (
 )
 
 
-from shellarc_client.ui.table_ops.table_cells import TableCell
 from shellarc_client.ui.table_ops.table_view import MSK_TableView
-from shellarc_client.ui.table_ops.build_table_from_file import TableBuilder
 from shellarc_engine.config.read_config import ReadClientConfig
 from shellarc_engine.tables import table_capture
+from shellarc_engine.tables.build_table_from_file import TableBuilder
+from shellarc_engine.tables.table_grid import new_table, row_count, column_count
 from shellarc_msk.mskob.field_obj import MSK_Field
 
 
@@ -89,10 +89,14 @@ class TableOpsUi(QWidget):
     def build_table_from_file(self):
         table_builder = TableBuilder(
             table_name=self.build_table_combo.currentText(),
-            table=self.msk_table_view
+            table=self.msk_table_view.cells,
+            header_pos=self.msk_table_view.header_pos
         )
         self.field_combo.setCurrentText(table_builder.field_name)
-        table_builder.build_table_from_file()
+        try:
+            table_builder.build_table_from_file()
+        finally:
+            self.msk_table_view.build_from_list()
 
     def capture_table_to_disk(self):
         table_name=self.build_table_combo.currentText()
@@ -136,7 +140,8 @@ class TableOpsUi(QWidget):
             self.msk_table_view.setRowHeight(row, standard_height)
 
     def clear_all_cells(self) -> bool:
-        if self.msk_table_view.rowCount() > 1 or self.msk_table_view.columnCount() > 1:
+        cells = self.msk_table_view.cells
+        if row_count(cells) > 1 or column_count(cells) > 1:
             confirmation = QMessageBox.question(
                 self, 
                 "Confirmation", 
@@ -145,10 +150,9 @@ class TableOpsUi(QWidget):
                 QMessageBox.StandardButton.No)
             if confirmation == QMessageBox.StandardButton.No:
                 return False
+        cells[:] = new_table()  # in place: a TableBuilder may hold this list
         self.msk_table_view.clear()
-        self.msk_table_view.setRowCount(1)
-        self.msk_table_view.setColumnCount(1)
-        self.msk_table_view.setItem(0, 0, TableCell())
+        self.msk_table_view.build_from_list()
         return True
 
     def change_row_num(self, new_val):

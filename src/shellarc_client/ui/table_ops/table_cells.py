@@ -1,7 +1,6 @@
 from typing import Optional, TYPE_CHECKING
 from collections.abc import Iterable
 from functools import partial
-import re
 
 from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, 
@@ -13,69 +12,20 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QIntValidator
 from PySide6.QtCore import Qt
 
-from shellarc_msk.mskdn.metanode import MSKDN_Metanode
-from shellarc_msk.mskdn.node import MSKDN_VNode
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.adress_obj import MSK_Address
-from shellarc_msk.mskob.entity_obj import MSK_Entity
-from shellarc_engine.mskio import read_msk
+from shellarc_engine.tables.table_cell import TableCell
 if TYPE_CHECKING:
     from shellarc_client.ui.table_ops.table_ops_ui import MSK_TableView
 
-class TableCell(QTableWidgetItem):
-    def __init__(self, 
-                 field_name: Optional[str]=None,
-                 metanode: Optional[MSKDN_Metanode]=None,
-                 upstream_cells: Optional[list[tuple[int, int]]]=None,
-                 derived_property: Optional[MSK_Property]=None,
-                 max_metanode_num: int=10,
-                 item_display: Optional[str]=None,
-                 nodes_display: Optional[str]=None,
-                 parent=None
-                 ) -> None:
+class TableCellItem(QTableWidgetItem):
+    """Widget item that shows one TableCell of the 2D list."""
+    def __init__(self, cell: TableCell, parent=None) -> None:
         super().__init__(parent)
-        self.field_name = field_name
-        self.upstream_cells = upstream_cells
-        self.derived_property = derived_property
-        self.metanode = metanode if metanode is not None else MSKDN_Metanode(iterable=[])
-        self.max_metanode_num = max_metanode_num
-        self.item_display = "VAL" if item_display is None else str(item_display)
-        if metanode is None:
-            self.nodes_display = None
-        elif nodes_display is not None:
-            self.nodes_display = nodes_display 
-        else:
-            self.nodes_display = str(self.metanode.prim_node)
-        if self.metanode and self.metanode.prim_node is not None:
-            self.set_display()
-
-    def set_display(self):
-        code_str = self.item_display
-        VAL = "compile_test"
-        try:
-            compile(code_str, "<string>", "eval")
-        except (SyntaxError, ValueError):
-            self.item_display = "VAL"
-        nodes_display_list = [
-            self.metanode[idx].address.value 
-            for idx in range(len(self.metanode))
-        ]
-        nodes_display_list = [
-            eval(code_str) for VAL in nodes_display_list
-        ]
-        def replace_func(m):
-            num_str, excl = m.groups()
-            if excl == "!": return num_str 
-            idx = int(num_str)
-            return (
-                nodes_display_list[idx] 
-                if idx < len(nodes_display_list) and idx >= 0 
-                else ""
-            )
-        display_text = re.sub(r"(\d+)(!?)", replace_func, self.nodes_display)
-        self.setText(display_text)
+        self.cell = cell
+        self.setText(cell.text)
 
 class CellEditDialog(QDialog):
     def __init__(self, 

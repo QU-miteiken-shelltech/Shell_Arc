@@ -36,7 +36,7 @@ src/
     mskex/                 exception types
   shellarc_engine/
     mskio/                 create / read / write / merge helpers over MSK
-    tables/                capture table definitions to client storage
+    tables/                table building on a 2D list (headers, abstract edges, table_<name>.json)
     mount/                 track files in the mounted directory and their tags
     transfer/              R2 upload/download and remote locks via the Worker
     config/                client_config.json reader/writer
