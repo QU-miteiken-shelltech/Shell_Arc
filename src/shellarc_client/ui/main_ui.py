@@ -1,18 +1,4 @@
-import sys
-from PySide6.QtWidgets import (
-    QMainWindow, QTabWidget, QWidget,
-    QVBoxLayout, QLabel, QPushButton
-)
-from PySide6.QtCore import Qt
-
-from shellarc_client.ui.call_ops.call_ops_ui import CallOpsUi
-from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi
-from shellarc_client.ui.chat_ops.chat_ops_ui import ChatOpsUi
-from shellarc_client.ui.table_ops.table_ops_ui import TableOpsUi
-from shellarc_client.ui.graph_ops.graph_ops_ui import GraphOpsUi
-from shellarc_client.ui.package_ops.package_ops_ui import PackageOpsUi
-from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
-
+from PySide6.QtWidgets import QMainWindow, QTabWidget
 
 class MainWindow(QMainWindow):
     def __init__(self, 
@@ -41,32 +27,39 @@ class MainWindow(QMainWindow):
             return
 
         print("DATA")
+        from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
         data_ops_tab = DataOpsUi()
         self.tab_widget.addTab(data_ops_tab, "Data")
         if self.is_clean_mode:
             return
 
         print("CALL")
+        from shellarc_client.ui.call_ops.call_ops_ui import CallOpsUi
         call_ops_tab = CallOpsUi()
         self.tab_widget.addTab(call_ops_tab, "Call")
 
         print("TASK")
+        from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi
         self.task_ops_tab = TaskOpsUi()
         self.tab_widget.addTab(self.task_ops_tab, "Task")
 
         print("CHAT")
+        from shellarc_client.ui.chat_ops.chat_ops_ui import ChatOpsUi
         task_ops_tab = ChatOpsUi()
         self.tab_widget.addTab(task_ops_tab, "Chat")
 
         print("TABLE")
+        from shellarc_client.ui.table_ops.table_ops_ui import TableOpsUi
         table_ops_tab = TableOpsUi()
         self.tab_widget.addTab(table_ops_tab, "Table")
 
         print("GRAPH")
+        from shellarc_client.ui.graph_ops.graph_ops_ui import GraphOpsUi
         graph_ops_tab = GraphOpsUi()
         self.tab_widget.addTab(graph_ops_tab, "Graph")
 
         print("PACKAGE")
+        from shellarc_client.ui.package_ops.package_ops_ui import PackageOpsUi
         package_ops_tab = PackageOpsUi()
         self.tab_widget.addTab(package_ops_tab, "Package")
 

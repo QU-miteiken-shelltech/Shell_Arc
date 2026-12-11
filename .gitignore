@@ -17,3 +17,5 @@ workflows/**
 workflows_claude/**
 src/shellarc_editor/**
 index.html
+architecture.html
+binary_structure.html

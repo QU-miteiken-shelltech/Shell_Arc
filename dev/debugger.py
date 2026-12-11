@@ -6,8 +6,10 @@ A small viewer/editor for one MSK Field: one row per container, one column per p
     python msk_table_editor.py --root <dir that contains "msk/"> [--pkg-parent <dir that contains "shellarc_msk/">] [--field Main]
 
 * --root       : data root. MSKUT_PathSolver.root_dir is replaced by this path *in this process only*
-                 (the implementation's own hard-coded path is not touched). Without --root the
-                 implementation's default root is used.
+                 ### CLAUDE START
+                 (the environment variable MSK_ROOT is not touched). Without --root, MSK_ROOT
+                 is used.
+                 ### CLAUDE END
 * --pkg-parent : directory that contains the `shellarc_msk` package (searched automatically
                  next to this script when omitted).
 
@@ -49,7 +51,10 @@ def bootstrap(root, pkg_parent):
             self.root_dir = root_path
 
         MSKUT_PathSolver.__init__ = _init
-    cfg = MSKUT_PathSolver().mskfs_space
+    try:
+        cfg = MSKUT_PathSolver().mskfs_space
+    except RuntimeError as e:       # no --root and no MSK_ROOT
+        raise SystemExit(f"{e}: pass --root (the directory that CONTAINS 'msk/') or set MSK_ROOT")
     # the implementation creates missing files on access: refuse to run on a wrong directory
     if not cfg.is_dir():
         raise SystemExit(f"'{cfg}' does not exist (is --root the directory that CONTAINS 'msk/'?)")
