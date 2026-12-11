@@ -10,13 +10,13 @@ from PySide6.QtWidgets import QApplication, QLabel
 class BlockLabel(QLabel):
 
     def __init__(self,
-                 text: str,
+                 info: dict,
                  data: Any,
                  parent=None,
                  *,
                  name: str | None = None
                  ):
-        super().__init__(text=text, parent=parent)
+        super().__init__(text="\n".join([f"{k}: {v}" for k, v in info.items()]), parent=parent)
         self.setStyleSheet(
             "QLabel {"
             "   background-color: white;"
@@ -26,6 +26,7 @@ class BlockLabel(QLabel):
             "   font-size: 14px;"
             "}"
         )
+        self.info = info
         self.data = data
         self.block_name = name if name else "obj"
         self.adjustSize()

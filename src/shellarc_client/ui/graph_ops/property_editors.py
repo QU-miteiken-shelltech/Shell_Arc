@@ -3,13 +3,33 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout,
-    QPushButton, QTextEdit, 
+    QPushButton, QTextEdit, QWidget,
 )
+from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtCore import Signal
 
 if TYPE_CHECKING:
     from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeWidget
 from shellarc_client.ui.graph_ops.block_label import BlockLabel
 from shellarc_client.ui.editor_ops.expr_editor import InlineExpressionEditor
+
+
+class BlockLabelDropArea(QWidget):
+    label_dropped_signal = Signal(dict)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAcceptDrops(True)
+
+    def dragEnterEvent(self, event: QDragEnterEvent):
+        if isinstance(event.source(), BlockLabel):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event: QDropEvent):
+        block_label = event.source()
+        if isinstance(block_label, BlockLabel):
+            self.label_dropped_signal.emit(block_label.info)
+            event.acceptProposedAction()
 
 
 class NodePropertyEditor(QDialog):
@@ -24,13 +44,14 @@ class NodePropertyEditor(QDialog):
         dialog_lo = QHBoxLayout()
 
         metanode_view_lo = QVBoxLayout()
+        metanode_view_lo.setContentsMargins(0, 0, 0, 0)
         for vnode in node_widget.metanode:
             property_label = BlockLabel(
-                text=(
-                    f"Property : {vnode.prop.prop_name}\n"
-                    f"Type : {vnode.address.type.type_name}\n"
-                    f"Value : {vnode.address.value}"
-                ),
+                info={
+                    "Property": vnode.prop.prop_name,
+                    "Type": vnode.address.type.type_name,
+                    "Value": vnode.address.value
+                },
                 data=vnode.prop,
                 name=vnode.prop.prop_name
             )
@@ -39,7 +60,9 @@ class NodePropertyEditor(QDialog):
 
         dialog_lo.addLayout(metanode_view_lo)
 
-        expr_lo = QVBoxLayout()
+        metanode_view = BlockLabelDropArea()
+        metanode_view.label_dropped_signal.connect(self.label_dropped_to_editor)
+        expr_lo = QVBoxLayout(metanode_view)
         self.expr_widget = InlineExpressionEditor(
             affiliated_container=self.metanode,
             has_title=False,
@@ -51,9 +74,14 @@ class NodePropertyEditor(QDialog):
         confirm_btn = QPushButton("Confirm")
         confirm_btn.clicked.connect(self.accept)
         expr_lo.addWidget(confirm_btn)
-        dialog_lo.addLayout(expr_lo)
+        dialog_lo.addWidget(metanode_view)
         
         self.setLayout(dialog_lo)
+
+    def label_dropped_to_editor(self, label_info: dict):
+        current_cursor = self.expr_widget.expression_editor.textCursor()
+        current_cursor.insertText(label_info.get("Property"))
+        self.expr_widget.expression_editor.setTextCursor(current_cursor)
 
 class WirePropertyEditor(QDialog):
     def __init__(self, wire_widget, parent=None):
