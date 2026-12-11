@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication, QSplashScreen
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt
 
-from shellarc_client.ui.msk_root_dialog import ensure_msk_root
+from shellarc_client.ui.init_ops.init_dialog import ensure_msk_root
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 

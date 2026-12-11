@@ -70,7 +70,6 @@ def persist_msk_root(path: str | Path) -> str:
 
     shell = Path(os.environ.get("SHELL", "")).name
     home = Path.home()
-    profile_path 
     if shell == "zsh":
         profile_path = home / ".zshenv"
     elif shell == "bash":
