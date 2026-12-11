@@ -124,16 +124,23 @@ class TaskOpsUi(QWidget):
 
     def scan_mount_dir(self):
         mount_info = mount_file_manager.scan_mounted_dir()
-        if not mount_info["detected"]:
+        self.build_ui()
+        if mount_info["missing"]:
+            QMessageBox.warning(
+                self,
+                "Missing files",
+                "The following tracking files no longer exist :\n" + "\n".join(mount_info["missing"])
+            )
+        if mount_info["detected"]:
+            result = RegisterTaskDialog(mount_info=mount_info, parent=self).exec()
+            if result == QDialog.DialogCode.Accepted or result == QDialog.DialogCode.Rejected:
+                self.build_ui()
+        elif not mount_info["missing"]:
             QMessageBox.information(
                 self, 
                 "Up to date", 
                 "No edited or new items detected in the mount directory"
             )
-        else:
-            result = RegisterTaskDialog(mount_info=mount_info, parent=self).exec()
-            if result == QDialog.DialogCode.Accepted or result == QDialog.DialogCode.Rejected:
-                self.build_ui()
 
     def import_to_mount(self):
         filename, _ = QFileDialog.getOpenFileName(self, "Select a file", "", "Any file (*)")

@@ -7,14 +7,33 @@ from shellarc_engine.config.read_config import ReadClientConfig
 
 mounted_dir = ReadClientConfig.get_mounted_dir()
 
+def remove_missing_files() -> list[str]:
+    """Drop detected / untracked files which no longer exist from the config.
+    Missing tracking files are kept in the config and returned so the caller can warn about them."""
+    managed_files_info = ReadClientConfig.get_config_item("managed_files")
+    unrecorded_files = [
+        f
+        for key in ("detected", "untracked")
+        for f in managed_files_info.get(key, [])
+        if not Path(f).exists()
+    ]
+    missing_tracking_files = [f for f in managed_files_info.get("tracking", {}) if not Path(f).exists()]
+    if unrecorded_files:
+        write_file_status(info={"remove": unrecorded_files})
+    return missing_tracking_files
+
 def scan_mounted_dir() -> dict:
+    # list the directory first: if it is unreachable, this raises before anything is removed from the config
+    mounted_files = list(mounted_dir.iterdir())
+    missing_files = remove_missing_files()
     rtn = {
         "detected" : ReadClientConfig.get_config_item("managed_files").get("detected", []),
-        "edited" : []
+        "edited" : [],
+        "missing" : missing_files
     }
     tracking_files = [f for f in ReadClientConfig.get_config_item("managed_files", "tracking")]
     recorded_files = (tracking_files + ReadClientConfig.get_config_item("managed_files", "untracked"))
-    for f in mounted_dir.iterdir():
+    for f in mounted_files:
         path_f = Path(f)
         if str(path_f) in rtn["detected"]:
             continue
