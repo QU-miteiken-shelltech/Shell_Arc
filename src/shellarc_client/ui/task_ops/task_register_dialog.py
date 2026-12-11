@@ -44,6 +44,7 @@ class RegisterFileItem(QWidget):
         linkage_setting_lo.addStretch()
         track_btn = QPushButton("Track")
         track_btn.setFixedWidth(65)
+        track_btn.setProperty("variant", "primary")
         track_btn.clicked.connect(self.track_file)
         linkage_setting_lo.addWidget(track_btn)
         untrack_btn = QPushButton("Untrack")

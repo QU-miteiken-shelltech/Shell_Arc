@@ -10,6 +10,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt
 
 from shellarc_client.ui.init_ops.init_dialog import ensure_msk_root
+from shellarc_client.style.theme import apply_theme
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 
@@ -21,6 +22,7 @@ def main():
     args = parser.parse_args()
 
     app = QApplication(sys.argv)
+    apply_theme(app)
 
     if not ensure_msk_root(force_set=args.root):
         sys.exit(0)

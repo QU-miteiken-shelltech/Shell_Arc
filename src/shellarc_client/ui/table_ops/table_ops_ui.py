@@ -24,15 +24,15 @@ class TableOpsUi(QWidget):
         self.field_combo.currentIndexChanged.connect(self.switch_field)
         self.field_combo.setFixedWidth(150)
         field_lo.addWidget(self.field_combo)
-        field_lo.addStretch()
-        self.lo.addLayout(field_lo)
+        field_lo.addSpacing(16)
 
-        build_table_lo = QHBoxLayout()
+        build_table_lo = field_lo      # one toolbar row
         build_table_label = QLabel("Table : ")
         build_table_label.setMaximumWidth(90)
         build_table_lo.addWidget(build_table_label)
         self.build_table_combo = QComboBox()
         self.build_table_combo.setEditable(True)
+        self.build_table_combo.setMinimumWidth(180)
         if self.build_table_combo.lineEdit():
             self.build_table_combo.lineEdit().setPlaceholderText("Input or Select")
         self.build_table_combo.clear()
@@ -56,7 +56,7 @@ class TableOpsUi(QWidget):
         fit_vert_btn = QPushButton("Fit Vertical")
         fit_vert_btn.clicked.connect(self.fit_table_vert)
         btn_lo.addWidget(fit_vert_btn)
-        fit_hor_btn = QPushButton("Fit Horizantal")
+        fit_hor_btn = QPushButton("Fit Horizontal")
         fit_hor_btn.clicked.connect(self.fit_table_hor)
         btn_lo.addWidget(fit_hor_btn)
         fix_width_btn = QPushButton("Fix Width")
@@ -65,11 +65,12 @@ class TableOpsUi(QWidget):
         fix_height_btn = QPushButton("Fix Height")
         fix_height_btn.clicked.connect(self.fix_cell_height)
         btn_lo.addWidget(fix_height_btn)
-        self.lo.addLayout(btn_lo)
-
+        btn_lo.addStretch()
         clear_all_btn = QPushButton("Clear All")
+        clear_all_btn.setProperty("variant", "danger")
         clear_all_btn.clicked.connect(self.clear_all_cells)
-        self.lo.addWidget(clear_all_btn)
+        btn_lo.addWidget(clear_all_btn)
+        self.lo.addLayout(btn_lo)
 
         self.switch_field()
 

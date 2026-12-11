@@ -1,5 +1,7 @@
 from enum import StrEnum
+from pathlib import Path
 
+from shellarc_client.style.widgets import muted_label
 from PySide6.QtWidgets import (
     QWidget, QFrame, QHBoxLayout,
     QVBoxLayout, QLabel, QPushButton,
@@ -56,9 +58,7 @@ class TaskDisplayChip(QWidget):
             raise ValueError("An affiliated container must be designated in order to build a staged zone chip")
         
         container_frame = QFrame()
-        container_frame.setFrameShape(QFrame.Shape.StyledPanel)
-        container_frame.setFrameShadow(QFrame.Shadow.Sunken)
-        container_frame.setLineWidth(2)
+        container_frame.setObjectName("card")
 
         chip_lo = QVBoxLayout(container_frame)
 
@@ -67,15 +67,8 @@ class TaskDisplayChip(QWidget):
 
         if allow_custom_tag and self.affiliated_container is not None:
             self.custom_tag_lo = QHBoxLayout()
-            add_custom_tag_btn = QPushButton("Tag >") 
-            add_custom_tag_btn.setFixedWidth(55)
-            add_custom_tag_btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #28A745;
-                    color: white;
-                    border-radius: 60px;
-                }
-            """)
+            add_custom_tag_btn = QPushButton("+ Tag")
+            add_custom_tag_btn.setObjectName("tagButton")
             self.custom_tag_lo.addWidget(add_custom_tag_btn)
             add_custom_tag_btn.clicked.connect(self.add_tag)
             tag_info = mount_file_manager.get_tag_info(file_path=self.file_path)
@@ -94,7 +87,9 @@ class TaskDisplayChip(QWidget):
             self.custom_tag_lo.addStretch()
             chip_lo.addLayout(self.custom_tag_lo)
 
-        self.setLayout(chip_lo)
+        outer_lo = QVBoxLayout(self)
+        outer_lo.setContentsMargins(0, 0, 0, 0)
+        outer_lo.addWidget(container_frame)
 
     def switch_ui(self, display_type: TaskDisplayType) -> QHBoxLayout:
         if display_type == self.TaskDisplayType.STAGED_ZONE:
@@ -118,14 +113,24 @@ class TaskDisplayChip(QWidget):
         chip_title = " / ".join(chip_title_ls)
         return chip_title
 
+    def _build_file_label(self, title: str, subtitle: str) -> QVBoxLayout:
+        label_lo = QVBoxLayout()
+        label_lo.setSpacing(2)
+        file_hyperlink = FileHyperline(text=title, file_path=self.file_path)
+        file_hyperlink.setProperty("role", "heading")
+        file_hyperlink.setToolTip(f"{self.file_path}\nDouble-click to open")
+        file_hyperlink.file_hyperlink_clicked.connect(self.file_hyperlink_clicked_callback)
+        label_lo.addWidget(file_hyperlink)
+        label_lo.addWidget(muted_label(subtitle))
+        return label_lo
+
     def build_tracking_ui(self) -> QHBoxLayout:
         operation_lo = QHBoxLayout()
         chip_title = self._build_chip_title()
-        file_hyperlink = FileHyperline(text=chip_title, file_path=self.file_path)
-        file_hyperlink.file_hyperlink_clicked.connect(self.file_hyperlink_clicked_callback)
-        operation_lo.addWidget(file_hyperlink)
+        operation_lo.addLayout(self._build_file_label(chip_title, Path(self.file_path).name))
         operation_lo.addStretch()
         call_btn = QPushButton("Call")
+        call_btn.setProperty("variant", "primary")
         call_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="CALL"))
         operation_lo.addWidget(call_btn)
         untrack_btn = QPushButton("Untrack")
@@ -136,12 +141,11 @@ class TaskDisplayChip(QWidget):
 
     def build_detected_ui(self) -> QHBoxLayout:
         operation_lo = QHBoxLayout()
-        chip_title = f"{self.file_path}"
-        file_hyperlink = FileHyperline(text=chip_title, file_path=self.file_path)
-        file_hyperlink.file_hyperlink_clicked.connect(self.file_hyperlink_clicked_callback)
-        operation_lo.addWidget(file_hyperlink)
+        path = Path(self.file_path)
+        operation_lo.addLayout(self._build_file_label(path.name, str(path.parent)))
         operation_lo.addStretch()
         track_btn = QPushButton("Track")
+        track_btn.setProperty("variant", "primary")
         track_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="TRACK"))
         operation_lo.addWidget(track_btn)
         untrack_btn = QPushButton("Untrack")
@@ -152,15 +156,15 @@ class TaskDisplayChip(QWidget):
 
     def build_unstaged_ui(self) -> QHBoxLayout:
         operation_lo = QHBoxLayout()
-        chip_title = f"{self.file_path}"
-        file_hyperlink = FileHyperline(text=chip_title, file_path=self.file_path)
-        file_hyperlink.file_hyperlink_clicked.connect(self.file_hyperlink_clicked_callback)
-        operation_lo.addWidget(file_hyperlink)
+        path = Path(self.file_path)
+        operation_lo.addLayout(self._build_file_label(path.name, str(path.parent)))
         operation_lo.addStretch()
         track_btn = QPushButton("Track")
+        track_btn.setProperty("variant", "primary")
         track_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="TRACK"))
         operation_lo.addWidget(track_btn)
         remove_btn = QPushButton("Remove")
+        remove_btn.setProperty("variant", "danger")
         remove_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="REMOVE"))
         operation_lo.addWidget(remove_btn)
 

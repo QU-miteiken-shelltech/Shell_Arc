@@ -45,7 +45,7 @@ class MskRootPage(InitSettingPage):
         self.save_box.setChecked(True)
         self.save_detail = QLabel()
         self.save_detail.setWordWrap(True)
-        self.save_detail.setStyleSheet("color: gray;")
+        self.save_detail.setProperty("role", "muted")
 
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
@@ -125,7 +125,7 @@ class RemoteImagePage(InitSettingPage):
         QMessageBox.information(self, "Page 2", "hello Qt")
 
 
-class ThirdPage(InitSettingPage):
+class SysAppScanPage(InitSettingPage):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
         button = QPushButton("Hello")

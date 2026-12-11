@@ -10,6 +10,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("ShellArc 2027")
         self.setMinimumSize(950,650)
+        self.resize(1100, 720)
         # self.showMaximized()
 
         self.tab_widget = QTabWidget()

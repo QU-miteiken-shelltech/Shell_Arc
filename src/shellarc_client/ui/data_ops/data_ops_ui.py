@@ -20,6 +20,7 @@ from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 
 from shellarc_engine.mskio import create_msk
+from shellarc_client.style.widgets import EmptyState
 
 _INIT_LIST_BUILTINS = {
     name: getattr(builtins, name)
@@ -42,7 +43,9 @@ class DataOpsUi(QWidget):
         # --- where the new data set lives: folder path + Browse + Initialize
         init_btn = QPushButton("Initialize")
         init_btn.clicked.connect(self.check_folder)
-        self.lo.addWidget(init_btn)
+        init_btn.setProperty("variant", "primary")
+        self.empty_state = EmptyState("New data set", "Set up fields, types and properties.", init_btn)
+        self.lo.addWidget(self.empty_state)
 
         self.setLayout(self.lo)
 
@@ -51,6 +54,7 @@ class DataOpsUi(QWidget):
         if self._is_built:          # "Initialize" pressed twice must not duplicate the sections
             return
         self._is_built = True
+        self.empty_state.hide()
         self._build_field_section()
         self._build_element_section()
         self._build_table_section()

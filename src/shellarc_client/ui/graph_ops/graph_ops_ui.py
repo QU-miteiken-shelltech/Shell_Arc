@@ -14,6 +14,8 @@ from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskdn.metanode import MSKDN_Metanode
 
+from shellarc_client.style.widgets import muted_label
+
 class GraphOpsUi(QWidget):
  
     def __init__(self, parent=None):
@@ -22,7 +24,7 @@ class GraphOpsUi(QWidget):
         self.scene = MSKDN_NodeScene(self)
  
         lo = QVBoxLayout(self)
-        lo.setContentsMargins(0, 0, 0, 0)
+        lo.setContentsMargins(12, 12, 12, 12)
 
         settings_lo = QGridLayout()
         settings_lo.addWidget(QLabel("Field : "), 0, 0)
@@ -48,7 +50,12 @@ class GraphOpsUi(QWidget):
         self.display_property_combo.clear()
         settings_lo.addWidget(self.display_property_combo, 3, 1)
         self.display_property = None
+        for combo in (self.field_combo, self.pivot_property_combo,
+                      self.pivot_value_combo, self.display_property_combo):
+            combo.setMinimumWidth(240)
+        settings_lo.setColumnStretch(2, 1)     # the empty column takes the spare width
         lo.addLayout(settings_lo)
+        lo.addWidget(muted_label("Right-click the canvas to add a node."))
 
         self.field_combo.currentIndexChanged.connect(self.switch_field)
         self.pivot_property_combo.currentIndexChanged.connect(self.switch_pivot_property)
