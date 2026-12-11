@@ -5,23 +5,86 @@ ShellArc 2027 is a desktop production-management tool for content production (cu
 The project has these parts:
 
 - **`shellarc_msk`**: the MSK store itself (objects, binary storage, caching, diff and merge, graph nodes).
-- **`shellarc_engine`**: application services on top of MSK (create/read/write/merge, table capture, mounted-file tracking, remote transfer, workflows).
-- **`shellarc_client`**: the PySide6 desktop client.
+- **`shellarc_engine`**: application services on top of MSK (create/read/write/merge, tables, mounted-file tracking, remote transfer, workflows). It runs as a local server process.
+- **`shellarc_client`**: the PySide6 desktop client, which uses the engine through that server.
 - **`cloudflare/`**: a Cloudflare Worker that hands out presigned R2 URLs and provides distributed locks.
 - **`spec/`**: the formal specification of MSK (LaTeX source and PDF).
 
 > **Status:** early development (v0.1.0). APIs, the on-disk format and the UI are still changing.
 
-## The MSK model in brief
+## Documentation
 
-The full definition is in [`spec/shellarc_msk_spec.pdf`](spec/shellarc_msk_spec.pdf). In short:
+| Document | Contents |
+| --- | --- |
+| [doc/architecture.md](doc/architecture.md) | Layers, the client / engine server split, storage, data flows |
+| [doc/reference.md](doc/reference.md) | Commands, settings, file formats, Python API, Worker API |
+| [spec/shellarc_msk_spec.pdf](spec/shellarc_msk_spec.pdf) | Formal definition of MSK |
 
-- **Absolute existence** is what is stored: **Types**, **Properties**, **Fields**, **Addresses** and **Containers**.
-  - An **Address** is a typed value. Its index is content-addressed: `0x` + MD5 of `"<type>::<value>"`, so equal values always share one address.
-  - A **Field** defines a set of properties. A **Container** is one record in a field: it maps properties to addresses.
-- **Contextual existence** is what is derived: **Abstract Edges**, **Tables** and **Graphs** (nodes, metanodes, directional edges). They are computed from the stored data.
+## Requirements
 
-The spec defines the state space, six operations (`defField`, `addDef`, `dropDef`, `write`, `update`, `retarget`) and their well-formedness proofs. Open design decisions are tagged in the text and listed in its decision register.
+- Python **3.13+**
+- [uv](https://docs.astral.sh/uv/)
+- Optional: [direnv](https://direnv.net/), for the `sa` command
+- For the Worker: Node.js and Wrangler
+
+## Quick start
+
+```sh
+uv sync
+```
+
+**1. Start the engine server.** It appears as an icon in the menu bar / system tray (green: running, red: stopped).
+
+```sh
+uv run python -m shellarc_engine.shellarc_server
+```
+
+**2. Start the client** in another terminal.
+
+```sh
+uv run python -m shellarc_client.main
+```
+
+With direnv, run `direnv allow` once; then `sa` does the same as the command above.
+
+**3. Choose the data folder.** If the environment variable `MSK_ROOT` does not name an existing folder, the client opens an "Initial Settings" dialog. It can also save `MSK_ROOT` for later sessions.
+
+**4. Create the client settings.** The Task and Table tabs need some keys in `<MSK_ROOT>/client/client_config.json`. For a new data folder, create the file with:
+
+```json
+{
+   "mounted_dir": "/path/to/your/working/files",
+   "tables": [],
+   "managed_files": { "tracking": {}, "detected": [], "untracked": [] },
+   "file_linkage": { "record_field": "Main", "filter_property": [] },
+   "call_actions": {}
+}
+```
+
+Replace `Main` with the name of the field that your files belong to. See [the settings reference](doc/reference.md#client_configjson) for each key.
+
+### Client options
+
+| Option | Effect |
+| --- | --- |
+| `-c`, `--clean` | Data tab only |
+| `-i`, `--inspect` | Inspector for the binary store files only |
+| `-d`, `--root` | Open the data folder dialog even if a folder is already set |
+
+The main window has these tabs: **Data**, **Call**, **Task**, **Chat**, **Table**, **Graph** and **Package**. Call, Chat and Package are still placeholders.
+
+> **Debug-mode backup:** when Python runs without `-O`, the client copies `<MSK_ROOT>/msk` to `<MSK_ROOT>/msk_1` on startup. On exit it asks in the terminal whether to restore from that copy; answering `y` discards the changes of the session. To skip this, run `uv run python -O -m shellarc_client.main`.
+
+## Remote transfer credentials
+
+`shellarc_engine.transfer` reads these values from a `.secret/.env` file:
+
+```
+API_ENTRY_URL=<URL of the deployed Worker>
+R2_API_TOKEN=<must match the Worker's API_TOKEN>
+```
+
+The code currently looks for `.secret/` in the **parent folder of the repository**.
 
 ## Repository layout
 
@@ -35,105 +98,35 @@ src/
     mskut/                 path solver and on-RAM / mmap data access
     mskex/                 exception types
   shellarc_engine/
+    shellarc_server.py     engine server (tray application)
     mskio/                 create / read / write / merge helpers over MSK
-    tables/                table building on a 2D list (headers, abstract edges, table_<name>.json)
+    tables/                table building on a 2D list, saved table definitions
     mount/                 track files in the mounted directory and their tags
-    transfer/              R2 upload/download and remote locks via the Worker
-    config/                client_config.json reader/writer
+    transfer/              R2 upload/download, remote locks, workflows
+    config/                data folder (MSK_ROOT) and client_config.json
   shellarc_client/
     main.py                application entry point
-    ui/                    one package per tab (data, task, table, graph, inspect, ...)
+    engine_hook.py         redirects engine / MSK imports to the server
+    ui/                    one package per tab, plus the initial settings dialog
+bin/sa                     shortcut for starting the client
 cloudflare/                Worker source (src/index.ts)
 dev/debugger.py            standalone Tk table editor for one MSK field
+doc/                       architecture and reference
 spec/                      MSK specification
 resources/                 splash image
 ```
 
-## Requirements
-
-- Python **3.13+**
-- [uv](https://docs.astral.sh/uv/)
-- For the Worker: Node.js and Wrangler
-
-Python dependencies are listed in `pyproject.toml`. They include PySide6, requests/aiohttp, xxhash, cachetools, python-dotenv and matrix-nio.
-
-## Setup
-
-```sh
-uv sync
-```
-
-### Data root
-
-> **Important:** the data root is currently **hard-coded** in `MSKUT_PathSolver.__init__` (`src/shellarc_msk/mskut/path_solver.py`). Change it to your own directory before you run anything.
-
-Importing the engine reads files under this root and may create them. MSK objects can also create store files when they are accessed. The root contains:
-
-```
-<root>/
-  msk/                     the store: .msk_type, .msk_property, .msk_field,
-                           .msk_adress, .msk_container_<field> (+ *_offset index files)
-  client/
-    client_config.json     client settings (created empty if missing)
-    workflows/             workflow scripts referenced by call_actions
-    table_<name>.json      saved table definitions
-  tmp/
-  backup/
-```
-
-### `client_config.json`
-
-These keys are used:
-
-| Key | Purpose |
-| --- | --- |
-| `mounted_dir` | Directory that the mount manager scans and copies files into |
-| `call_actions` | `{ "<action>": { "filepath": "<file in client/workflows/>", "function": "<name>" } }` |
-| `msk_merge` | Per-field merge bookkeeping (`last_merged_at`, `checked_length`); written by the merge code |
-
-### Remote transfer credentials
-
-`shellarc_engine.transfer` loads these values from a `.secret/.env` file:
-
-```
-API_ENTRY_URL=<URL of the deployed Worker>
-R2_API_TOKEN=<must match the Worker's API_TOKEN>
-```
-
-`.secret/` and `.env` files are git-ignored.
-
-## Running the client
-
-```sh
-uv run python -m shellarc_client.main          # full client
-uv run python -m shellarc_client.main --clean  # Data tab only
-uv run python -m shellarc_client.main --inspect  # binary store inspector only
-```
-
-The main window has these tabs: **Data**, **Call**, **Task**, **Chat**, **Table**, **Graph** and **Package**. Call, Chat and Package are still placeholders.
-
-> **Debug-mode backup:** when Python runs without `-O`, `main()` copies `<root>/msk` to `<root>/msk_1` on startup. On exit it asks whether to restore from that copy. To skip this, run with `uv run python -O -m shellarc_client.main`. Note that the backup paths are also hard-coded in `main.py`.
-
 ## Debug table editor
 
-`dev/debugger.py` is a small Tk tool. It shows one MSK field as a table, with one row per container and one column per property, and lets you edit cells through the MSK API.
+`dev/debugger.py` is a small Tk tool. It shows one MSK field as a table, with one row per container and one column per property, and lets you edit cells through the MSK API. It does not need the engine server.
 
 ```sh
 uv run python dev/debugger.py --root <dir containing msk/> --field Main
 ```
 
-`--root` replaces the data root **in that process only**, so you can point it at a copy of your data. The tool caches files in RAM. Do not run it while another process writes to the same store.
+`--root` replaces the data root **in that process only**, so you can point it at a copy of your data. The tool caches files in RAM. Do not run it while another process (including the engine server) writes to the same store.
 
 ## Cloudflare Worker
-
-`cloudflare/src/index.ts` exposes these `POST` routes. All of them require `Authorization: Bearer <API_TOKEN>`.
-
-| Route | Purpose |
-| --- | --- |
-| `/upload/presign` | Presigned R2 `PUT` URL |
-| `/upload/complete` | Confirm an upload |
-| `/download/presign` | Presigned R2 `GET` URL |
-| `/lock/<name>` | Lock operations backed by the `LockDO` Durable Object |
 
 `wrangler.toml` is git-ignored, so you must create it yourself. It needs:
 
@@ -147,6 +140,8 @@ cd cloudflare
 npm install
 npx wrangler deploy
 ```
+
+The routes are listed in [the reference](doc/reference.md#worker-api).
 
 ## Development
 
