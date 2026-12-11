@@ -15,7 +15,7 @@ from shellarc_client.ui.table_ops.table_header import HeaderEditDialog
 
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.set_cells import SetCells
-from shellarc_engine.tables.table_grid import new_table, row_count, column_count, get_item
+from shellarc_engine.tables.table_grid import TableGrid
 
 
 class MSK_TableView(QTableWidget):
@@ -27,15 +27,15 @@ class MSK_TableView(QTableWidget):
         self.horizontalHeader().sectionDoubleClicked.connect(self.hor_header_double_clicked)
         self.verticalHeader().sectionDoubleClicked.connect(self.vert_header_double_clicked)
 
-        self.cells = new_table()
+        self.cells = TableGrid()
         self.header_pos = {"rows": [], "cols": []}
         self._arrow_info = []
         self.build_from_list()
 
     def build_from_list(self):
         """Build the widget from the 2D list self.cells."""
-        self.setRowCount(row_count(self.cells))
-        self.setColumnCount(column_count(self.cells))
+        self.setRowCount(self.cells.row_count())
+        self.setColumnCount(self.cells.column_count())
         for row, row_cells in enumerate(self.cells):
             for col, cell in enumerate(row_cells):
                 if cell is None:
@@ -104,7 +104,7 @@ class MSK_TableView(QTableWidget):
                     max_metanode_num=max_metanode_num
                 )
                 col, row = arrow_info["derivitive"][0][0], arrow_info["derivitive"][0][1]
-                derived_cell = get_item(self.cells, row, col)
+                derived_cell = self.cells.get_item(row, col)
                 self.build_from_list()
                 table_capture.set_cell_setters(
                     arror_info=arrow_info,

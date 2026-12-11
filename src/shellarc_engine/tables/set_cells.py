@@ -3,12 +3,12 @@ from typing import Optional
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_engine.mskio import read_msk
 from shellarc_engine.tables.table_cell import TableCell
-from shellarc_engine.tables.table_grid import Table, get_item, set_item
+from shellarc_engine.tables.table_grid import TableGrid
 
 class SetCells:
     def __init__(self, 
                  arrow_info: dict[str, list],
-                 table: Table,
+                 table: TableGrid,
                  header_pos: dict[str, list[int]],
                  field_name: str):
         self.table = table
@@ -28,14 +28,13 @@ class SetCells:
         abst_edge = read_msk.solve_abst_edge(
             field_name=field_name,
             upstream_metanodes=[
-                get_item(self.table, p[1], p[0]).metanode 
+                self.table.get_item(p[1], p[0]).metanode 
                 for p in upstream_cells 
                 if p is not None],
             target_prop=target_prop,
             max_count=10
         )
-        set_item(
-            self.table,
+        self.table.set_item(
             derivitive_cell[1],
             derivitive_cell[0],
             TableCell(
@@ -65,8 +64,7 @@ class SetCells:
         field_name = self.field_name
         if self.arrow_info["upstreams"][0] is None:
             return
-        original_item = get_item(
-            self.table,
+        original_item = self.table.get_item(
             self.arrow_info["upstreams"][0][1],
             self.arrow_info["upstreams"][0][0]
         )

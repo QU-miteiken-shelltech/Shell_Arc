@@ -9,7 +9,6 @@ from shellarc_client.ui.table_ops.table_view import MSK_TableView
 from shellarc_engine.config.read_config import ReadClientConfig
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.build_table_from_file import TableBuilder
-from shellarc_engine.tables.table_grid import new_table, row_count, column_count
 from shellarc_msk.mskob.field_obj import MSK_Field
 
 
@@ -141,7 +140,7 @@ class TableOpsUi(QWidget):
 
     def clear_all_cells(self) -> bool:
         cells = self.msk_table_view.cells
-        if row_count(cells) > 1 or column_count(cells) > 1:
+        if cells.row_count() > 1 or cells.column_count() > 1:
             confirmation = QMessageBox.question(
                 self, 
                 "Confirmation", 
@@ -150,7 +149,7 @@ class TableOpsUi(QWidget):
                 QMessageBox.StandardButton.No)
             if confirmation == QMessageBox.StandardButton.No:
                 return False
-        cells[:] = new_table()  # in place: a TableBuilder may hold this list
+        cells.reset()  # same object: a TableBuilder may hold it
         self.msk_table_view.clear()
         self.msk_table_view.build_from_list()
         return True

@@ -1,39 +1,45 @@
-"""A table is a 2D list: table[row][col] is a TableCell or None.
-
-These helpers behave like the QTableWidget methods of the same role:
-reading outside the table gives None, writing outside it does nothing.
-"""
+from collections import UserList
 from typing import Optional
 
 from shellarc_engine.tables.table_cell import TableCell
 
-Table = list[list[Optional[TableCell]]]
+class TableGrid(UserList[list[Optional[TableCell]]]):
+    """A table as a 2D list: grid[row][col] is a TableCell or None.
 
-def new_table() -> Table:
-    return [[TableCell()]]
+    The methods behave like their QTableWidget counterparts:
+    reading outside the table gives None, writing outside it does nothing.
+    """
+    def __init__(self, initlist=None):
+        super().__init__(initlist)
+        if initlist is None:
+            self.reset()
 
-def row_count(table: Table) -> int:
-    return len(table)
+    def reset(self) -> None:
+        """Back to a single empty cell."""
+        self.data = [[TableCell()]]
 
-def column_count(table: Table) -> int:
-    return len(table[0]) if table else 0
+    def row_count(self) -> int:
+        return len(self.data)
 
-def set_row_count(table: Table, count: int) -> None:
-    cols = column_count(table)
-    del table[count:]
-    while len(table) < count:
-        table.append([None] * cols)
+    def column_count(self) -> int:
+        return len(self.data[0]) if self.data else 0
 
-def set_column_count(table: Table, count: int) -> None:
-    for row in table:
-        del row[count:]
-        row.extend([None] * (count - len(row)))
+    def set_row_count(self, count: int) -> None:
+        cols = self.column_count()
+        del self.data[count:]
+        while len(self.data) < count:
+            self.data.append([None] * cols)
 
-def get_item(table: Table, row: int, col: int) -> Optional[TableCell]:
-    if 0 <= row < row_count(table) and 0 <= col < column_count(table):
-        return table[row][col]
-    return None
+    def set_column_count(self, count: int) -> None:
+        for row in self.data:
+            del row[count:]
+            row.extend([None] * (count - len(row)))
 
-def set_item(table: Table, row: int, col: int, cell: TableCell) -> None:
-    if 0 <= row < row_count(table) and 0 <= col < column_count(table):
-        table[row][col] = cell
+    def get_item(self, row: int, col: int) -> Optional[TableCell]:
+        if 0 <= row < self.row_count() and 0 <= col < self.column_count():
+            return self.data[row][col]
+        return None
+
+    def set_item(self, row: int, col: int, cell: TableCell) -> None:
+        if 0 <= row < self.row_count() and 0 <= col < self.column_count():
+            self.data[row][col] = cell

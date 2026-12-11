@@ -5,15 +5,15 @@ from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_engine.tables.build_header import BuildHeader
 from shellarc_engine.tables.set_cells import SetCells
-from shellarc_engine.tables.table_grid import Table, new_table
+from shellarc_engine.tables.table_grid import TableGrid
 
 
 class TableBuilder:
     def __init__(self, 
                  table_name: str, 
-                 table: Optional[Table]=None,
+                 table: Optional[TableGrid]=None,
                  header_pos: Optional[dict[str, list[int]]]=None):
-        self.table = table if table is not None else new_table()
+        self.table = table if table is not None else TableGrid()
         self.header_pos = header_pos if header_pos is not None else {"rows": [], "cols": []}
         client_dir = MSKUT_PathSolver().mskfs_client
         table_file_path = client_dir / f"table_{table_name}.json"
@@ -97,7 +97,7 @@ class TableBuilder:
         elif len(arrow_info["upstreams"]) == 1:
             cells_setter.expand_cell_solution()
 
-    def build_table_from_file(self) -> Table:
+    def build_table_from_file(self) -> TableGrid:
 
         for pos, info in self.table_solutions.get("headers", {}).get("vertical", {}).items():
             self.set_header(header_pos=int(pos), info=info, is_vertical=True)

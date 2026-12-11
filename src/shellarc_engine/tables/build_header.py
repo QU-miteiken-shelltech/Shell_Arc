@@ -6,14 +6,12 @@ from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_engine.mskio import read_msk
 from shellarc_engine.tables.table_cell import TableCell
-from shellarc_engine.tables.table_grid import (
-    Table, row_count, column_count, set_row_count, set_column_count, set_item
-)
+from shellarc_engine.tables.table_grid import TableGrid
 
 class BuildHeader:
     def __init__(self, 
                  field_name: str, 
-                 table: Table, 
+                 table: TableGrid, 
                  header_pos: dict[str, list[int]],
                  is_vertical: bool):
         self.field_name = field_name
@@ -45,9 +43,9 @@ class BuildHeader:
                      ) -> int:
         writing_pos = start_pos
         if self.is_vertical:
-            current_col_num = column_count(self.table)
+            current_col_num = self.table.column_count()
             if current_col_num < start_pos + len(iterator):
-                set_column_count(self.table, start_pos + len(iterator) * step)
+                self.table.set_column_count(start_pos + len(iterator) * step)
                 for col in range(0, len(iterator)):
                     writing_pos = start_pos + (col * step)
                     metanode = MSKDN_Metanode(
@@ -57,12 +55,12 @@ class BuildHeader:
                         field_name=self.field_name,
                         metanode=metanode
                     )
-                    set_item(self.table, header_pos, writing_pos, cell)
+                    self.table.set_item(header_pos, writing_pos, cell)
             self.header_pos["rows"].append(header_pos)
         else:
-            current_row_num = row_count(self.table)
+            current_row_num = self.table.row_count()
             if current_row_num < start_pos + len(iterator):
-                set_row_count(self.table, start_pos + len(iterator) * step)
+                self.table.set_row_count(start_pos + len(iterator) * step)
                 for row in range(0, len(iterator)):
                     writing_pos = start_pos + (row * step)
                     metanode = MSKDN_Metanode(
@@ -72,6 +70,6 @@ class BuildHeader:
                         field_name=self.field_name,
                         metanode=metanode
                     )
-                    set_item(self.table, writing_pos, header_pos, cell)
+                    self.table.set_item(writing_pos, header_pos, cell)
             self.header_pos["cols"].append(header_pos)
         return writing_pos + step
