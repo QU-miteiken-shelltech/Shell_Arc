@@ -1,21 +1,17 @@
-"""Runs shellarc_engine / shellarc_msk in their own process. Start it before the client:
-
-    uv run python -m shellarc_engine.shellarc_server
-
-Linux, macOS and Windows: it listens on 127.0.0.1 only, on a free port. The port
-and a token made at each start are written to $MSK_ROOT/tmp/server.json, readable
-by the current user only. Whoever has the token can run any code in this process.
-While MSK_ROOT is not set, the file is put in the OS temporary folder, and copied
-under the root as soon as one is set.
-"""
 import hmac
 import json
 import os
 import secrets
+import signal
+import sys
 import tempfile
+import threading
+import time
 from getpass import getuser
 from pathlib import Path
 
+import pystray
+from PIL import Image, ImageDraw
 from rpyc.core.service import ClassicService
 from rpyc.utils.authenticators import AuthenticationError
 from rpyc.utils.server import ThreadedServer
@@ -24,9 +20,9 @@ from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskut.path_solver import ROOT_ENV_VAR, MSKUT_PathSolver
 
 HOST = "127.0.0.1"
-# shellarc_client/engine_hook.py looks for the file in the same places
 INFO_FILE = Path("tmp") / "server.json"   # under MSK_ROOT
 TEMP_INFO_PATH = Path(tempfile.gettempdir()) / f"shellarc-{getuser()}" / "server.json"
+
 
 def _token_authenticator(token: str):
     expected = token.encode("ascii")
@@ -46,6 +42,7 @@ def _token_authenticator(token: str):
 
     return authenticate
 
+
 def _write_info(path: Path, info: dict) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     tmp_path = path.with_name(f"{path.name}.{os.getpid()}")
@@ -54,55 +51,201 @@ def _write_info(path: Path, info: dict) -> None:
         json.dump(info, f)
     os.replace(tmp_path, path)
 
+
 def _remove_info(path: Path, token: str) -> None:
-    """Remove the file unless a newer server has overwritten it."""
     try:
         if json.loads(path.read_text(encoding="utf-8")).get("token") == token:
             path.unlink()
     except (OSError, ValueError):
         pass
 
-def _publish_info(info: dict, written: set[Path]) -> None:
-    """Write the file under MSK_ROOT, or to the temporary folder while there is no root.
-    A root set later (by the client's setup window) gets a copy. The paths are added to `written`."""
-    def publish(path: Path) -> None:
-        _write_info(path, info)
-        written.add(path)
 
-    root = os.environ.get(ROOT_ENV_VAR, "").strip()
-    if root and Path(root).expanduser().is_dir():
-        publish(Path(root).expanduser().resolve() / INFO_FILE)
+class _InfoPublisher:
+    """Writes server.json for the running server: under MSK_ROOT, or in the temporary
+    folder while there is no root. A root set later gets a copy."""
+    def __init__(self):
+        self.info: dict | None = None
+        self.written: set[Path] = set()
+        self.lock = threading.RLock()
+
+        set_root = MSKUT_PathSolver.set_root
+
+        def set_root_and_publish(cls, new_root: str | Path) -> None:
+            set_root(new_root)
+            self._write(cls.root / INFO_FILE)
+
+        MSKUT_PathSolver.set_root = classmethod(set_root_and_publish)
+
+    def _write(self, path: Path) -> None:
+        with self.lock:
+            if self.info is None:
+                return
+            _write_info(path, self.info)
+            self.written.add(path)
+
+    def publish(self, info: dict) -> None:
+        with self.lock:
+            self.info = info
+            root = os.environ.get(ROOT_ENV_VAR, "").strip()
+            if root and Path(root).expanduser().is_dir():
+                self._write(Path(root).expanduser().resolve() / INFO_FILE)
+            else:
+                self._write(TEMP_INFO_PATH)
+
+    def remove(self) -> None:
+        with self.lock:
+            if self.info is not None:
+                for path in self.written:
+                    _remove_info(path, self.info["token"])
+            self.info = None
+            self.written.clear()
+
+
+def _on_ui_thread(func) -> None:
+    """macOS allows UI calls from the main thread only."""
+    if sys.platform == "darwin":
+        from PyObjCTools import AppHelper
+        AppHelper.callAfter(func)
     else:
-        publish(TEMP_INFO_PATH)
+        func()
 
-    set_root = MSKUT_PathSolver.set_root
 
-    def set_root_and_publish(cls, new_root: str | Path) -> None:
-        set_root(new_root)
-        publish(cls.root / INFO_FILE)
+class ShellarcEngineBoot:
+    def __init__(self):
+        MSK_HexIndex.__str__ = str.__str__
 
-    MSKUT_PathSolver.set_root = classmethod(set_root_and_publish)
+        self.server: ThreadedServer | None = None
+        self.server_thread: threading.Thread | None = None
+        self.is_alive = False
+        self.status_text = "Status: Launching..."
+        self.watching = True
+        self.lock = threading.Lock()
+        self.publisher = _InfoPublisher()
 
-def boot_server():
-    # Only exact built-in types are copied to the client. MSK_HexIndex.__str__ returns
-    # the subclass itself, so str() and f-strings of it would fail there.
-    MSK_HexIndex.__str__ = str.__str__
+        self.icon_alive = self._make_icon("#2ecc71")
+        self.icon_dead = self._make_icon("#e74c3c")   
 
-    token = secrets.token_hex(32)
-    server = ThreadedServer(
-        ClassicService,
-        hostname=HOST,
-        port=0,
-        authenticator=_token_authenticator(token)
-    )
-    written: set[Path] = set()
-    try:
-        _publish_info({"host": HOST, "port": server.port, "token": token}, written)
-        print(f"shellarc_engine started on {HOST}:{server.port}", flush=True)
-        server.start()
-    finally:
-        for path in written:
-            _remove_info(path, token)
+        self.icon = pystray.Icon(
+            name="ShellarcEngine",
+            icon=self.icon_dead,
+            title="shellarc_engine: Confirming",
+            menu=pystray.Menu(
+                pystray.MenuItem(lambda _: self.status_text, None, enabled=False),
+                pystray.Menu.SEPARATOR,
+                pystray.MenuItem(
+                    "Restart",
+                    self.restart_server,
+                    enabled=lambda _: not self.is_alive,
+                ),
+                pystray.MenuItem(
+                    "Quit",
+                    self.quit_app,
+                ),
+            ),
+        )
+
+    def _make_icon(self, color: str) -> Image.Image:
+        img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        ImageDraw.Draw(img).ellipse((8, 8, 56, 56), fill=color)
+        return img
+
+    def _server_worker(self):
+        server = None
+        try:
+            token = secrets.token_hex(32)
+            server = ThreadedServer(
+                ClassicService,
+                hostname=HOST,
+                port=0,
+                authenticator=_token_authenticator(token),
+            )
+            with self.lock:
+                self.server = server
+            self.publisher.publish({"host": HOST, "port": server.port, "token": token})
+            print(f"shellarc_engine started on {HOST}:{server.port}", flush=True)
+            self._update_ui(True, f"Working (PID: {os.getpid()} / Port: {server.port})")
+            server.start()
+        except Exception as e:
+            print(f"shellarc_engine stopped with error: {e}", flush=True)
+        finally:
+            if server is not None:
+                server.close()
+            self.publisher.remove()
+            with self.lock:
+                if self.server is server:
+                    self.server = None
+            self._update_ui(False, "Stopped")
+
+    def start_server(self):
+        with self.lock:
+            if self.server_thread is not None and self.server_thread.is_alive():
+                return
+            self.server_thread = threading.Thread(target=self._server_worker, daemon=True)
+            self.server_thread.start()
+
+    def _update_ui(self, alive: bool, text: str):
+        _on_ui_thread(lambda: self._apply_ui(alive, text))
+
+    def _apply_ui(self, alive: bool, text: str):
+        full_text = f"Status: {text}"
+        if alive != self.is_alive or full_text != self.status_text:
+            self.is_alive = alive
+            self.status_text = full_text
+            self.icon.icon = self.icon_alive if alive else self.icon_dead
+            self.icon.title = f"shellarc_engine - {text}"
+            self.icon.update_menu()
+
+    def _watch_loop(self):
+        while self.watching:
+            with self.lock:
+                thread_alive = self.server_thread is not None and self.server_thread.is_alive()
+                srv = self.server
+            if not thread_alive and self.is_alive:
+                self._update_ui(False, "Stopped")
+            elif thread_alive and srv is not None and not self.is_alive:
+                self._update_ui(True, f"Working (PID: {os.getpid()} / Port: {srv.port})")
+            time.sleep(2)
+
+    def restart_server(self, icon, item):
+        self.start_server()
+
+    def stop_server(self):
+        self.watching = False
+        with self.lock:
+            srv = self.server
+        if srv is not None:
+            srv.close()
+        if self.server_thread is not None:
+            self.server_thread.join(timeout=2)
+        self.publisher.remove()
+
+    def quit_app(self, icon, item):
+        self.stop_server()
+        self.icon.stop()
+
+    def _handle_ctrl_c(self):
+        # pystray's own handler on macOS ends the process without any cleanup,
+        # so replace it once the main loop is running
+        if sys.platform == "darwin":
+            from PyObjCTools import MachSignals
+            MachSignals.signal(signal.SIGINT, lambda *_: self.quit_app(self.icon, None))
+
+    def run(self):
+        self.start_server()
+        threading.Thread(target=self._watch_loop, daemon=True).start()
+
+        def setup(icon):
+            icon.visible = True
+            _on_ui_thread(self._handle_ctrl_c)
+
+        def setup_on_ui_thread(icon):
+            _on_ui_thread(lambda: setup(icon))
+
+        try:
+            self.icon.run(setup=setup_on_ui_thread)
+        finally:
+            self.stop_server()
+
 
 if __name__ == "__main__":
-    boot_server()
+    ShellarcEngineBoot().run()
