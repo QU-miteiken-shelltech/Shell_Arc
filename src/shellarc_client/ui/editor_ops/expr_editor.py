@@ -51,7 +51,7 @@ class InlineExpressionExecutorMixin(_MixinBase):
             internal_funcs = [
                 name
                 for name, obj in InlineExpressionExecutorMixin.__dict__.items()
-                if (inspect.isfunction(obj) or isinstance(obj, (classmethod, staticmethod)) and
+                if ((inspect.isfunction(obj) or isinstance(obj, (classmethod, staticmethod))) and
                     name.startswith("set"))
             ]
             for func_name in sorted(internal_funcs, key=len, reverse=True):
@@ -182,7 +182,7 @@ class InlineExpressionEditor(QWidget):
         preset_func_list = [
             name
             for name, obj in InlineExpressionExecutorMixin.__dict__.items()
-            if (inspect.isfunction(obj) or isinstance(obj, (classmethod, staticmethod)) and 
+            if ((inspect.isfunction(obj) or isinstance(obj, (classmethod, staticmethod))) and 
                 name.startswith("set"))
         ]
         completer_model = QStringListModel([p for p in self.usable_properties] + preset_func_list, self)

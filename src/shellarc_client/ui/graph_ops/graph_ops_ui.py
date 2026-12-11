@@ -13,7 +13,6 @@ from shellarc_engine.mskio import read_msk
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskdn.metanode import MSKDN_Metanode
-from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 
 class GraphOpsUi(QWidget):
  

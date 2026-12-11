@@ -1,17 +1,14 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout,
-    QPushButton, QTextEdit, QLabel,
-    QWidget, QGraphicsView, QGraphicsScene
+    QPushButton, QTextEdit, 
 )
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QMouseEvent
 
 if TYPE_CHECKING:
     from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeWidget
-from shellarc_client.ui.graph_ops.block_expression_editor import ExpressionBlockLabel
+from shellarc_client.ui.graph_ops.block_label import BlockLabel
 from shellarc_client.ui.editor_ops.expr_editor import InlineExpressionEditor
 
 
@@ -28,13 +25,14 @@ class NodePropertyEditor(QDialog):
 
         metanode_view_lo = QVBoxLayout()
         for vnode in node_widget.metanode:
-            property_label = ExpressionBlockLabel(
-                text=f"\
-                    Property : {vnode.prop.prop_name}\n \
-                    Type : {vnode.address.type.type_name}\n \
-                    Value : {vnode.address.value}",
+            property_label = BlockLabel(
+                text=(
+                    f"Property : {vnode.prop.prop_name}\n"
+                    f"Type : {vnode.address.type.type_name}\n"
+                    f"Value : {vnode.address.value}"
+                ),
                 data=vnode.prop,
-                name=vnode.prop.prop_name  # variable name used in the generated code
+                name=vnode.prop.prop_name
             )
             metanode_view_lo.addWidget(property_label)
             metanode_view_lo.addStretch()
