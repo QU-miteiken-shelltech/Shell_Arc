@@ -1,0 +1,279 @@
+/* ShellArc modern style.
+   Words starting with a dollar sign are replaced by a color of the current theme (see theme.py).
+   Styles written in a widget with setStyleSheet() take precedence over this file. */
+
+QToolTip {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* ---------- tabs ---------- */
+QTabWidget::pane {
+    border: none;
+    border-top: 1px solid $border;
+}
+QTabWidget::tab-bar {
+    left: 8px;
+}
+QTabBar::tab {
+    background: transparent;
+    color: $text_muted;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 16px;
+    margin-right: 2px;
+}
+QTabBar::tab:hover {
+    color: $text;
+}
+QTabBar::tab:selected {
+    color: $accent;
+    border-bottom: 2px solid $accent;
+}
+
+/* ---------- buttons ---------- */
+/* horizontal padding stays small: some buttons have a fixed width */
+QPushButton {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 18px;
+}
+QPushButton:hover {
+    background: $hover;
+    border-color: $border_strong;
+}
+QPushButton:pressed {
+    background: $pressed;
+}
+QPushButton:default {
+    background: $accent;
+    border-color: $accent;
+    color: $accent_text;
+}
+QPushButton:default:hover {
+    background: $accent_hover;
+    border-color: $accent_hover;
+}
+QPushButton:disabled {
+    background: $window;
+    border-color: $border;
+    color: $text_disabled;
+}
+
+/* ---------- text inputs ---------- */
+QLineEdit, QPlainTextEdit, QTextEdit {
+    background: $base;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: 6px;
+    padding: 4px 8px;
+    selection-background-color: $accent;
+    selection-color: $accent_text;
+}
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus {
+    border-color: $accent;
+}
+/* editors inside table cells have no room for padding */
+QAbstractItemView QLineEdit {
+    border-radius: 0;
+    padding: 0 2px;
+}
+
+/* ---------- combo boxes ---------- */
+QComboBox {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: 6px;
+    padding: 4px 8px;
+    min-height: 18px;
+}
+QComboBox:hover {
+    border-color: $border_strong;
+}
+QComboBox:focus {
+    border-color: $accent;
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    border: none;
+    width: 22px;
+}
+QComboBox::down-arrow {
+    image: url("$style_dir/chevron.svg");
+    width: 10px;
+    height: 10px;
+}
+QComboBox QAbstractItemView {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: 0;
+    selection-background-color: $selection;
+}
+
+/* ---------- group boxes ---------- */
+QGroupBox {
+    border: 1px solid $border;
+    border-radius: 10px;
+    margin-top: 22px;
+    padding-top: 6px;
+    font-weight: 600;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 4px;
+    padding: 0 4px;
+    color: $text_muted;
+}
+QGroupBox QScrollArea {
+    border: none;
+    background: transparent;
+}
+QGroupBox QScrollArea > QWidget > QWidget {
+    background: transparent;
+}
+
+/* ---------- tables and lists ---------- */
+QTableView, QListView, QTreeView {
+    background: $base;
+    alternate-background-color: $window;
+    border: 1px solid $border;
+    border-radius: 8px;
+    gridline-color: $border;
+    selection-background-color: $selection;
+    selection-color: $text;
+    outline: none;
+}
+QHeaderView {
+    background: transparent;
+}
+QHeaderView::section {
+    background: $window;
+    color: $text_muted;
+    border: none;
+    border-right: 1px solid $border;
+    border-bottom: 1px solid $border;
+    padding: 5px 8px;
+}
+QTableCornerButton::section {
+    background: $window;
+    border: none;
+    border-right: 1px solid $border;
+    border-bottom: 1px solid $border;
+}
+
+/* ---------- scroll bars ---------- */
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}
+QScrollBar:horizontal {
+    background: transparent;
+    height: 10px;
+    margin: 2px;
+}
+QScrollBar::handle {
+    background: $border_strong;
+    border-radius: 3px;
+}
+QScrollBar::handle:vertical {
+    min-height: 28px;
+}
+QScrollBar::handle:horizontal {
+    min-width: 28px;
+}
+QScrollBar::handle:hover {
+    background: $text_muted;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0;
+    height: 0;
+}
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: transparent;
+}
+
+/* ---------- splitters and menus ---------- */
+QSplitter::handle {
+    background: transparent;
+}
+QSplitter::handle:hover {
+    background: $selection;
+}
+QMenu {
+    background: $surface;
+    border: 1px solid $border;
+    padding: 4px;
+}
+QMenu::item {
+    padding: 5px 20px;
+    border-radius: 4px;
+}
+QMenu::item:selected {
+    background: $accent;
+    color: $accent_text;
+}
+
+/* ---------- roles: widget.setProperty("role", ...) ---------- */
+QLabel[role="title"] {
+    font-size: 20px;
+    font-weight: 600;
+}
+QLabel[role="heading"] {
+    font-weight: 600;
+}
+QLabel[role="muted"] {
+    color: $text_muted;
+}
+
+/* ---------- button variants: button.setProperty("variant", ...) ---------- */
+QPushButton[variant="primary"] {
+    background: $accent;
+    border-color: $accent;
+    color: $accent_text;
+}
+QPushButton[variant="primary"]:hover {
+    background: $accent_hover;
+    border-color: $accent_hover;
+}
+QPushButton[variant="danger"] {
+    color: $danger;
+}
+QPushButton[variant="danger"]:hover {
+    background: $danger;
+    border-color: $danger;
+    color: $accent_text;
+}
+
+/* ---------- file cards (Task tab) ---------- */
+QFrame#card {
+    background: $base;
+    border: 1px solid $border;
+    border-radius: 8px;
+}
+QFrame#card:hover {
+    border-color: $border_strong;
+}
+QFrame#card QLabel {
+    background: transparent;
+}
+QPushButton#tagButton {
+    background: transparent;
+    color: $text_muted;
+    border: 1px dashed $border_strong;
+    border-radius: 10px;
+    padding: 1px 10px;
+}
+QPushButton#tagButton:hover {
+    color: $accent;
+    border-color: $accent;
+}
