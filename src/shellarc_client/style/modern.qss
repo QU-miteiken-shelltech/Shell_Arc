@@ -277,3 +277,16 @@ QPushButton#tagButton:hover {
     color: $accent;
     border-color: $accent;
 }
+
+/* ---------- package cards (Package tab) ---------- */
+QWidget#PackageChip {
+    background: $base;
+    border: 1px solid $border;
+    border-radius: 10px;
+}
+QWidget#PackageChip:hover {
+    border-color: $border_strong;
+}
+QWidget#PackageChip QLabel {
+    background: transparent;
+}

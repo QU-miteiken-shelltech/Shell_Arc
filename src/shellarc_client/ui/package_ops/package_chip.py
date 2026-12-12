@@ -50,11 +50,12 @@ class CliGuiToolDialog(QDialog):
             str, dict[Literal["type", "constrain", "default", "help"], str]
         ],
         root_command: str,
+        cwd: Path | None=None,
         parent=None,
     ):
         super().__init__(parent)
         self.root_command = root_command
-        # パラメータ名と (type, widget) を紐づけて保持する辞書
+        self.cwd = cwd      # the package folder, so that the command can name its own files
         self.param_widgets: dict[str, tuple[str, QWidget]] = {}
 
         self.setWindowTitle(f"CLI Tool: {root_command}")
@@ -168,6 +169,7 @@ class CliGuiToolDialog(QDialog):
                 capture_output=True,
                 text=True,
                 check=False, 
+                cwd=None if self.cwd is None else str(self.cwd),
             )
             if result.returncode == 0:
                 output = result.stdout or "(No output)"
@@ -198,13 +200,6 @@ class PackageChip(QWidget):
         super().__init__(parent=parent)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setObjectName("PackageChip")
-        self.setStyleSheet("""
-            #PackageChip {
-                border: 2px solid #cccccc;
-                border-radius: 8px;
-                background-color: #f9f9f9;
-            }
-        """)
         self.setMaximumHeight(210)
         self.chip_lo = QHBoxLayout()
 
@@ -250,10 +245,10 @@ class PackageChip(QWidget):
            raise ValueError("Invalid tool type")
 
         pkg_icon_label = QLabel()
-        pkg_icon_label.setFixedSize(200, 200)
+        pkg_icon_label.setFixedSize(100, 100)
         icon_pixmap = QPixmap(str(self.pkg_root / pkg_icon))
         scaled_icon_pixmap = icon_pixmap.scaled(
-            200, 200,
+            100, 100,
             Qt.AspectRatioMode.IgnoreAspectRatio,
             Qt.TransformationMode.SmoothTransformation
         )
@@ -265,9 +260,13 @@ class PackageChip(QWidget):
         pkg_name_lo.addWidget(
            PackageTypeTag(text=pkg_type, bg_color=type_color)
         )
-        pkg_name_lo.addWidget(QLabel(pkg_name))
+        name_label = QLabel(pkg_name)
+        name_label.setProperty("role", "heading")
+        pkg_name_lo.addWidget(name_label)
         pkg_info_lo.addLayout(pkg_name_lo)
-        pkg_info_lo.addWidget(QLabel(pkg_description))
+        description_label = QLabel(pkg_description)
+        description_label.setProperty("role", "muted")
+        pkg_info_lo.addWidget(description_label)
         self.chip_lo.addLayout(pkg_info_lo)
 
         self.chip_lo.addStretch()
@@ -315,8 +314,10 @@ class PackageChip(QWidget):
        cli_gui_tool = CliGuiToolDialog(
            exposed_params=gui_config.get("gui", {}),
            root_command=gui_config.get("cmd", ""),
+           cwd=self.pkg_root,
            parent=self
        )
+       cli_gui_tool.exec()
 
     def run_qt_standalone(self):
         entry_file_path = self.pkg_root / self.pkg_entry
