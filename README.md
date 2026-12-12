@@ -71,7 +71,7 @@ Replace `Main` with the name of the field that your files belong to. See [the se
 | `-i`, `--inspect` | Inspector for the binary store files only |
 | `-d`, `--root` | Open the data folder dialog even if a folder is already set |
 
-The main window has these tabs: **Data**, **Call**, **Task**, **Chat**, **Table**, **Graph** and **Package**. Call, Chat and Package are still placeholders.
+The main window has these tabs: **Data**, **Call**, **Task**, **Chat**, **Table**, **Graph**, **Package** and **Web**. Call, Chat and Package are still placeholders. The Web tab opens an HTML page (default: `resources/web/index.html`; **Choose file…** picks another) in a window of the OS web engine, using [pywebview](https://pywebview.flowrl.com/), which is optional and not in `pyproject.toml`: install it with `uv pip install pywebview` (a later `uv sync` removes it again). On Linux this needs GTK and WebKit2GTK from the system.
 
 > **Debug-mode backup:** when Python runs without `-O`, the client copies `<MSK_ROOT>/msk` to `<MSK_ROOT>/msk_1` on startup. On exit it asks in the terminal whether to restore from that copy; answering `y` discards the changes of the session. To skip this, run `uv run python -O -m shellarc_client.main`.
 
