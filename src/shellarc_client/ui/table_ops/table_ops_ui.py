@@ -38,8 +38,8 @@ class TableOpsUi(QWidget):
         self.build_table_combo.clear()
         table_list = ReadClientConfig.get_config_item("tables")
         self.build_table_combo.addItems(table_list)
+        build_table_lo.addWidget(self.build_table_combo)
         if table_list:
-            build_table_lo.addWidget(self.build_table_combo)
             build_table_btn = QPushButton("Build table from file")
             build_table_btn.clicked.connect(self.build_table_from_file)
             build_table_lo.addWidget(build_table_btn)

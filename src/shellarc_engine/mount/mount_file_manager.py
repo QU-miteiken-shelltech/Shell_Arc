@@ -27,7 +27,7 @@ def scan_mounted_dir() -> dict:
     mounted_files = list(mounted_dir.iterdir())
     missing_files = remove_missing_files()
     rtn = {
-        "detected" : ReadClientConfig.get_config_item("managed_files").get("detected", []),
+        "detected" : get_mount_file_info()["detected"],
         "edited" : [],
         "missing" : missing_files
     }
@@ -47,8 +47,14 @@ def scan_mounted_dir() -> dict:
     return rtn
 
 def get_mount_file_info() -> dict:
+    """The managed files. A file is listed in one place only: tracking, then untracked,
+    then detected (a config saved by an older version may hold it in more than one)."""
     info = ReadClientConfig.get_config_item("managed_files")
-    return info
+    tracking = info.get("tracking", {})
+    untracked = [f for f in dict.fromkeys(info.get("untracked", [])) if f not in tracking]
+    detected = [f for f in dict.fromkeys(info.get("detected", []))
+                if f not in tracking and f not in untracked]
+    return {"tracking": tracking, "detected": detected, "untracked": untracked}
 
 def update_scanned_time():
     managed_files_info = ReadClientConfig.get_config_item("managed_files")
@@ -97,56 +103,45 @@ def check_container_duplication(
     return None
 
 def write_file_status(info: dict):
-    tracked_files = info.get("tracked", {}) # dict[filepath : {affiliation: ""}]
-    untracked_files = info.get("untracked", [])
-    detected_files = info.get("detected", [])
-    remove_files = info.get("remove", [])
-    managed_files_info = ReadClientConfig.get_config_item("managed_files")
+    """Move files between tracking / detected / untracked (a file is in one of them only).
+    info: {"tracked": {filepath : {"affiliation": ""}}, "untracked": [], "detected": [], "remove": []}"""
+    managed_files_info = get_mount_file_info()
+    tracking = managed_files_info["tracking"] # dict[filepath : {affiliation: "", last_scanned: ""}]
+    detected = managed_files_info["detected"]
+    untracked = managed_files_info["untracked"]
 
-    current_detected_files = managed_files_info["detected"] 
-    current_untracked_files = managed_files_info["untracked"]
-    current_tracking_files = managed_files_info["tracking"] # dict[filepath : {affiliation: "", last_scanned: ""}]
+    def take_out(file_path: str) -> dict:
+        """Remove the file from wherever it is. Returns its tracking record, if it had one."""
+        for file_list in (detected, untracked):
+            if file_path in file_list:
+                file_list.remove(file_path)
+        return tracking.pop(file_path, {})
 
-    for tracked_file, tracked_file_info in tracked_files.items():
-        ReadClientConfig.write_config_item(str(time.time()), "managed_files", "tracking", tracked_file, "last_scanned")
-        ReadClientConfig.write_config_item(str(tracked_file_info.get("affiliation", "")), "managed_files", "tracking", tracked_file, "affiliation")
-        if tracked_file in current_detected_files:
-            current_detected_files.remove(tracked_file)
-        if tracked_file in current_untracked_files:
-            current_untracked_files.remove(tracked_file)
-        duplicated_file_path = check_container_duplication(
-            container_index=str(tracked_file_info.get("affiliation", "")),
-            extra_source=tracked_files
-        )
-        if duplicated_file_path is not None:
-            if duplicated_file_path in current_tracking_files:
-                del current_tracking_files[duplicated_file_path]
-            elif duplicated_file_path in tracked_files:
-                del tracked_files[duplicated_file_path]
-            current_detected_files.append(duplicated_file_path)
+    for tracked_file, tracked_file_info in info.get("tracked", {}).items():
+        record = take_out(tracked_file)
+        affiliation = str(tracked_file_info.get("affiliation", ""))
+        # a container has one file: the one it had before goes back to detected
+        if affiliation:
+            previous_files = [f for f, v in tracking.items() if v.get("affiliation") == affiliation]
+            for previous_file in previous_files:
+                take_out(previous_file)
+                detected.append(previous_file)
+        record["affiliation"] = affiliation
+        record["last_scanned"] = str(time.time())
+        tracking[tracked_file] = record
 
-    for untracked_file in untracked_files:
-        if untracked_file not in current_untracked_files:
-            current_untracked_files.append(untracked_file)
-        if untracked_file in current_detected_files:
-            current_detected_files.remove(untracked_file)
-        if untracked_file in current_tracking_files:
-            del current_tracking_files[untracked_file]
+    for untracked_file in info.get("untracked", []):
+        take_out(untracked_file)
+        untracked.append(untracked_file)
 
-    for detected_file in detected_files:
-        if detected_file not in current_detected_files:
-            current_detected_files.append(detected_file)
+    for detected_file in info.get("detected", []):
+        take_out(detected_file)
+        detected.append(detected_file)
 
-    for remove_file in remove_files:
-        if remove_file in current_detected_files:
-            current_detected_files.remove(remove_file)
-        if remove_file in current_untracked_files:
-            current_untracked_files.remove(remove_file)
-        if remove_file in current_tracking_files:
-            del current_tracking_files[remove_file]
+    for remove_file in info.get("remove", []):
+        take_out(remove_file)
 
-    ReadClientConfig.write_config_item(current_untracked_files, "managed_files", "untracked")
-    ReadClientConfig.write_config_item(current_detected_files, "managed_files", "detected")
+    ReadClientConfig.write_config_item(managed_files_info, "managed_files")
 
 def copy_to_mount(src_filepath: str):
     shutil.copy2(src=src_filepath, dst=mounted_dir)
