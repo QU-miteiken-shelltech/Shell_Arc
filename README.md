@@ -1,3 +1,5 @@
+[日本語版はこちら: README_JPN.md](README_JPN.md)
+
 # ShellArc 2027
 
 ShellArc 2027 is a desktop production-management tool for content production (cuts, assets, assignees, states). It is built on **MSK (Multimedia System Kernel)**, a content-addressed graph store. In MSK every piece of information is a node. Views such as progress tables, dependency graphs and workload views are not stored: they are derived from the stored data when needed.
@@ -24,6 +26,7 @@ The project has these parts:
 
 - Python **3.13+**
 - [uv](https://docs.astral.sh/uv/)
+- On Linux, for `webbased` packages: GTK and WebKit2GTK from the system
 - Optional: [direnv](https://direnv.net/), for the `sa` command
 - For the Worker: Node.js and Wrangler
 
@@ -71,9 +74,72 @@ Replace `Main` with the name of the field that your files belong to. See [the se
 | `-i`, `--inspect` | Inspector for the binary store files only |
 | `-d`, `--root` | Open the data folder dialog even if a folder is already set |
 
-The main window has these tabs: **Data**, **Call**, **Task**, **Chat**, **Table**, **Graph**, **Package** and **Web**. Call, Chat and Package are still placeholders. The Web tab opens an HTML page (default: `resources/web/index.html`; **Choose file…** picks another) in a window of the OS web engine, using [pywebview](https://pywebview.flowrl.com/), which is optional and not in `pyproject.toml`: install it with `uv pip install pywebview` (a later `uv sync` removes it again). On Linux this needs GTK and WebKit2GTK from the system.
+### Tabs
+
+| Tab | What it does |
+| --- | --- |
+| **Data** | Create fields, types and properties, and fill a new data set |
+| **Task** | Track the files in `mounted_dir` and link them to containers. A file is in one of *Tracking*, *Detected* or *Untracked*. |
+| **Table** | Build tables from MSK data and save how they were built |
+| **Graph** | Place nodes of a field on a canvas (right-click to add) |
+| **Package** | Run small tools kept in the data folder ([see below](#packages)) |
+| **Call**, **Chat** | Placeholders |
+
+The client is dark by default. Colors are in `src/shellarc_client/style/theme.py` and shapes in `style/modern.qss`.
 
 > **Debug-mode backup:** when Python runs without `-O`, the client copies `<MSK_ROOT>/msk` to `<MSK_ROOT>/msk_1` on startup. On exit it asks in the terminal whether to restore from that copy; answering `y` discards the changes of the session. To skip this, run `uv run python -O -m shellarc_client.main`.
+
+## Packages
+
+A package is a folder in `<MSK_ROOT>/packages/` with an `sa_package.ini`. The Package tab shows one card for each; restart the client to see a new one.
+
+```
+<MSK_ROOT>/packages/frame_calc/
+  sa_package.ini
+  icon.png
+  index.html
+```
+
+```ini
+[config]
+type = webbased
+name = Frame Calculator
+description = Converts seconds + frames
+icon = icon.png
+
+[entry]
+common = index.html
+```
+
+Instead of `common`, `[entry]` can name a file for each system with the keys `windows`, `macos` and `linux`.
+
+| `type` | Entry file | **Run** does |
+| --- | --- | --- |
+| `cli` | Text file, one command per line (`#` starts a comment) | Joins the lines with `&&` and runs them in a new terminal (Linux: `gnome-terminal`) |
+| `cli_wgui` | JSON file, below | Shows a form, runs the command and shows its output |
+| `qt_standalone` | Python file that defines `ShellArcPackageEntryWin(QMainWindow)` | Opens that window inside the client |
+| `webbased` | HTML file | Opens it in a window of the OS web engine ([pywebview](https://pywebview.flowrl.com/)) |
+| `sa_override` | | Not implemented yet |
+
+A `cli_wgui` entry gives the command and its options:
+
+```json
+{
+   "cmd": "python check.py",
+   "gui": {
+      "--file":  { "type": "file", "help": "Any file of the sequence" },
+      "--start": { "type": "input", "default": "1", "constrain": "[0-9]*" },
+      "--show":  { "type": "dropdown", "constrain": "missing / all", "default": "missing" },
+      "--count": { "type": "checkbox", "default": "true" }
+   }
+}
+```
+
+The command runs in the package folder, without a shell. A name without a leading `-` gets `--` in front, empty values are left out, and `constrain` is a regular expression for `input` and the choices for `dropdown`.
+
+A `webbased` page is served from its folder on `127.0.0.1`, under a random address, while its window is open.
+
+> **Only install packages that you trust.** They run with your user rights, and a `qt_standalone` package runs inside the client. An unknown `type` or a missing `[entry]` stops the Package tab from being built.
 
 ## Remote transfer credentials
 
@@ -107,7 +173,9 @@ src/
   shellarc_client/
     main.py                application entry point
     engine_hook.py         redirects engine / MSK imports to the server
-    ui/                    one package per tab, plus the initial settings dialog
+    style/                 theme colors, style sheet and shared widgets
+    ui/                    one folder per tab, the initial settings dialog, and web_ops
+                           (the web window used by packages)
 bin/sa                     shortcut for starting the client
 cloudflare/                Worker source (src/index.ts)
 dev/debugger.py            standalone Tk table editor for one MSK field

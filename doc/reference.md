@@ -7,6 +7,8 @@ See [architecture.md](architecture.md) for how these pieces fit together.
 - [Data folder](#data-folder)
 - [client_config.json](#client_configjson)
 - [Table definition files](#table-definition-files)
+- [Packages](#packages)
+- [Theme](#theme)
 - [Store file formats](#store-file-formats)
 - [Python API](#python-api)
 - [Worker API](#worker-api)
@@ -19,6 +21,7 @@ See [architecture.md](architecture.md) for how these pieces fit together.
 | `uv run python -m shellarc_client.main [-c] [-i] [-d]` | Start the client. The server must be running. |
 | `sa [-c] [-i] [-d]` | Same as above, with direnv |
 | `uv run python dev/debugger.py [--root DIR] [--field NAME] [--pkg-parent DIR]` | Tk table editor; no server needed |
+| `uv run python -m shellarc_client.ui.web_ops.web_window FILE [--title TEXT]` | Show one HTML file in a window of the OS web engine; no server needed |
 | `uv run mypy src` | Type check |
 
 Client options: `-c/--clean` (Data tab only), `-i/--inspect` (store inspector only), `-d/--root` (choose the data folder again). Running Python with `-O` disables the debug backup.
@@ -56,6 +59,7 @@ The folder suggested by default is `ShellArc2027` inside `%APPDATA%` (Windows), 
     client_config.json
     table_<name>.json
     workflows/                  scripts referenced by call_actions
+  packages/<name>/              tools shown in the Package tab
   tmp/
     server.json                 present while the server runs
   backup/                       copies made before a merge
@@ -130,6 +134,66 @@ def run(container, file_path):
 `item_display` is evaluated with `eval`, so only open table files that you trust.
 
 Current limitation: `item_display` and `nodes_display` are saved but not applied when a table is loaded.
+
+## Packages
+
+Each folder in `<MSK_ROOT>/packages/` with an `sa_package.ini` is a package.
+
+| Section and key | Meaning |
+| --- | --- |
+| `[config] type` | `cli`, `cli_wgui`, `qt_standalone`, `webbased` or `sa_override` |
+| `[config] name`, `description` | Shown on the card |
+| `[config] icon` | Image file in the package folder |
+| `[entry] common` | Entry file for every system |
+| `[entry] windows`, `macos`, `linux` | Used when there is no `common` |
+
+`[entry]` is required. An unknown type, or no entry for the current system, raises an error that stops the Package tab from being built.
+
+### Entry files
+
+**`cli`**: a text file. Empty lines and lines starting with `#` are skipped; the rest are joined with `&&` and run in a new terminal (`cmd` on Windows, Terminal on macOS, `gnome-terminal` on Linux). The terminal does not start in the package folder.
+
+**`cli_wgui`**: a JSON file.
+
+```json
+{
+   "cmd": "python check.py",
+   "gui": {
+      "--file": { "type": "file", "help": "Any file of the sequence" }
+   }
+}
+```
+
+| Parameter `type` | Widget | Other keys |
+| --- | --- | --- |
+| `input` | Text field | `default`, `constrain` (regular expression), `help` |
+| `file` | Text field with a file chooser | `default`, `help` |
+| `dropdown` | List | `constrain` (choices separated by `/`), `default`, `help` |
+| `checkbox` | Flag, added when checked | `default` (`"true"` / `"false"`), `help` |
+
+A parameter name without a leading `-` gets `--` in front. Empty values are left out. The command is split like a shell command line but runs without a shell, in the package folder. The client waits for it to finish, so it is meant for short commands.
+
+**`qt_standalone`**: a Python file that defines `ShellArcPackageEntryWin`, a subclass of `QMainWindow`. It is constructed with `parent=None`.
+
+**`webbased`**: an HTML file. Files next to it can be loaded with relative paths.
+
+**`sa_override`**: not implemented.
+
+## Theme
+
+| Name | Description |
+| --- | --- |
+| `style.theme.apply_theme(app, dark=True)` | Apply style, palette and style sheet |
+| `style.widgets.EmptyState(title, message, action=None)` | Centered placeholder |
+| `style.widgets.muted_label(text)` | Label for secondary information |
+
+Selectors understood by `style/modern.qss`:
+
+| Set on the widget | Values |
+| --- | --- |
+| `setProperty("role", ...)` on a `QLabel` | `title`, `heading`, `muted` |
+| `setProperty("variant", ...)` on a `QPushButton` | `primary`, `danger` |
+| `setObjectName(...)` | `card` (file card), `tagButton`, `PackageChip` |
 
 ## Store file formats
 
@@ -241,7 +305,7 @@ Importing this module requires `mounted_dir` to be set.
 | Function | Description |
 | --- | --- |
 | `scan_mounted_dir()` | Returns `{detected, edited, missing}` |
-| `get_mount_file_info()` | The `managed_files` settings |
+| `get_mount_file_info()` | `{tracking, detected, untracked}`, each file in one of them only |
 | `write_file_status(info)` | Move files between states; keys `tracked`, `untracked`, `detected`, `remove` |
 | `remove_missing_files()` | Forget vanished unregistered files; returns missing tracked ones |
 | `copy_to_mount(src_filepath)` | Copy a file into `mounted_dir` |
@@ -287,7 +351,7 @@ with LockRemote() as lock:
 | `MSK_ContainerCollection(field_name)` | `container_iter`, `entities_iter`, `filter_container`, `request_container`, `write_entity` |
 | `MSKDN_Metanode(prim_node=0, iterable=None)` | `container_to_metanode`, `get_prim_node`, `request_entity_from_str` |
 | `MSKDN_Hypergraph(field_name)` | `get_abstract_edge(upstream_metanodes, target_prop, max_count=1)` |
-| `MSKUT_PathSolver()` | `set_root(path)`; `mskfs_space`, `mskfs_client`, `mskfs_tmp`, `mskfs_backup` |
+| `MSKUT_PathSolver()` | `set_root(path)`; `mskfs_space`, `mskfs_client`, `mskfs_tmp`, `mskfs_backup`, `mskfs_packages` |
 
 Object errors derive from `MSKObjectError` (`mskex/msk_objerror.py`), diff errors from `MSKDiffError` (`mskex/msk_differror.py`).
 

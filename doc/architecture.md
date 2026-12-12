@@ -8,15 +8,16 @@ This document describes how ShellArc 2027 is put together. For commands, setting
 ┌──────────── client process ────────────┐        ┌──────────── engine server process ───────────┐
 │ shellarc_client                        │        │ shellarc_engine                              │
 │   ui/          PySide6 widgets         │  RPyC  │   mskio/ tables/ mount/ transfer/ config/    │
-│   engine_hook  import redirection    ──┼────────┼─▶        │                                   │
-│                                        │ TCP on │          ▼                                   │
-│                                        │loopback│ shellarc_msk                                 │
-└────────────────────────────────────────┘        │   mskob/ mskdn/ mskdf/ mskcc/ mskut/         │
-                                                  └──────────┬──────────────────────┬────────────┘
-                                                             ▼                      ▼ HTTPS
-                                                    <MSK_ROOT>/ (local files)   Cloudflare Worker
-                                                                                 ├─ R2 (files)
-                                                                                 └─ LockDO (locks)
+│   style/       theme                   │ TCP on │          │                                   │
+│   engine_hook  import redirection    ──┼loopback┼─▶        ▼                                   │
+│                                        │        │ shellarc_msk                                 │
+└───────────────┬────────────────────────┘        │   mskob/ mskdn/ mskdf/ mskcc/ mskut/         │
+                │ starts, per package             └──────────┬──────────────────────┬────────────┘
+                ▼                                            ▼                      ▼ HTTPS
+┌──── web window process ────┐                      <MSK_ROOT>/ (local files)   Cloudflare Worker
+│ pywebview (OS web engine)  │                                                   ├─ R2 (files)
+│ HTTP server on 127.0.0.1   │                                                   └─ LockDO (locks)
+└────────────────────────────┘
 ```
 
 ## Layers
@@ -30,6 +31,20 @@ Dependencies point downwards only.
 | Core | `shellarc_msk` | The data model and its storage | No |
 
 The engine and the core must not import PySide6, because they run in the server process. Logic that does not need a widget belongs in the engine.
+
+## The client (`shellarc_client`)
+
+`main.py` starts in this order:
+
+1. install the engine import hook (the server must be running);
+2. make the `QApplication` and apply the theme;
+3. make sure there is a data folder, asking with the "Initial Settings" dialog if not (its second and third pages are placeholders);
+4. in debug mode, back up `msk/`;
+5. build the main window, one widget per tab from `ui/<name>_ops/`.
+
+### Look
+
+The theme is kept out of the widgets. `style/theme.py` holds the colors (dark by default; a light set is there too) and applies the Fusion style, a palette and `style/modern.qss`, in which the colors are substituted. Widgets only say what they are, with an object name or a property such as `role` or `variant`, and the style sheet decides how that looks. A `setStyleSheet()` on a widget overrides the theme, so it is best avoided.
 
 ## The data model (`shellarc_msk`)
 
@@ -148,7 +163,24 @@ mounted_dir ──Scan──▶ detected ──register──▶ tracking  (file
                          └──────▶ untracked ◀───┘
 ```
 
+A file is in exactly one of the three lists. A container has one file: linking another one puts the previous file back into *detected*. A config that lists a file twice is read with the precedence tracking, untracked, detected.
+
 A tracked file is linked to one container of the field `file_linkage.record_field`. A later scan reports tracked files that were edited or have disappeared. From a tracked file, **Call** runs a workflow script with that container and file path.
+
+### Packages
+
+A package is a small tool in its own folder under `<MSK_ROOT>/packages/`. The Package tab reads each `sa_package.ini` when the client starts and shows a card (`ui/package_ops/package_chip.py`). What **Run** does depends on the type:
+
+```
+cli            ──▶ new terminal window                    (separate process)
+cli_wgui       ──▶ form in the client ──▶ command         (separate process, output shown)
+qt_standalone  ──▶ QMainWindow from the package           (inside the client process)
+webbased       ──▶ ui/web_ops/web_window.py               (separate process)
+```
+
+The web window has its own process because both pywebview and Qt need the main thread for their event loops. That process serves the package folder over HTTP on `127.0.0.1`, below a random path, and loads the page from there: relative files work, and no `file://` access is needed. The client watches the process, reports a failure, and ends it when the application quits.
+
+Packages are not sandboxed. A command or a Qt package can do anything the user can, and a Qt package runs in a process that holds the engine connection.
 
 ### Synchronisation
 
