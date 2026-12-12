@@ -4,7 +4,7 @@
 
 WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux. pywebview needs the main thread
 of its process for its event loop, as Qt does, so the client starts this as a separate process
-(see web_ops_ui.py). No Qt is imported here.
+(see run_webbased() in ui/package_ops/package_chip.py). No Qt is imported here.
 """
 import argparse
 import sys

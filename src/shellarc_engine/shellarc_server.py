@@ -126,9 +126,9 @@ class ShellarcEngineBoot:
         self.icon_dead = self._make_icon("#e74c3c")   
 
         self.icon = pystray.Icon(
-            name="ShellarcEngine",
+            name="ShellArcEngine",
             icon=self.icon_dead,
-            title="shellarc_engine: Confirming",
+            title="ShellArc Engine: Confirming",
             menu=pystray.Menu(
                 pystray.MenuItem(lambda _: self.status_text, None, enabled=False),
                 pystray.Menu.SEPARATOR,
@@ -162,11 +162,11 @@ class ShellarcEngineBoot:
             with self.lock:
                 self.server = server
             self.publisher.publish({"host": HOST, "port": server.port, "token": token})
-            print(f"shellarc_engine started on {HOST}:{server.port}", flush=True)
+            print(f"ShellArc Engine started on {HOST}:{server.port}", flush=True)
             self._update_ui(True, f"Working (PID: {os.getpid()} / Port: {server.port})")
             server.start()
         except Exception as e:
-            print(f"shellarc_engine stopped with error: {e}", flush=True)
+            print(f"ShellArc Engine stopped with error: {e}", flush=True)
         finally:
             if server is not None:
                 server.close()
@@ -192,7 +192,7 @@ class ShellarcEngineBoot:
             self.is_alive = alive
             self.status_text = full_text
             self.icon.icon = self.icon_alive if alive else self.icon_dead
-            self.icon.title = f"shellarc_engine - {text}"
+            self.icon.title = f"ShellArc Engine - {text}"
             self.icon.update_menu()
 
     def _watch_loop(self):

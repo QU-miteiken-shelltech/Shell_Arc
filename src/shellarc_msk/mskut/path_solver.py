@@ -59,5 +59,12 @@ class MSKUT_PathSolver:
             backup_root_dir.mkdir(parents=True, exist_ok=False)
         return backup_root_dir
 
+    @property
+    def mskfs_packages(self) -> Path:
+        packages_root_dir = self.root_dir / "packages"
+        if not packages_root_dir.exists():
+            packages_root_dir.mkdir(parents=True, exist_ok=False)
+        return packages_root_dir
+
     def mskfs_ref(self, ref: str) -> Path:
         return

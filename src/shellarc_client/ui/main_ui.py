@@ -64,11 +64,6 @@ class MainWindow(QMainWindow):
         package_ops_tab = PackageOpsUi()
         self.tab_widget.addTab(package_ops_tab, "Package")
 
-        print("WEB")
-        from shellarc_client.ui.web_ops.web_ops_ui import WebOpsUi
-        web_ops_tab = WebOpsUi()
-        self.tab_widget.addTab(web_ops_tab, "Web")
-
         print("START")
 
     def on_tab_changed(self, index: int):
