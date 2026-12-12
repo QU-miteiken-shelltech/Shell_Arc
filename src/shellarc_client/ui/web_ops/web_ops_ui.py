@@ -22,7 +22,9 @@ DEFAULT_HTML = Path(__file__).resolve().parents[4] / "resources" / "web" / "inde
 
 
 class WebOpsUi(QWidget):
-    def __init__(self, html_path: Optional[Path | str] = None, parent: Optional[QWidget] = None):
+    def __init__(self, 
+                 html_path: Optional[Path | str] = None, 
+                 parent: Optional[QWidget] = None):
         super().__init__(parent)
         self.html_path = Path(html_path) if html_path is not None else DEFAULT_HTML
         self.process: Optional[subprocess.Popen] = None
