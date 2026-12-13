@@ -41,7 +41,7 @@ The engine and the core must not import PySide6, because they run in the server 
 
 1. install the engine import hook (the server must be running);
 2. make the `QApplication`, apply the theme and install the translation;
-3. make sure there is a data folder, asking with the "Initial Settings" dialog if not (its second and third pages are placeholders);
+3. make sure there is a data folder, asking with the "Initial Settings" dialog if not (`InitFlow` then deals with files already in the folder, and can fill an empty one from a client profile, a zip with `client/`, `packages/` and so on);
 4. in debug mode, back up `msk/`;
 5. build the main window, one widget per tab from `ui/<name>_ops/`.
 

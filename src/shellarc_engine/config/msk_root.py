@@ -56,6 +56,16 @@ def profile_line(path: str | Path) -> str:
     return f"export {ROOT_ENV_VAR}={shlex.quote(str(Path(path).expanduser().resolve()))}"
 
 
+def _shell_profile_path() -> Path:
+    shell = Path(os.environ.get("SHELL", "")).name
+    home = Path.home()
+    if shell == "zsh":
+        return home / ".zshenv"
+    if shell == "bash":
+        return home / ".bash_profile"
+    return home / ".profile"
+
+
 def persist_msk_root(path: str | Path) -> str:
     """Save MSK_ROOT for later sessions. Returns where it was saved (for showing to the user).
 
@@ -68,15 +78,7 @@ def persist_msk_root(path: str | Path) -> str:
         subprocess.run(["setx", ROOT_ENV_VAR, str(resolved)], check=True, capture_output=True)
         return f"user environment variable {ROOT_ENV_VAR}"
 
-    shell = Path(os.environ.get("SHELL", "")).name
-    home = Path.home()
-    if shell == "zsh":
-        profile_path = home / ".zshenv"
-    elif shell == "bash":
-        profile_path = home / ".bash_profile"
-    else:
-        profile_path = home / ".profile"
-
+    profile_path = _shell_profile_path()
     line = profile_line(resolved)
     lines = profile_path.read_text(encoding="utf-8").splitlines() if profile_path.exists() else []
     prefix = f"export {ROOT_ENV_VAR}="
@@ -88,3 +90,32 @@ def persist_msk_root(path: str | Path) -> str:
         lines += [PROFILE_MARK, line]
     profile_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return str(profile_path)
+
+
+def forget_msk_root() -> None:
+    """Undo apply_msk_root and persist_msk_root for the current root.
+    A different root saved earlier is left as it is."""
+    root = MSKUT_PathSolver().root_dir
+    if sys.platform.startswith("win"):
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                saved = winreg.QueryValueEx(key, ROOT_ENV_VAR)[0]
+        except FileNotFoundError:
+            saved = ""
+        if saved == str(root):      # setx cannot delete, but an empty value counts as unset
+            subprocess.run(["setx", ROOT_ENV_VAR, ""], check=True, capture_output=True)
+    else:
+        profile_path = _shell_profile_path()
+        lines = profile_path.read_text(encoding="utf-8").splitlines() if profile_path.exists() else []
+        line = profile_line(root)
+        if any(existing.strip() == line for existing in lines):
+            kept: list[str] = []
+            for existing in lines:
+                if existing.strip() != line:
+                    kept.append(existing)
+                elif kept and kept[-1] == PROFILE_MARK:
+                    kept.pop()
+            profile_path.write_text("".join(f"{existing}\n" for existing in kept), encoding="utf-8")
+    os.environ.pop(ROOT_ENV_VAR, None)
+    MSKUT_PathSolver.root = None
