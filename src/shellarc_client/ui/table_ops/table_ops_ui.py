@@ -3,13 +3,21 @@ from PySide6.QtWidgets import (
     QLabel, QComboBox, QPushButton, 
     QMessageBox
 )
-
+from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from shellarc_client.ui.table_ops.table_view import MSK_TableView
 from shellarc_engine.config.read_config import ReadClientConfig
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.build_table_from_file import TableBuilder
+from shellarc_client.ui.table_ops.capture_signal import capture_signal
 from shellarc_msk.mskob.field_obj import MSK_Field
+
+# what capture_buffer_updated_signal sends: English in the code, translated when shown
+CAPTURE_STATUSES = (
+    QT_TRANSLATE_NOOP("TableOpsUi", "Header"),
+    QT_TRANSLATE_NOOP("TableOpsUi", "Cell Setter"),
+    QT_TRANSLATE_NOOP("TableOpsUi", "Cell Expander"),
+)
 
 
 class TableOpsUi(QWidget):
@@ -72,6 +80,10 @@ class TableOpsUi(QWidget):
         btn_lo.addWidget(clear_all_btn)
         self.lo.addLayout(btn_lo)
 
+        self.table_capture_status_label = QLabel(self.tr("Captured: None"))
+        capture_signal.capture_buffer_updated_signal.connect(self.update_capture_status)
+        self.lo.addWidget(self.table_capture_status_label)
+
         self.switch_field()
 
         self.setLayout(self.lo)
@@ -111,6 +123,7 @@ class TableOpsUi(QWidget):
                 return
         table_capture.set_field(field_name=self.field_combo.currentText())
         table_capture.write_to_disk(table_name=table_name)
+        capture_signal.capture_buffer_updated_signal.emit("Clear")
         self.build_table_combo.clear()
         self.build_table_combo.addItems(
             ReadClientConfig.get_config_item("tables")
@@ -153,7 +166,20 @@ class TableOpsUi(QWidget):
         cells.reset()  # same object: a TableBuilder may hold it
         self.msk_table_view.clear()
         self.msk_table_view.build_from_list()
+        table_capture.clear_captures()
+        capture_signal.capture_buffer_updated_signal.emit("Clear")
         return True
+
+    def update_capture_status(self, added_status: str):
+        if added_status == "Clear":
+            self.table_capture_status_label.setText(self.tr("Captured: None"))
+        else:
+            current_status_text = self.table_capture_status_label.text()
+            if current_status_text == self.tr("Captured: None"):
+                current_status_text = self.tr("Captured: {0}").format(self.tr(added_status))
+            else:
+                current_status_text += f" → {self.tr(added_status)}"
+            self.table_capture_status_label.setText(current_status_text)
 
     def change_row_num(self, new_val):
         self.msk_table_view.change_row_num(new_num=new_val)

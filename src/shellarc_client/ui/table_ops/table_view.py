@@ -12,6 +12,7 @@ from shellarc_client.ui.table_ops.table_cells import (
     TableCellItem, CellEditDialog,BuildAbstEdgeDialog
 )
 from shellarc_client.ui.table_ops.table_header import HeaderEditDialog
+from shellarc_client.ui.table_ops.capture_signal import capture_signal
 
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.set_cells import SetCells
@@ -113,10 +114,12 @@ class MSK_TableView(QTableWidget):
                     item_display=derived_cell.item_display,
                     nodes_display=derived_cell.nodes_display
                 )
+                capture_signal.capture_buffer_updated_signal.emit("Cell Setter")
         elif len(arrow_info["upstreams"]) == 1:
             cells_setter.expand_cell_solution()
             self.build_from_list()
             table_capture.set_cell_expanders(arrow_info=arrow_info)
+            capture_signal.capture_buffer_updated_signal.emit("Cell Expander")
 
     def mouseMoveEvent(self, event):
         if self._arrow_info:
@@ -199,3 +202,4 @@ class MSK_TableView(QTableWidget):
                             p2.y() - size * math.sin(angle + math.pi / 6))
             painter.drawPolygon(QPolygonF([p2, left, right]))
             painter.end()
+

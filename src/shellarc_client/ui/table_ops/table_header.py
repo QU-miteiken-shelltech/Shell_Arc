@@ -4,11 +4,15 @@ from PySide6.QtWidgets import (
     QComboBox, QCheckBox
 )
 from PySide6.QtGui import QIntValidator
+from PySide6.QtCore import Signal
 
+from shellarc_client.ui.table_ops.capture_signal import capture_signal
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.build_header import BuildHeader
 
+
 class HeaderEditDialog(QDialog):
+
     def __init__(self, 
                  logical_index: int,
                  is_vertical: bool,
@@ -109,4 +113,5 @@ class HeaderEditDialog(QDialog):
             key_property=self.property_combo.currentText(),
             do_sort_by_num=do_sort_by_num
         )
+        capture_signal.capture_buffer_updated_signal.emit("Header")
         self.accept()

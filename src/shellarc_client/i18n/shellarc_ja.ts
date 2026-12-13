@@ -392,42 +392,42 @@
 <context>
     <name>HeaderEditDialog</name>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="27"/>
+        <location filename="../ui/table_ops/table_header.py" line="31"/>
         <source>Field : </source>
         <translation>フィールド: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="32"/>
+        <location filename="../ui/table_ops/table_header.py" line="36"/>
         <source>Property :</source>
         <translation>プロパティ:</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="39"/>
+        <location filename="../ui/table_ops/table_header.py" line="43"/>
         <source>Start at : </source>
         <translation>開始位置: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="45"/>
+        <location filename="../ui/table_ops/table_header.py" line="49"/>
         <source>Max. count : </source>
         <translation>最大件数: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="51"/>
+        <location filename="../ui/table_ops/table_header.py" line="55"/>
         <source>Step : </source>
         <translation>間隔: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="57"/>
+        <location filename="../ui/table_ops/table_header.py" line="61"/>
         <source>Repetition : </source>
         <translation>繰り返し: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="64"/>
+        <location filename="../ui/table_ops/table_header.py" line="68"/>
         <source>Sort by numbers if found</source>
         <translation>数字があれば数値順に並べる</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_header.py" line="68"/>
+        <location filename="../ui/table_ops/table_header.py" line="72"/>
         <source>Apply</source>
         <translation>適用</translation>
     </message>
@@ -890,84 +890,111 @@ Are you sure that you want to overwrite it?</source>
 <context>
     <name>TableOpsUi</name>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="20"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="17"/>
+        <source>Header</source>
+        <translation>見出し</translation>
+    </message>
+    <message>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="18"/>
+        <source>Cell Setter</source>
+        <translation>セル設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="19"/>
+        <source>Cell Expander</source>
+        <translation>セル展開</translation>
+    </message>
+    <message>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="28"/>
         <source>Field : </source>
         <translation>フィールド: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="30"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="38"/>
         <source>Table : </source>
         <translation>テーブル: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="37"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="45"/>
         <source>Input or Select</source>
         <translation>入力または選択</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="43"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="51"/>
         <source>Build table from file</source>
         <translation>ファイルから表を作成</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="46"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="54"/>
         <source>Capture table to disk</source>
         <translation>表をディスクに保存</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="56"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="64"/>
         <source>Fit Vertical</source>
         <translation>高さを内容に合わせる</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="59"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="67"/>
         <source>Fit Horizontal</source>
         <translation>幅を内容に合わせる</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="62"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="70"/>
         <source>Fix Width</source>
         <translation>幅を揃える</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="65"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="73"/>
         <source>Fix Height</source>
         <translation>高さを揃える</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="69"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="77"/>
         <source>Clear All</source>
         <translation>すべて消去</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="106"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="83"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="173"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="176"/>
+        <source>Captured: None</source>
+        <translation>記録中: なし</translation>
+    </message>
+    <message>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="118"/>
         <source>Existing</source>
         <translation>既存の表</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="107"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="119"/>
         <source>Are you sure that you want to overwrite table {0} ?</source>
         <translation>テーブル {0} を上書きしてもよろしいですか？</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="119"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="131"/>
         <source>Success</source>
         <translation>完了</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="119"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="131"/>
         <source>Table file saved.</source>
         <translation>テーブルファイルを保存しました。</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="147"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="159"/>
         <source>Confirmation</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_ops_ui.py" line="148"/>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="160"/>
         <source>Are you sure that you want to clear this table?</source>
         <translation>この表を消去してもよろしいですか？</translation>
+    </message>
+    <message>
+        <location filename="../ui/table_ops/table_ops_ui.py" line="177"/>
+        <source>Captured: {0}</source>
+        <translation>記録中: {0}</translation>
     </message>
 </context>
 <context>
