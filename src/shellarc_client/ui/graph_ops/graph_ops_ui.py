@@ -20,32 +20,32 @@ class GraphOpsUi(QWidget):
  
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("MSKDN Node Editor")
+        self.setWindowTitle(self.tr("MSKDN Node Editor"))
         self.scene = MSKDN_NodeScene(self)
  
         lo = QVBoxLayout(self)
         lo.setContentsMargins(12, 12, 12, 12)
 
         settings_lo = QGridLayout()
-        settings_lo.addWidget(QLabel("Field : "), 0, 0)
+        settings_lo.addWidget(QLabel(self.tr("Field : ")), 0, 0)
         self.field_combo = QComboBox()
         self.field_combo.clear()
         self.field_combo.addItems(MSK_Field.field_names())
         settings_lo.addWidget(self.field_combo, 0, 1)
 
-        settings_lo.addWidget(QLabel("Pivot property : "), 1, 0)
+        settings_lo.addWidget(QLabel(self.tr("Pivot property : ")), 1, 0)
         self.pivot_property_combo = QComboBox()
         self.pivot_property_combo.clear()
         settings_lo.addWidget(self.pivot_property_combo, 1, 1)
         self.pivot_property = None
 
-        settings_lo.addWidget(QLabel("Pivot value : "), 2, 0)
+        settings_lo.addWidget(QLabel(self.tr("Pivot value : ")), 2, 0)
         self.pivot_value_combo = QComboBox()
         self.pivot_value_combo.clear()
         settings_lo.addWidget(self.pivot_value_combo, 2, 1)
         self.pivot_value = None
 
-        settings_lo.addWidget(QLabel("Display property : "), 3, 0)
+        settings_lo.addWidget(QLabel(self.tr("Display property : ")), 3, 0)
         self.display_property_combo = QComboBox()
         self.display_property_combo.clear()
         settings_lo.addWidget(self.display_property_combo, 3, 1)
@@ -55,7 +55,7 @@ class GraphOpsUi(QWidget):
             combo.setMinimumWidth(240)
         settings_lo.setColumnStretch(2, 1)     # the empty column takes the spare width
         lo.addLayout(settings_lo)
-        lo.addWidget(muted_label("Right-click the canvas to add a node."))
+        lo.addWidget(muted_label(self.tr("Right-click the canvas to add a node.")))
 
         self.field_combo.currentIndexChanged.connect(self.switch_field)
         self.pivot_property_combo.currentIndexChanged.connect(self.switch_pivot_property)

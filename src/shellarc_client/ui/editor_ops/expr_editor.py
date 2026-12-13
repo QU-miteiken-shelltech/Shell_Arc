@@ -145,10 +145,10 @@ class InlineExpressionEditor(QWidget):
         editor_lo = QVBoxLayout()
 
         base_color_lo = QHBoxLayout()
-        base_color_label = QLabel("Base color : ")
+        base_color_label = QLabel(self.tr("Base color : "))
         base_color_lo.addWidget(base_color_label)
         self.base_color = base_color if base_color is not None else "#16a085"
-        self.base_color_btn = QPushButton("Select")
+        self.base_color_btn = QPushButton(self.tr("Select"))
         if base_color is not None:
             self._show_color_on(self.base_color_btn, QColor(base_color))
         self.base_color_btn.clicked.connect(
@@ -159,24 +159,24 @@ class InlineExpressionEditor(QWidget):
         editor_lo.addSpacing(5)
 
         self.usable_properties = {prop.prop_name : prop for prop in self.affiliated_container.get_existing_properties()}
-        usable_properties_label = QLabel("Usable properties : \n" + " / ".join([p for p in self.usable_properties]))
+        usable_properties_label = QLabel(self.tr("Usable properties : ") + "\n" + " / ".join([p for p in self.usable_properties]))
         editor_lo.addWidget(usable_properties_label)
 
         if has_title:
             title_lo = QHBoxLayout()
             if self.title is None:
-                tag_title_label = QLabel("Tag title : ")
+                tag_title_label = QLabel(self.tr("Tag title : "))
                 title_lo.addWidget(tag_title_label)
                 self.title_input = QLineEdit("")
-                self.title_input.setPlaceholderText("Tag title ...")
+                self.title_input.setPlaceholderText(self.tr("Tag title ..."))
                 title_lo.addWidget(self.title_input)
             else:
-                tag_title_label = QLabel(f"Tag title : {self.title}")
+                tag_title_label = QLabel(self.tr("Tag title : {0}").format(self.title))
                 title_lo.addWidget(tag_title_label)
             editor_lo.addLayout(title_lo)
 
         self.expression_editor = CompletionPlainTextEdit("")
-        self.expression_editor.setPlaceholderText("Tag expression ...")
+        self.expression_editor.setPlaceholderText(self.tr("Tag expression ..."))
         if self.expression is not None:
             self.expression_editor.setPlainText(self.expression)
         preset_func_list = [
@@ -201,7 +201,7 @@ class InlineExpressionEditor(QWidget):
 
         color_pick_lo = QHBoxLayout()
         color_pick_lo.addStretch()
-        color_pick_btn = QPushButton("Color")
+        color_pick_btn = QPushButton(self.tr("Color"))
         color_pick_btn.clicked.connect(self.color_code_input)
         color_pick_lo.addWidget(color_pick_btn)
         editor_lo.addLayout(color_pick_lo)
@@ -220,7 +220,7 @@ class InlineExpressionEditor(QWidget):
         color: QColor = QColorDialog.getColor(
             QColor("#16a085"),
             self,
-            "Color picker"
+            self.tr("Color picker")
         )
         if color.isValid():
             hex_code = color.name(QColor.NameFormat.HexArgb)

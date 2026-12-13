@@ -24,50 +24,50 @@ class MainWindow(QMainWindow):
             from shellarc_client.ui.inspect_ops.inspect_ops_ui import InspectOpsUi
             print("INSPECT")
             inspect_ops_tab = InspectOpsUi()
-            self.tab_widget.addTab(inspect_ops_tab, "Inspect")
+            self.tab_widget.addTab(inspect_ops_tab, self.tr("Inspect"))
             return
 
         print("DATA")
         from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
         data_ops_tab = DataOpsUi()
-        self.tab_widget.addTab(data_ops_tab, "Data")
+        self.tab_widget.addTab(data_ops_tab, self.tr("Data"))
         if self.is_clean_mode:
             return
 
         print("CALL")
         from shellarc_client.ui.call_ops.call_ops_ui import CallOpsUi
         call_ops_tab = CallOpsUi()
-        self.tab_widget.addTab(call_ops_tab, "Call")
+        self.tab_widget.addTab(call_ops_tab, self.tr("Call"))
 
         print("TASK")
         from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi
         self.task_ops_tab = TaskOpsUi()
-        self.tab_widget.addTab(self.task_ops_tab, "Task")
+        self.tab_widget.addTab(self.task_ops_tab, self.tr("Task"))
 
         print("CHAT")
         from shellarc_client.ui.chat_ops.chat_ops_ui import ChatOpsUi
         task_ops_tab = ChatOpsUi()
-        self.tab_widget.addTab(task_ops_tab, "Chat")
+        self.tab_widget.addTab(task_ops_tab, self.tr("Chat"))
 
         print("TABLE")
         from shellarc_client.ui.table_ops.table_ops_ui import TableOpsUi
         table_ops_tab = TableOpsUi()
-        self.tab_widget.addTab(table_ops_tab, "Table")
+        self.tab_widget.addTab(table_ops_tab, self.tr("Table"))
 
         print("GRAPH")
         from shellarc_client.ui.graph_ops.graph_ops_ui import GraphOpsUi
         graph_ops_tab = GraphOpsUi()
-        self.tab_widget.addTab(graph_ops_tab, "Graph")
+        self.tab_widget.addTab(graph_ops_tab, self.tr("Graph"))
 
         print("PACKAGE")
         from shellarc_client.ui.package_ops.package_ops_ui import PackageOpsUi
         package_ops_tab = PackageOpsUi()
-        self.tab_widget.addTab(package_ops_tab, "Package")
+        self.tab_widget.addTab(package_ops_tab, self.tr("Package"))
 
         print("LAUNCH")
         from shellarc_client.ui.launcher_ops.lancher_ops_ui import LauncherOpsUi
         launcher_ops_tab = LauncherOpsUi()
-        self.tab_widget.addTab(launcher_ops_tab, "Launcher")
+        self.tab_widget.addTab(launcher_ops_tab, self.tr("Launcher"))
 
         print("START")
 

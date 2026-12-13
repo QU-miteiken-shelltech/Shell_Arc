@@ -17,7 +17,7 @@ class TableOpsUi(QWidget):
         super().__init__(parent)
         self.lo = QVBoxLayout(self)
         field_lo = QHBoxLayout()
-        field_lo.addWidget(QLabel("Field : "))
+        field_lo.addWidget(QLabel(self.tr("Field : ")))
         self.field_combo = QComboBox()
         self.field_combo.clear()
         self.field_combo.addItems(MSK_Field.field_names())
@@ -27,23 +27,23 @@ class TableOpsUi(QWidget):
         field_lo.addSpacing(16)
 
         build_table_lo = field_lo      # one toolbar row
-        build_table_label = QLabel("Table : ")
+        build_table_label = QLabel(self.tr("Table : "))
         build_table_label.setMaximumWidth(90)
         build_table_lo.addWidget(build_table_label)
         self.build_table_combo = QComboBox()
         self.build_table_combo.setEditable(True)
         self.build_table_combo.setMinimumWidth(180)
         if self.build_table_combo.lineEdit():
-            self.build_table_combo.lineEdit().setPlaceholderText("Input or Select")
+            self.build_table_combo.lineEdit().setPlaceholderText(self.tr("Input or Select"))
         self.build_table_combo.clear()
         table_list = ReadClientConfig.get_config_item("tables")
         self.build_table_combo.addItems(table_list)
         build_table_lo.addWidget(self.build_table_combo)
         if table_list:
-            build_table_btn = QPushButton("Build table from file")
+            build_table_btn = QPushButton(self.tr("Build table from file"))
             build_table_btn.clicked.connect(self.build_table_from_file)
             build_table_lo.addWidget(build_table_btn)
-        capture_table_btn = QPushButton("Capture table to disk")
+        capture_table_btn = QPushButton(self.tr("Capture table to disk"))
         capture_table_btn.clicked.connect(self.capture_table_to_disk)
         build_table_lo.addWidget(capture_table_btn)
         build_table_lo.addStretch()
@@ -53,20 +53,20 @@ class TableOpsUi(QWidget):
         self.lo.addWidget(self.msk_table_view)
 
         btn_lo = QHBoxLayout()
-        fit_vert_btn = QPushButton("Fit Vertical")
+        fit_vert_btn = QPushButton(self.tr("Fit Vertical"))
         fit_vert_btn.clicked.connect(self.fit_table_vert)
         btn_lo.addWidget(fit_vert_btn)
-        fit_hor_btn = QPushButton("Fit Horizontal")
+        fit_hor_btn = QPushButton(self.tr("Fit Horizontal"))
         fit_hor_btn.clicked.connect(self.fit_table_hor)
         btn_lo.addWidget(fit_hor_btn)
-        fix_width_btn = QPushButton("Fix Width")
+        fix_width_btn = QPushButton(self.tr("Fix Width"))
         fix_width_btn.clicked.connect(self.fix_cell_width)
         btn_lo.addWidget(fix_width_btn)
-        fix_height_btn = QPushButton("Fix Height")
+        fix_height_btn = QPushButton(self.tr("Fix Height"))
         fix_height_btn.clicked.connect(self.fix_cell_height)
         btn_lo.addWidget(fix_height_btn)
         btn_lo.addStretch()
-        clear_all_btn = QPushButton("Clear All")
+        clear_all_btn = QPushButton(self.tr("Clear All"))
         clear_all_btn.setProperty("variant", "danger")
         clear_all_btn.clicked.connect(self.clear_all_cells)
         btn_lo.addWidget(clear_all_btn)
@@ -103,8 +103,8 @@ class TableOpsUi(QWidget):
         if table_name in ReadClientConfig.get_config_item("tables"):
             reply = QMessageBox.question(
                 self,
-                "Existing",
-                f"Are you sure that you want to overwrite table {table_name} ?",
+                self.tr("Existing"),
+                self.tr("Are you sure that you want to overwrite table {0} ?").format(table_name),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
             )
             if reply == QMessageBox.StandardButton.No:
@@ -116,7 +116,7 @@ class TableOpsUi(QWidget):
             ReadClientConfig.get_config_item("tables")
         )
         QMessageBox.information(
-            self, "Success", "Table file saved."
+            self, self.tr("Success"), self.tr("Table file saved.")
         )
 
     def fit_table_vert(self):
@@ -144,8 +144,8 @@ class TableOpsUi(QWidget):
         if cells.row_count() > 1 or cells.column_count() > 1:
             confirmation = QMessageBox.question(
                 self, 
-                "Confirmation", 
-                "Are you sure that you want to clear this table?", 
+                self.tr("Confirmation"), 
+                self.tr("Are you sure that you want to clear this table?"), 
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No)
             if confirmation == QMessageBox.StandardButton.No:

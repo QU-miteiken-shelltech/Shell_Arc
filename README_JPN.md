@@ -75,6 +75,7 @@ direnv を使う場合は、最初に一度 `direnv allow` を実行すれば、
 | `-c`, `--clean` | Data タブだけを表示 |
 | `-i`, `--inspect` | バイナリのストアファイルを調べる画面だけを表示 |
 | `-d`, `--root` | フォルダが設定済みでも、データフォルダのダイアログを開く |
+| `--lang <code>` | 画面の言語（`ja`、`en` など。指定しないとOSの設定） |
 
 ### タブ
 
@@ -142,6 +143,19 @@ common = index.html
 `webbased` のページは、ウィンドウを開いている間だけ、そのフォルダから `127.0.0.1` のランダムなアドレスで配信されます。
 
 > **信頼できるパッケージだけを入れてください。** パッケージはあなたのユーザー権限で動き、`qt_standalone` はクライアントの中で動きます。`type` が不明な場合や `[entry]` がない場合は、Package タブの作成が止まります。
+
+## 言語
+
+クライアントは英語で書かれていて、日本語の翻訳があります。OSの言語に従い、`--lang` で切り替えられます。エンジンサーバーのトレイメニューは英語のままです。
+
+コードでは、文字列を `self.tr("...")` で囲み（値を入れるときは f-string ではなく `.format()`）、翻訳を更新します。
+
+```sh
+find src/shellarc_client -name '*.py' | tr '\n' '\0' | xargs -0 sh -c 'uv run pyside6-lupdate "$@" -ts src/shellarc_client/i18n/shellarc_ja.ts' sh
+uv run pyside6-lrelease src/shellarc_client/i18n/shellarc_ja.ts
+```
+
+2つのコマンドの間に、`shellarc_ja.ts` の新しい項目を手作業か Qt Linguist で翻訳してください。ほかの言語は、同じ手順で `shellarc_<code>.ts` を作ります。
 
 ## リモート転送の認証情報
 

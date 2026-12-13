@@ -23,7 +23,7 @@ class TaskCallDialog(QDialog):
         info_label.setText(self._get_entity_values())
         dialog_lo.addWidget(info_label)
 
-        file_path_label = QLabel(f"File : {file_path}")
+        file_path_label = QLabel(self.tr("File : {0}").format(file_path))
         dialog_lo.addWidget(file_path_label)
 
         btn_lo = QHBoxLayout()

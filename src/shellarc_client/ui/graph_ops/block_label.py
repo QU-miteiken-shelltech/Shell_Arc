@@ -2,9 +2,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import QByteArray, QMimeData, QPoint, Qt
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QByteArray, QCoreApplication, QMimeData, QPoint, Qt
 from PySide6.QtGui import QDrag, QMouseEvent
 from PySide6.QtWidgets import QApplication, QLabel
+
+
+# the keys of "info" stay in English (the code reads them); these are only for lupdate
+INFO_KEYS = (
+    QT_TRANSLATE_NOOP("BlockLabel", "Property"),
+    QT_TRANSLATE_NOOP("BlockLabel", "Type"),
+    QT_TRANSLATE_NOOP("BlockLabel", "Value"),
+)
 
 
 class BlockLabel(QLabel):
@@ -16,7 +24,7 @@ class BlockLabel(QLabel):
                  *,
                  name: str | None = None
                  ):
-        super().__init__(text="\n".join([f"{k}: {v}" for k, v in info.items()]), parent=parent)
+        super().__init__(text="\n".join([f"{QCoreApplication.translate('BlockLabel', k)}: {v}" for k, v in info.items()]), parent=parent)
         self.setStyleSheet(
             "QLabel {"
             "   background-color: white;"

@@ -4,6 +4,7 @@ import struct
 from itertools import islice
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (
@@ -120,7 +121,7 @@ def decode_msk_file(path: Path) -> str:
 
     lines = [" ".join(r) for r in rows]
     if len(lines) > MAX_LINES:
-        lines = lines[:MAX_LINES] + [f"... ({len(lines) - MAX_LINES} more lines not shown)"]
+        lines = lines[:MAX_LINES] + [QCoreApplication.translate("InspectOpsUi", "... ({0} more lines not shown)").format(len(lines) - MAX_LINES)]
     return "\n".join(lines)
 
 
@@ -139,7 +140,7 @@ def interpret_container(field_name: str) -> str:
         value = entity.address.value
         lines.append(f"{entity.container_index} {entity.prop.prop_name} {'null' if value is None else value}")
     if total > MAX_LINES:
-        lines.append(f"... ({total - MAX_LINES} more lines not shown)")
+        lines.append(QCoreApplication.translate("InspectOpsUi", "... ({0} more lines not shown)").format(total - MAX_LINES))
     return "\n".join(lines)
 
 
@@ -155,7 +156,7 @@ class _FilePickerDialog(QDialog):
 
     def __init__(self, files: list[Path], parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Select an MSK binary file")
+        self.setWindowTitle(self.tr("Select an MSK binary file"))
         self.selected: Path | None = None
         self._list = QListWidget()
         for f in files:
@@ -173,7 +174,7 @@ class _FilePickerDialog(QDialog):
 class InspectOpsUi(QWidget):
     def __init__(self, space_dir: Path | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("MSK Inspect")
+        self.setWindowTitle(self.tr("MSK Inspect"))
         if space_dir is None:     # default: the folder the implementation itself uses
             from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
             space_dir = MSKUT_PathSolver().mskfs_space
@@ -181,10 +182,10 @@ class InspectOpsUi(QWidget):
 
         self._current: Path | None = None   # the file shown now (re-rendered when the toggle changes)
 
-        self._button = QPushButton("Inspect...")
+        self._button = QPushButton(self.tr("Inspect..."))
         self._button.clicked.connect(self._open_picker)
 
-        self._interpret = QCheckBox("Interpret as MSK objects (unchecked: plain ASCII)")
+        self._interpret = QCheckBox(self.tr("Interpret as MSK objects (unchecked: plain ASCII)"))
         self._interpret.toggled.connect(self._render)
 
         self._display = QLabel("")
@@ -218,7 +219,7 @@ class InspectOpsUi(QWidget):
             try:
                 text = interpret_container(path.name[len(CONTAINER_PREFIX):])
             except Exception as e:      # e.g. shellarc_msk not importable or its root_dir points elsewhere
-                text = f"MSK interpretation failed: {type(e).__name__}: {e}"
+                text = self.tr("MSK interpretation failed: {0}: {1}").format(type(e).__name__, e)
         else:
             text = decode_msk_file(path)
         self._display.setText(text)

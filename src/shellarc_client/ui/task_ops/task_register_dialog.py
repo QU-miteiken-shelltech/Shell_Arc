@@ -42,17 +42,17 @@ class RegisterFileItem(QWidget):
             linkage_setting_lo.addWidget(linkage_combo)
             self.combo_dict[link_prop] = linkage_combo
         linkage_setting_lo.addStretch()
-        track_btn = QPushButton("Track")
-        track_btn.setFixedWidth(65)
+        track_btn = QPushButton(self.tr("Track"))
+        track_btn.setMinimumWidth(65)
         track_btn.setProperty("variant", "primary")
         track_btn.clicked.connect(self.track_file)
         linkage_setting_lo.addWidget(track_btn)
-        untrack_btn = QPushButton("Untrack")
-        untrack_btn.setFixedWidth(65)
+        untrack_btn = QPushButton(self.tr("Untrack"))
+        untrack_btn.setMinimumWidth(65)
         untrack_btn.clicked.connect(self.untrack_file)
         linkage_setting_lo.addWidget(untrack_btn)
-        hold_btn = QPushButton("Hold")
-        hold_btn.setFixedWidth(65)
+        hold_btn = QPushButton(self.tr("Hold"))
+        hold_btn.setMinimumWidth(65)
         hold_btn.clicked.connect(self.hold_file)
         linkage_setting_lo.addWidget(hold_btn)
         item_lo.addLayout(linkage_setting_lo)
@@ -84,9 +84,9 @@ class RegisterFileItem(QWidget):
             container_info = " ".join([f"{c[0].prop_name} : {c[1].value}" for c in conditions])
             reply = QMessageBox.question(
                 self, 
-                "Confirmation", 
-                (f"File affiliated to {container_info} already exist ({duplicated_file_path}).\n"
-                 "Are you sure that you want to overwrite it?"),
+                self.tr("Confirmation"), 
+                self.tr("File affiliated to {0} already exist ({1}).\n"
+                        "Are you sure that you want to overwrite it?").format(container_info, duplicated_file_path),
                  QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
             )
             if reply == QMessageBox.StandardButton.No:
@@ -152,7 +152,7 @@ class RegisterTaskDialog(QDialog):
         scroll_area.setWidget(scroll_widget)
         dialog_lo.addWidget(scroll_area)
 
-        close_btn = QPushButton("Close")
+        close_btn = QPushButton(self.tr("Close"))
         close_btn.clicked.connect(lambda: self.close_dialog(do_accept=True))
         dialog_lo.addWidget(close_btn)
         self.setLayout(dialog_lo)

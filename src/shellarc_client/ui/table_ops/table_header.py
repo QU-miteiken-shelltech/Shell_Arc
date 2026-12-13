@@ -24,48 +24,48 @@ class HeaderEditDialog(QDialog):
         dialog_lo = QVBoxLayout()
 
         iterator_lo = QGridLayout()
-        field_label = QLabel("Field : ")
+        field_label = QLabel(self.tr("Field : "))
         iterator_lo.addWidget(field_label, 0, 0)
         self.field_name_label = QLabel(self.field_name)
         iterator_lo.addWidget(self.field_name_label, 0, 1)
 
-        property_label = QLabel("Property :")
+        property_label = QLabel(self.tr("Property :"))
         iterator_lo.addWidget(property_label, 1, 0)
         self.property_combo = QComboBox()
         self.property_combo.clear()
         self.property_combo.addItems([x[0].prop_name for x in self.parentWidget().parentWidget().field_members])
         iterator_lo.addWidget(self.property_combo, 1, 1)
 
-        start_pos_label = QLabel("Start at : ")
+        start_pos_label = QLabel(self.tr("Start at : "))
         iterator_lo.addWidget(start_pos_label, 2, 0)
         self.start_pos_input = QLineEdit("2") #1-start
         self.start_pos_input.setValidator(QIntValidator(bottom=1))
         iterator_lo.addWidget(self.start_pos_input, 2, 1)
 
-        max_output_count_label = QLabel("Max. count : ")
+        max_output_count_label = QLabel(self.tr("Max. count : "))
         iterator_lo.addWidget(max_output_count_label, 3, 0)
         self.max_count_input = QLineEdit("")
         self.max_count_input.setValidator(QIntValidator(bottom=1))
         iterator_lo.addWidget(self.max_count_input, 3, 1)
 
-        step_label = QLabel("Step : ")
+        step_label = QLabel(self.tr("Step : "))
         iterator_lo.addWidget(step_label, 4, 0)
         self.step_input = QLineEdit("1")
         self.step_input.setValidator(QIntValidator(bottom=1))
         iterator_lo.addWidget(self.step_input, 4, 1)
 
-        repetition_label = QLabel("Repetition : ")
+        repetition_label = QLabel(self.tr("Repetition : "))
         iterator_lo.addWidget(repetition_label, 5, 0)
         self.repetition_input = QLineEdit("1")
         self.repetition_input.setValidator(QIntValidator(bottom=1, top=600))
         iterator_lo.addWidget(self.repetition_input, 5, 1)
         dialog_lo.addLayout(iterator_lo)
 
-        self.sort_by_num_checkbox = QCheckBox("Sort by numbers if found")
+        self.sort_by_num_checkbox = QCheckBox(self.tr("Sort by numbers if found"))
         self.sort_by_num_checkbox.setChecked(True)
         dialog_lo.addWidget(self.sort_by_num_checkbox)
 
-        apply_btn = QPushButton("Apply")
+        apply_btn = QPushButton(self.tr("Apply"))
         apply_btn.clicked.connect(self.apply_header)
         dialog_lo.addWidget(apply_btn)
 

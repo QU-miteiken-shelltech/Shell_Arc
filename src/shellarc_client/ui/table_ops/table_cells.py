@@ -35,12 +35,12 @@ class CellEditDialog(QDialog):
         super().__init__(parent)
         self.cell = cell
         self.dialog_lo = QVBoxLayout()
-        self.dialog_lo.addWidget(QLabel(f"Field name : {cell.field_name}"))
+        self.dialog_lo.addWidget(QLabel(self.tr("Field name : {0}").format(cell.field_name)))
 
         item_display_lo = QHBoxLayout()
-        item_display_lo.addWidget(QLabel("Item display : "))
+        item_display_lo.addWidget(QLabel(self.tr("Item display : ")))
         self.item_display_input = QLineEdit(cell.item_display)
-        self.item_display_input.setPlaceholderText("Python")
+        self.item_display_input.setPlaceholderText(self.tr("Python"))
         self.item_display_input.returnPressed.connect(self.set_nodes_display)
         item_display_lo.addWidget(self.item_display_input)
         self.dialog_lo.addLayout(item_display_lo)
@@ -49,17 +49,17 @@ class CellEditDialog(QDialog):
             cell.upstream_cells is not None and 
             cell.nodes_display is not None):
             display_node_lo = QHBoxLayout()
-            display_node_lo.addWidget(QLabel("Nodes display : "))
+            display_node_lo.addWidget(QLabel(self.tr("Nodes display : ")))
             self.display_node_input = QLineEdit(cell.nodes_display)
             self.display_node_input.returnPressed.connect(self.set_nodes_display)
             display_node_lo.addWidget(self.display_node_input)
             self.dialog_lo.addLayout(display_node_lo)
 
             self.dialog_lo.addWidget(QSplitter(Qt.Orientation.Vertical))
-            self.dialog_lo.addWidget(QLabel(f"Upstreams : {",".join([str(cell) for cell in cell.upstream_cells])}"))
-            self.dialog_lo.addWidget(QLabel(f"Property : {cell.derived_property.prop_name}"))
+            self.dialog_lo.addWidget(QLabel(self.tr("Upstreams : {0}").format(",".join([str(cell) for cell in cell.upstream_cells]))))
+            self.dialog_lo.addWidget(QLabel(self.tr("Property : {0}").format(cell.derived_property.prop_name)))
 
-        self.mutable_checkbox = QCheckBox("Mutable")
+        self.mutable_checkbox = QCheckBox(self.tr("Mutable"))
         self.mutable_checkbox.setChecked(False)
         self.mutable_checkbox.stateChanged.connect(self.init_items_view)
         self.dialog_lo.addWidget(self.mutable_checkbox)
@@ -83,18 +83,18 @@ class CellEditDialog(QDialog):
         for i, node in enumerate(self.cell.metanode):
             self.scroll_lo.setSpacing(4)
             self.scroll_lo.addWidget(QSplitter(Qt.Orientation.Vertical))
-            self.scroll_lo.addWidget(QLabel(f"Container : {node.container_index}"))
-            self.scroll_lo.addWidget(QLabel(f"Node index : {i}"))
-            self.scroll_lo.addWidget(QLabel(f"Property : {node.prop.prop_name}"))
-            self.scroll_lo.addWidget(QLabel(f"Type : {node.address.type.type_name}"))
+            self.scroll_lo.addWidget(QLabel(self.tr("Container : {0}").format(node.container_index)))
+            self.scroll_lo.addWidget(QLabel(self.tr("Node index : {0}").format(i)))
+            self.scroll_lo.addWidget(QLabel(self.tr("Property : {0}").format(node.prop.prop_name)))
+            self.scroll_lo.addWidget(QLabel(self.tr("Type : {0}").format(node.address.type.type_name)))
             if not self.mutable_checkbox.isChecked():
-                self.scroll_lo.addWidget(QLabel(f"Value : {node.address.value}"))
+                self.scroll_lo.addWidget(QLabel(self.tr("Value : {0}").format(node.address.value)))
             else:
                 value_edit_lo = QHBoxLayout()
-                value_edit_lo.addWidget(QLabel("Value : "))
+                value_edit_lo.addWidget(QLabel(self.tr("Value : ")))
                 self.value_edit_input = QLineEdit(node.address.value)
                 value_edit_lo.addWidget(self.value_edit_input)
-                value_apply_btn = QPushButton("Apply")
+                value_apply_btn = QPushButton(self.tr("Apply"))
                 value_apply_btn.setMaximumWidth(65)
                 value_apply_btn.clicked.connect(
                     partial(
@@ -146,10 +146,10 @@ class BuildAbstEdgeDialog(QDialog):
         self.field_name = self.parentWidget().parentWidget().field_name
 
         dialog_lo = QVBoxLayout()
-        dialog_lo.addWidget(QLabel(f"Field : {self.field_name}"))
+        dialog_lo.addWidget(QLabel(self.tr("Field : {0}").format(self.field_name)))
 
         property_lo = QHBoxLayout()
-        property_lo.addWidget(QLabel("Target property : ")) 
+        property_lo.addWidget(QLabel(self.tr("Target property : "))) 
         self.property_combo = QComboBox()
         self.property_combo.clear()
         self.property_combo.addItems([x[0].prop_name for x in self.parentWidget().parentWidget().field_members])
@@ -157,13 +157,13 @@ class BuildAbstEdgeDialog(QDialog):
         dialog_lo.addLayout(property_lo)
 
         max_length_lo = QHBoxLayout()
-        max_length_lo.addWidget(QLabel("Max length : "))
+        max_length_lo.addWidget(QLabel(self.tr("Max length : ")))
         self.max_length_input = QLineEdit("10")
         self.max_length_input.setValidator(QIntValidator(bottom=1))
         max_length_lo.addWidget(self.max_length_input)
         dialog_lo.addLayout(max_length_lo)
 
-        apply_btn = QPushButton("Apply abstract edge")
+        apply_btn = QPushButton(self.tr("Apply abstract edge"))
         apply_btn.clicked.connect(self.accept)
         dialog_lo.addWidget(apply_btn)
 

@@ -23,15 +23,15 @@ class MskRootPage(InitSettingPage):
         super().__init__(parent)
 
         if reason_unset:
-            reason = f"The environment variable {ROOT_ENV_VAR} is not set."
+            reason = self.tr("The environment variable {0} is not set.").format(ROOT_ENV_VAR)
         else:
-            reason = f"The folder in the environment variable {ROOT_ENV_VAR} ({initial}) was not found."
-        intro = QLabel(reason + "\nSet a MSK root directory :")
+            reason = self.tr("The folder in the environment variable {0} ({1}) was not found.").format(ROOT_ENV_VAR, initial)
+        intro = QLabel(reason + "\n" + self.tr("Set a MSK root directory :"))
         intro.setWordWrap(True)
 
         self.path_edit = QLineEdit(str(initial))
-        self.path_edit.setPlaceholderText("Root Directory")
-        browse = QPushButton("Browse…")
+        self.path_edit.setPlaceholderText(self.tr("Root Directory"))
+        browse = QPushButton(self.tr("Browse…"))
         browse.setAutoDefault(False)
         browse.clicked.connect(self._browse)
         row = QHBoxLayout()
@@ -41,7 +41,7 @@ class MskRootPage(InitSettingPage):
         self.note = QLabel()
         self.note.setWordWrap(True)
 
-        self.save_box = QCheckBox(f"Save as {ROOT_ENV_VAR}")
+        self.save_box = QCheckBox(self.tr("Save as {0}").format(ROOT_ENV_VAR))
         self.save_box.setChecked(True)
         self.save_detail = QLabel()
         self.save_detail.setWordWrap(True)
@@ -72,13 +72,13 @@ class MskRootPage(InitSettingPage):
         try:
             self.path().mkdir(parents=True, exist_ok=True)
         except OSError as e:
-            QMessageBox.warning(self, "MSK Data Folder", f"Could not create the folder.\n{e}")
+            QMessageBox.warning(self, self.tr("MSK Data Folder"), self.tr("Could not create the folder.\n{0}").format(e))
             return False
         return True
 
     def _browse(self) -> None:
         start = self.path_edit.text().strip() or str(Path.home())
-        chosen = QFileDialog.getExistingDirectory(self, "Choose the MSK data folder", start)
+        chosen = QFileDialog.getExistingDirectory(self, self.tr("Choose the MSK data folder"), start)
         if chosen:
             self.path_edit.setText(chosen)
 
@@ -89,53 +89,53 @@ class MskRootPage(InitSettingPage):
         if not text:
             self.note.setText("")
         elif not valid:
-            self.note.setText("This path is a file, not a folder.")
+            self.note.setText(self.tr("This path is a file, not a folder."))
         elif not self.path().exists():
-            self.note.setText("This folder does not exist yet. It is created when you press Finish.")
+            self.note.setText(self.tr("This folder does not exist yet. It is created when you press Finish."))
         elif not (self.path() / MSKUT_PathSolver.space_root).is_dir():
-            self.note.setText("This folder has no msk/ yet. When you start with a new folder, "
-                              "the folders needed are created automatically.")
+            self.note.setText(self.tr("This folder has no msk/ yet. When you start with a new folder, "
+                                      "the folders needed are created automatically."))
         else:
             self.note.setText("")
 
         if not self.save_box.isChecked():
-            self.save_detail.setText("Used for this run only. This window appears again next time.")
+            self.save_detail.setText(self.tr("Used for this run only. This window appears again next time."))
         elif sys.platform.startswith("win"):
-            self.save_detail.setText("Takes effect for programs started from now on.")
+            self.save_detail.setText(self.tr("Takes effect for programs started from now on."))
         else:
             line = msk_root.profile_line(self.path()) if valid else f"export {ROOT_ENV_VAR}=…"
-            self.save_detail.setText(
-                f"This line is written (an existing {ROOT_ENV_VAR} line is replaced):\n{line}\n"
+            self.save_detail.setText(self.tr(
+                "This line is written (an existing {0} line is replaced):\n{1}\n"
                 "Takes effect when the app is started from a newly opened terminal."
-            )
+            ).format(ROOT_ENV_VAR, line))
 
 class RemoteImagePage(InitSettingPage):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
-        button = QPushButton("Hello")
+        button = QPushButton(self.tr("Hello"))
         button.setAutoDefault(False)
         button.clicked.connect(self._say_hello)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Page 2"))
+        layout.addWidget(QLabel(self.tr("Page 2")))
         layout.addWidget(button)
         layout.addStretch()
 
     def _say_hello(self) -> None:
-        QMessageBox.information(self, "Page 2", "hello Qt")
+        QMessageBox.information(self, self.tr("Page 2"), self.tr("hello Qt"))
 
 
 class SysAppScanPage(InitSettingPage):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
-        button = QPushButton("Hello")
+        button = QPushButton(self.tr("Hello"))
         button.setAutoDefault(False)
         button.clicked.connect(self._say_hello)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Page 3"))
+        layout.addWidget(QLabel(self.tr("Page 3")))
         layout.addWidget(button)
         layout.addStretch()
 
     def _say_hello(self) -> None:
-        QMessageBox.information(self, "Page 3", "hello Qt")
+        QMessageBox.information(self, self.tr("Page 3"), self.tr("hello Qt"))

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QMessageBox, 
     QPushButton, QStackedWidget, QVBoxLayout,
@@ -52,8 +53,10 @@ def ensure_msk_root(
         except Exception as e:     
             QMessageBox.warning(
                 parent, 
-                "MSK Data Folder",
-                f"Could not save {ROOT_ENV_VAR} (the folder is still used this time).\n{e}"
+                QCoreApplication.translate("InitSettingDialog", "MSK Data Folder"),
+                QCoreApplication.translate(
+                    "InitSettingDialog", "Could not save {0} (the folder is still used this time).\n{1}"
+                ).format(ROOT_ENV_VAR, e)
             )
         else:
             print(f"[msk_root] {ROOT_ENV_VAR} saved to {saved_to}")
@@ -67,15 +70,15 @@ class InitSettingDialog(QDialog):
     def __init__(self, initial: str = "", reason_unset: bool = True,
                  parent: Optional[QWidget] = None):
         super().__init__(parent)
-        self.setWindowTitle("Initial Settings")
+        self.setWindowTitle(self.tr("Initial Settings"))
         self.setMinimumWidth(600)
 
         self.stack = QStackedWidget()
 
-        cancel_button = QPushButton("Cancel")
+        cancel_button = QPushButton(self.tr("Cancel"))
         cancel_button.setAutoDefault(False)
         cancel_button.clicked.connect(self.reject)
-        self.back_button = QPushButton("Back")
+        self.back_button = QPushButton(self.tr("Back"))
         self.back_button.setAutoDefault(False)
         self.back_button.clicked.connect(self._go_back)
         self.next_button = QPushButton()
@@ -128,5 +131,5 @@ class InitSettingDialog(QDialog):
         if page is None:
             return
         self.back_button.setEnabled(self.stack.currentIndex() > 0)
-        self.next_button.setText("Finish" if self._is_last_page() else "Next")
+        self.next_button.setText(self.tr("Finish") if self._is_last_page() else self.tr("Next"))
         self.next_button.setEnabled(page.is_complete())

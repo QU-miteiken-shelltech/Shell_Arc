@@ -67,7 +67,7 @@ class TaskDisplayChip(QWidget):
 
         if allow_custom_tag and self.affiliated_container is not None:
             self.custom_tag_lo = QHBoxLayout()
-            add_custom_tag_btn = QPushButton("+ Tag")
+            add_custom_tag_btn = QPushButton(self.tr("+ Tag"))
             add_custom_tag_btn.setObjectName("tagButton")
             self.custom_tag_lo.addWidget(add_custom_tag_btn)
             add_custom_tag_btn.clicked.connect(self.add_tag)
@@ -118,7 +118,7 @@ class TaskDisplayChip(QWidget):
         label_lo.setSpacing(2)
         file_hyperlink = FileHyperline(text=title, file_path=self.file_path)
         file_hyperlink.setProperty("role", "heading")
-        file_hyperlink.setToolTip(f"{self.file_path}\nDouble-click to open")
+        file_hyperlink.setToolTip(self.tr("{0}\nDouble-click to open").format(self.file_path))
         file_hyperlink.file_hyperlink_clicked.connect(self.file_hyperlink_clicked_callback)
         label_lo.addWidget(file_hyperlink)
         label_lo.addWidget(muted_label(subtitle))
@@ -129,11 +129,11 @@ class TaskDisplayChip(QWidget):
         chip_title = self._build_chip_title()
         operation_lo.addLayout(self._build_file_label(chip_title, Path(self.file_path).name))
         operation_lo.addStretch()
-        call_btn = QPushButton("Call")
+        call_btn = QPushButton(self.tr("Call"))
         call_btn.setProperty("variant", "primary")
         call_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="CALL"))
         operation_lo.addWidget(call_btn)
-        untrack_btn = QPushButton("Untrack")
+        untrack_btn = QPushButton(self.tr("Untrack"))
         untrack_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="UNTRACK"))
         operation_lo.addWidget(untrack_btn)
 
@@ -144,11 +144,11 @@ class TaskDisplayChip(QWidget):
         path = Path(self.file_path)
         operation_lo.addLayout(self._build_file_label(path.name, str(path.parent)))
         operation_lo.addStretch()
-        track_btn = QPushButton("Track")
+        track_btn = QPushButton(self.tr("Track"))
         track_btn.setProperty("variant", "primary")
         track_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="TRACK"))
         operation_lo.addWidget(track_btn)
-        untrack_btn = QPushButton("Untrack")
+        untrack_btn = QPushButton(self.tr("Untrack"))
         untrack_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="UNTRACK"))
         operation_lo.addWidget(untrack_btn)
 
@@ -159,11 +159,11 @@ class TaskDisplayChip(QWidget):
         path = Path(self.file_path)
         operation_lo.addLayout(self._build_file_label(path.name, str(path.parent)))
         operation_lo.addStretch()
-        track_btn = QPushButton("Track")
+        track_btn = QPushButton(self.tr("Track"))
         track_btn.setProperty("variant", "primary")
         track_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="TRACK"))
         operation_lo.addWidget(track_btn)
-        remove_btn = QPushButton("Remove")
+        remove_btn = QPushButton(self.tr("Remove"))
         remove_btn.setProperty("variant", "danger")
         remove_btn.clicked.connect(lambda: self.mount_status_changed(operation_type="REMOVE"))
         operation_lo.addWidget(remove_btn)
@@ -192,7 +192,7 @@ class TaskDisplayChip(QWidget):
         )
 
     def browse_file_to_bind(self):
-        filename, _ = QFileDialog.getOpenFileName(self, "Open", "", "All files (*)")
+        filename, _ = QFileDialog.getOpenFileName(self, self.tr("Open"), "", self.tr("All files (*)"))
         if filename:
             pass
 

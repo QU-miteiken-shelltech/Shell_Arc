@@ -29,14 +29,14 @@ class TaskOpsUi(QWidget):
 
         scan_lo = QHBoxLayout()
         scan_lo.addStretch()
-        reload_btn = QPushButton("Reload")
+        reload_btn = QPushButton(self.tr("Reload"))
         reload_btn.clicked.connect(self.build_ui)
         scan_lo.addWidget(reload_btn)
-        scan_btn = QPushButton("Scan")
+        scan_btn = QPushButton(self.tr("Scan"))
         scan_btn.setProperty("variant", "primary")
         scan_btn.clicked.connect(self.scan_mount_dir)
         scan_lo.addWidget(scan_btn)
-        import_btn = QPushButton("Import")
+        import_btn = QPushButton(self.tr("Import"))
         import_btn.clicked.connect(self.import_to_mount)
         scan_lo.addWidget(import_btn)
         self.lo.addLayout(scan_lo)
@@ -44,7 +44,7 @@ class TaskOpsUi(QWidget):
         mount_file_info = mount_file_manager.get_mount_file_info()
         group_splitter = QSplitter(Qt.Orientation.Vertical)
 
-        tracking_gp = QGroupBox(f"Tracking ({len(mount_file_info.get('tracking', {}))})")
+        tracking_gp = QGroupBox(self.tr("Tracking ({0})").format(len(mount_file_info.get('tracking', {}))))
         tracking_gp_outer_lo = QVBoxLayout(tracking_gp)
         tracking_scroll_area = QScrollArea()
         tracking_scroll_area.setWidgetResizable(True)
@@ -66,11 +66,11 @@ class TaskOpsUi(QWidget):
             tracking_gp_lo.addWidget(task_display_item)
             task_display_item.mount_status_changed_sig.connect(self.mount_status_changed)
         if not mount_file_info.get("tracking", {}):
-            tracking_gp_lo.addWidget(muted_label("No files"))
+            tracking_gp_lo.addWidget(muted_label(self.tr("No files")))
         tracking_gp_lo.addStretch()
         group_splitter.addWidget(tracking_gp)
 
-        detected_gp = QGroupBox(f"Detected ({len(mount_file_info.get('detected', []))})")
+        detected_gp = QGroupBox(self.tr("Detected ({0})").format(len(mount_file_info.get('detected', []))))
         detected_gp_outer_lo = QVBoxLayout(detected_gp)
         detected_scroll_area = QScrollArea()
         detected_scroll_area.setWidgetResizable(True)
@@ -88,11 +88,11 @@ class TaskOpsUi(QWidget):
             task_display_item.mount_status_changed_sig.connect(self.mount_status_changed)
             detected_gp_lo.addWidget(task_display_item)
         if not mount_file_info.get("detected", []):
-            detected_gp_lo.addWidget(muted_label("No files"))
+            detected_gp_lo.addWidget(muted_label(self.tr("No files")))
         detected_gp_lo.addStretch()
         group_splitter.addWidget(detected_gp)
 
-        untracked_gp = QGroupBox(f"Untracked ({len(mount_file_info.get('untracked', []))})")
+        untracked_gp = QGroupBox(self.tr("Untracked ({0})").format(len(mount_file_info.get('untracked', []))))
         untracked_gp_outer_lo = QVBoxLayout(untracked_gp)
         untracked_scroll_area = QScrollArea()
         untracked_scroll_area.setWidgetResizable(True)
@@ -110,7 +110,7 @@ class TaskOpsUi(QWidget):
             untracked_gp_lo.addWidget(task_display_item)
             task_display_item.mount_status_changed_sig.connect(self.mount_status_changed)
         if not mount_file_info.get("untracked", []):
-            untracked_gp_lo.addWidget(muted_label("No files"))
+            untracked_gp_lo.addWidget(muted_label(self.tr("No files")))
         untracked_gp_lo.addStretch()
         group_splitter.addWidget(untracked_gp)
 
@@ -133,8 +133,8 @@ class TaskOpsUi(QWidget):
         if mount_info["missing"]:
             QMessageBox.warning(
                 self,
-                "Missing files",
-                "The following tracking files no longer exist :\n" + "\n".join(mount_info["missing"])
+                self.tr("Missing files"),
+                self.tr("The following tracking files no longer exist :") + "\n" + "\n".join(mount_info["missing"])
             )
         if mount_info["detected"]:
             result = RegisterTaskDialog(mount_info=mount_info, parent=self).exec()
@@ -143,12 +143,12 @@ class TaskOpsUi(QWidget):
         elif not mount_info["missing"]:
             QMessageBox.information(
                 self, 
-                "Up to date", 
-                "No edited or new items detected in the mount directory"
+                self.tr("Up to date"), 
+                self.tr("No edited or new items detected in the mount directory")
             )
 
     def import_to_mount(self):
-        filename, _ = QFileDialog.getOpenFileName(self, "Select a file", "", "Any file (*)")
+        filename, _ = QFileDialog.getOpenFileName(self, self.tr("Select a file"), "", self.tr("Any file (*)"))
         if not filename:
             return
         mount_file_manager.copy_to_mount(src_filepath=filename)

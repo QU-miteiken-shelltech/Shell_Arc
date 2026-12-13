@@ -73,6 +73,7 @@ Replace `Main` with the name of the field that your files belong to. See [the se
 | `-c`, `--clean` | Data tab only |
 | `-i`, `--inspect` | Inspector for the binary store files only |
 | `-d`, `--root` | Open the data folder dialog even if a folder is already set |
+| `--lang <code>` | UI language, e.g. `ja` or `en` (default: the OS setting) |
 
 ### Tabs
 
@@ -140,6 +141,19 @@ The command runs in the package folder, without a shell. A name without a leadin
 A `webbased` page is served from its folder on `127.0.0.1`, under a random address, while its window is open.
 
 > **Only install packages that you trust.** They run with your user rights, and a `qt_standalone` package runs inside the client. An unknown `type` or a missing `[entry]` stops the Package tab from being built.
+
+## Languages
+
+The client is written in English and has a Japanese translation. It follows the language of the OS; `--lang` overrides it. The tray menu of the engine server stays in English.
+
+In code, wrap each text in `self.tr("...")` (use `.format()` for values, not f-strings), then update the translation:
+
+```sh
+find src/shellarc_client -name '*.py' | tr '\n' '\0' | xargs -0 sh -c 'uv run pyside6-lupdate "$@" -ts src/shellarc_client/i18n/shellarc_ja.ts' sh
+uv run pyside6-lrelease src/shellarc_client/i18n/shellarc_ja.ts
+```
+
+Fill in the new entries of `shellarc_ja.ts` (by hand or with Qt Linguist) between the two commands. For another language, make `shellarc_<code>.ts` in the same way.
 
 ## Remote transfer credentials
 

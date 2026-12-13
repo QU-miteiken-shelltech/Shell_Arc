@@ -60,14 +60,14 @@ class CliGuiToolDialog(QDialog):
         self.cwd = cwd      # the package folder, so that the command can name its own files
         self.param_widgets: dict[str, tuple[str, QWidget]] = {}
 
-        self.setWindowTitle(f"CLI Tool: {root_command}")
+        self.setWindowTitle(self.tr("CLI Tool: {0}").format(root_command))
         self.dialog_lo = QVBoxLayout()
         self.setLayout(self.dialog_lo)
 
         self.build_cli_gui(exposed_params=exposed_params)
 
         self.dialog_lo.addSpacing(10)
-        execute_btn = QPushButton("Execute")
+        execute_btn = QPushButton(self.tr("Execute"))
         execute_btn.clicked.connect(self.accept)
         self.dialog_lo.addWidget(execute_btn)
 
@@ -122,7 +122,7 @@ class CliGuiToolDialog(QDialog):
                     val_input.setToolTip(param_ui["help"])
                 param_lo.addWidget(val_input)
 
-                browse_btn = QPushButton("Browse")
+                browse_btn = QPushButton(self.tr("Browse"))
                 browse_btn.clicked.connect(
                     lambda checked=False, target=val_input: self._browse_file(target)
                 )
@@ -136,7 +136,7 @@ class CliGuiToolDialog(QDialog):
 
     def _browse_file(self, target_line_edit: QLineEdit):
         filename, _ = QFileDialog.getOpenFileName(
-            self, "Select a file", "", "Any file (*)"
+            self, self.tr("Select a file"), "", self.tr("Any file (*)")
         )
         if filename:
             target_line_edit.setText(filename)
@@ -253,7 +253,7 @@ class PackageChip(QWidget):
         self.chip_lo.addLayout(pkg_info_lo)
 
         self.chip_lo.addStretch()
-        run_pkg_btn = QPushButton("Run")
+        run_pkg_btn = QPushButton(self.tr("Run"))
         run_pkg_btn.clicked.connect(getattr(self, f"run_{pkg_type}"))
         self.chip_lo.addWidget(run_pkg_btn)
 
@@ -308,9 +308,9 @@ class PackageChip(QWidget):
 
         confirmation = QMessageBox.question(
             self,
-            "Confirmation",
-            ("This allows the package to execute random commands on your system.\n"
-             "Proceed only if you completely trust the author and the source of the package."),
+            self.tr("Confirmation"),
+            self.tr("This allows the package to execute random commands on your system.\n"
+                    "Proceed only if you completely trust the author and the source of the package."),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No
         )
@@ -377,15 +377,15 @@ class PackageChip(QWidget):
 
     def _warn_no_podman(self):
         if shutil.which("podman") is None:
-            message = ("This package runs in a container, but Podman was not found.\n\n"
-                       "Install it from https://podman.io and press Run again.")
+            message = self.tr("This package runs in a container, but Podman was not found.\n\n"
+                              "Install it from https://podman.io and press Run again.")
         elif platform.system() == "Linux":
-            message = ("Podman is not working.\n\n"
-                       "Check that \"podman ps\" works in a terminal, then press Run again.")
+            message = self.tr("Podman is not working.\n\n"
+                              "Check that \"podman ps\" works in a terminal, then press Run again.")
         else:
-            message = ("The Podman machine is not running.\n\n"
-                       "Run \"podman machine start\" (first time: \"podman machine init\"), "
-                       "then press Run again.")
+            message = self.tr("The Podman machine is not running.\n\n"
+                              "Run \"podman machine start\" (first time: \"podman machine init\"), "
+                              "then press Run again.")
         QMessageBox.warning(self, self.pkg_name, message)
 
     def run_qt_standalone(self):
@@ -431,13 +431,13 @@ class PackageChip(QWidget):
         both want the main thread for their event loops."""
         entry_file_path = self.pkg_root / self.pkg_entry
         if not entry_file_path.is_file():
-            QMessageBox.warning(self, self.pkg_name, f"Entry file not found:\n{entry_file_path}")
+            QMessageBox.warning(self, self.pkg_name, self.tr("Entry file not found:\n{0}").format(entry_file_path))
             return
         if importlib.util.find_spec("webview") is None:
-            QMessageBox.warning(self, self.pkg_name, "pywebview is not installed.")
+            QMessageBox.warning(self, self.pkg_name, self.tr("pywebview is not installed."))
             return
         if self.web_process is not None and self.web_process.poll() is None:
-            QMessageBox.information(self, self.pkg_name, "This package is already open.")
+            QMessageBox.information(self, self.pkg_name, self.tr("This package is already open."))
             return
 
         # a file, not a pipe: nobody reads while the window is open, and a full pipe would block it
@@ -467,7 +467,8 @@ class PackageChip(QWidget):
         if code != 0:
             QMessageBox.warning(
                 self, self.pkg_name,
-                f"The web window stopped: {errors[-1] if errors else f'exit code {code}'}"
+                self.tr("The web window stopped: {0}").format(
+                    errors[-1] if errors else self.tr("exit code {0}").format(code))
             )
 
     def close_web_window(self):

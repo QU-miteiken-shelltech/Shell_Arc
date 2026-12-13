@@ -71,7 +71,7 @@ class NodePropertyEditor(QDialog):
             parent=self
         )
         expr_lo.addWidget(self.expr_widget)
-        confirm_btn = QPushButton("Confirm")
+        confirm_btn = QPushButton(self.tr("Confirm"))
         confirm_btn.clicked.connect(self.accept)
         expr_lo.addWidget(confirm_btn)
         dialog_lo.addWidget(metanode_view)
@@ -95,7 +95,7 @@ class WirePropertyEditor(QDialog):
             "" if self.wire_widget.wire_expression is None else self.wire_widget.wire_expression
         )
         dialog_lo.addWidget(self.expression_editor)
-        set_expression_btn = QPushButton("Set")
+        set_expression_btn = QPushButton(self.tr("Set"))
         set_expression_btn.clicked.connect(self.set_wire_expression)
         dialog_lo.addWidget(set_expression_btn)
         self.setLayout(dialog_lo)

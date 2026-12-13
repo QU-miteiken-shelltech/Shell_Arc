@@ -41,10 +41,10 @@ class DataOpsUi(QWidget):
         self.lo = QVBoxLayout(self)
 
         # --- where the new data set lives: folder path + Browse + Initialize
-        init_btn = QPushButton("Initialize")
+        init_btn = QPushButton(self.tr("Initialize"))
         init_btn.clicked.connect(self.check_folder)
         init_btn.setProperty("variant", "primary")
-        self.empty_state = EmptyState("New data set", "Set up fields, types and properties.", init_btn)
+        self.empty_state = EmptyState(self.tr("New data set"), self.tr("Set up fields, types and properties."), init_btn)
         self.lo.addWidget(self.empty_state)
 
         self.setLayout(self.lo)
@@ -61,12 +61,12 @@ class DataOpsUi(QWidget):
 
     def _build_field_section(self):
         create_field_lo = QHBoxLayout()
-        create_field_label = QLabel("Field : ")
+        create_field_label = QLabel(self.tr("Field : "))
         create_field_lo.addWidget(create_field_label)
         self.create_field_input = QLineEdit("")
-        self.create_field_input.setPlaceholderText("New field name")
+        self.create_field_input.setPlaceholderText(self.tr("New field name"))
         create_field_lo.addWidget(self.create_field_input)
-        create_field_btn = QPushButton("Create")
+        create_field_btn = QPushButton(self.tr("Create"))
         create_field_btn.clicked.connect(self.create_field)
         create_field_lo.addWidget(create_field_btn)
         self.lo.addLayout(create_field_lo)
@@ -78,32 +78,32 @@ class DataOpsUi(QWidget):
         element_editing_lo = QHBoxLayout()
 
         # Type
-        type_box = QGroupBox("Type")
+        type_box = QGroupBox(self.tr("Type"))
         type_creator_lo = QVBoxLayout(type_box)
         self.type_input = QLineEdit("")
-        self.type_input.setPlaceholderText("New Type")
+        self.type_input.setPlaceholderText(self.tr("New Type"))
         type_creator_lo.addWidget(self.type_input)
         self.type_literal_input = QLineEdit("")
-        self.type_literal_input.setPlaceholderText("Type literals")
+        self.type_literal_input.setPlaceholderText(self.tr("Type literals"))
         type_creator_lo.addWidget(self.type_literal_input)
-        type_creator_btn = QPushButton("Create")
+        type_creator_btn = QPushButton(self.tr("Create"))
         type_creator_btn.clicked.connect(self.create_type)
         type_creator_lo.addWidget(type_creator_btn)
         type_creator_lo.addStretch(1)
         element_editing_lo.addWidget(type_box)
 
         # Property
-        property_box = QGroupBox("Property")
+        property_box = QGroupBox(self.tr("Property"))
         property_creator_lo = QVBoxLayout(property_box)
         self.property_input = QLineEdit("")
-        self.property_input.setPlaceholderText("New Property")
+        self.property_input.setPlaceholderText(self.tr("New Property"))
         property_creator_lo.addWidget(self.property_input)
         self.property_type_combo = QComboBox()
         property_creator_lo.addWidget(self.property_type_combo)
-        property_creator_btn = QPushButton("Create")
+        property_creator_btn = QPushButton(self.tr("Create"))
         property_creator_btn.clicked.connect(self.create_property)
         property_creator_lo.addWidget(property_creator_btn)
-        add_prop_to_field_btn = QPushButton("Add to Field")
+        add_prop_to_field_btn = QPushButton(self.tr("Add to Field"))
         add_prop_to_field_btn.clicked.connect(self.add_prop_to_field)
         property_creator_lo.addWidget(add_prop_to_field_btn)
         property_creator_lo.addStretch(1)
@@ -111,10 +111,10 @@ class DataOpsUi(QWidget):
 
         # Definition of the field that is currently selected
         # (Property / Type are read-only, "Initialization list" is editable)
-        def_box = QGroupBox("Field definition")
+        def_box = QGroupBox(self.tr("Field definition"))
         def_lo = QVBoxLayout(def_box)
         self.field_def_table = QTableWidget(0, 3)
-        self.field_def_table.setHorizontalHeaderLabels(["Property", "Type", "Initialization list"])
+        self.field_def_table.setHorizontalHeaderLabels([self.tr("Property"), self.tr("Type"), self.tr("Initialization list")])
         self.field_def_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.field_def_table.setEditTriggers(
             QAbstractItemView.EditTrigger.DoubleClicked
@@ -123,7 +123,7 @@ class DataOpsUi(QWidget):
         )
         self.field_def_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         def_lo.addWidget(self.field_def_table)
-        apply_init_btn = QPushButton("Apply Initialization")
+        apply_init_btn = QPushButton(self.tr("Apply Initialization"))
         apply_init_btn.clicked.connect(self.apply_init)
         def_lo.addWidget(apply_init_btn)
         element_editing_lo.addWidget(def_box, 1)
@@ -131,27 +131,27 @@ class DataOpsUi(QWidget):
         self.lo.addLayout(element_editing_lo)
 
     def _build_table_section(self):
-        table_box = QGroupBox("Containers")
+        table_box = QGroupBox(self.tr("Containers"))
         table_lo = QVBoxLayout(table_box)
 
         bar_lo = QHBoxLayout()
-        bar_lo.addWidget(QLabel("Field : "))
+        bar_lo.addWidget(QLabel(self.tr("Field : ")))
         self.field_combo = QComboBox()
         self.field_combo.setMinimumWidth(160)
         self.field_combo.currentTextChanged.connect(self.on_field_changed)
         bar_lo.addWidget(self.field_combo)
-        reload_btn = QPushButton("Reload")
+        reload_btn = QPushButton(self.tr("Reload"))
         reload_btn.clicked.connect(self.reload_table)
         bar_lo.addWidget(reload_btn)
         bar_lo.addStretch(1)
-        add_container_btn = QPushButton("Add Container")
+        add_container_btn = QPushButton(self.tr("Add Container"))
         add_container_btn.clicked.connect(self.add_container)
         bar_lo.addWidget(add_container_btn)
         table_lo.addLayout(bar_lo)
 
         # one row per container; column 0 = container id (read-only), then one column per property
         self.container_table = QTableWidget(0, 1)
-        self.container_table.setHorizontalHeaderLabels(["container id"])
+        self.container_table.setHorizontalHeaderLabels([self.tr("container id")])
         self.container_table.setAlternatingRowColors(True)
         self.container_table.horizontalHeader().setStretchLastSection(True)
         self.container_table.setEditTriggers(
@@ -195,7 +195,7 @@ class DataOpsUi(QWidget):
         t.blockSignals(True)       # filling the table must not fire on_cell_changed
         t.clear()
         t.setColumnCount(1 + len(columns))
-        t.setHorizontalHeaderLabels(["container id"] + list(columns))
+        t.setHorizontalHeaderLabels([self.tr("container id")] + list(columns))
         t.setRowCount(len(rows))
         for r, (cid, cells) in enumerate(rows):
             id_item = QTableWidgetItem(cid)
@@ -324,7 +324,7 @@ class DataOpsUi(QWidget):
         self.container_table.clear()
         self.container_table.setRowCount(0)
         self.container_table.setColumnCount(len(context_field.field_ls) + 1)
-        header_labels = ["container id"] + [e[0].prop_name for e in context_field.field_ls]
+        header_labels = [self.tr("container id")] + [e[0].prop_name for e in context_field.field_ls]
         self.container_table.setHorizontalHeaderLabels(header_labels)
         prop_col_num = {
             header_item : i for i, header_item in enumerate(header_labels)

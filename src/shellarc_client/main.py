@@ -7,10 +7,11 @@ install_shellarc_engine()
 
 from PySide6.QtWidgets import QApplication, QSplashScreen
 from PySide6.QtGui import QPixmap
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QCoreApplication
 
 from shellarc_client.ui.init_ops.init_dialog import ensure_msk_root
 from shellarc_client.style.theme import apply_theme
+from shellarc_client.i18n import install_translators
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 
@@ -19,10 +20,12 @@ def main():
     parser.add_argument("-c", "--clean", action="store_true", help="Clean start")
     parser.add_argument("-i", "--inspect", action="store_true", help="Inspector mode")
     parser.add_argument("-d", "--root", action="store_true", help="Force set root directory")
+    parser.add_argument("--lang", help="UI language, e.g. ja or en (default: the OS setting)")
     args = parser.parse_args()
 
     app = QApplication(sys.argv)
     apply_theme(app)
+    install_translators(app, args.lang)
 
     if not ensure_msk_root(force_set=args.root):
         sys.exit(0)
@@ -46,7 +49,7 @@ def main():
     splash = QSplashScreen(splash_pixmap)
     splash.show()
     splash.showMessage(
-        "Resolving initial data ...", 
+        QCoreApplication.translate("Splash", "Resolving initial data ..."), 
         Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignCenter, 
         Qt.GlobalColor.white
     )
