@@ -52,7 +52,7 @@ BUILTIN_TOOL_DEFINITIONS = {
             r"C:\Program Files\Adobe\Adobe Substance 3D Painter\Adobe Substance 3D Painter.exe",
             r"C:\Program Files (x86)\Steam\steamapps\common\Substance 3D Painter *\Adobe Substance 3D Painter.exe",
         ],
-        "Darwin": ["/Applications/Adobe Substance 3D Painter.app"],
+        "Darwin": ["/Applications/Adobe Substance 3D Painter.app", "/Applications/Adobe Substance 3D Painter/Adobe Substance 3D Painter.app"],
         "Linux": ["/opt/Adobe/Adobe_Substance_3D_Painter/Adobe Substance 3D Painter"],
         "which": [],
     },
@@ -134,7 +134,7 @@ BUILTIN_TOOL_DEFINITIONS = {
             r"C:\Program Files\Adobe\Adobe Substance 3D Designer\Adobe Substance 3D Designer.exe",
             r"C:\Program Files (x86)\Steam\steamapps\common\Substance 3D Designer *\Adobe Substance 3D Designer.exe",
         ],
-        "Darwin": ["/Applications/Adobe Substance 3D Designer.app"],
+        "Darwin": ["/Applications/Adobe Substance 3D Designer.app", "/Applications/Adobe Substance 3D Designer/Adobe Substance 3D Designer.app"],
         "Linux": ["/opt/Adobe/Adobe_Substance_3D_Designer/Adobe Substance 3D Designer"],
         "which": [],
     },
@@ -176,5 +176,190 @@ BUILTIN_TOOL_DEFINITIONS = {
         "Darwin": ["/Applications/DaVinci Resolve/DaVinci Resolve.app"],
         "Linux": ["/opt/resolve/bin/resolve"],
         "which": ["resolve"],
+    },
+
+    # ---- 2D animation / drawing ----
+    "Toon Boom Harmony": {
+        "Windows": [r"C:\Program Files (x86)\Toon Boom Animation\Toon Boom Harmony * Premium\win64\bin\HarmonyPremium.exe"],
+        "Darwin": ["/Applications/Toon Boom Harmony * Premium/Harmony Premium.app"],
+        "Linux": ["/usr/local/ToonBoomAnimation/harmonyPremium_*/lnx86_64/bin/HarmonyPremium"],
+        "which": ["HarmonyPremium"],
+    },
+    "Storyboard Pro": {
+        "Windows": [r"C:\Program Files (x86)\Toon Boom Animation\Toon Boom Storyboard Pro *\win64\bin\StoryboardPro.exe"],
+        "Darwin": ["/Applications/Toon Boom Storyboard Pro */Storyboard Pro *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "TVPaint": {
+        "Windows": [r"C:\Program Files\TVPaint Developpement\TVPaint Animation *\TVPaint Animation*.exe"],
+        "Darwin": ["/Applications/TVPaint Animation*.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "OpenToonz": {
+        "Windows": [r"C:\Program Files\OpenToonz\bin\OpenToonz.exe"],
+        "Darwin": ["/Applications/OpenToonz.app"],
+        "Linux": ["/usr/bin/opentoonz"],
+        "which": ["opentoonz"],
+    },
+    "Moho": {
+        "Windows": [r"C:\Program Files\Lost Marble\Moho *\Moho.exe"],
+        "Darwin": ["/Applications/Moho*.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Live2D Cubism": {
+        "Windows": [r"C:\Program Files\Live2D Cubism *\CubismEditor*.exe"],
+        "Darwin": ["/Applications/Live2D Cubism */Live2D Cubism Editor *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Krita": {
+        "Windows": [r"C:\Program Files\Krita (x64)\bin\krita.exe"],
+        "Darwin": ["/Applications/krita.app"],
+        "Linux": ["/usr/bin/krita"],
+        "which": ["krita"],
+    },
+    "GIMP": {
+        "Windows": [r"C:\Program Files\GIMP *\bin\gimp-[0-9]*.exe"],
+        "Darwin": ["/Applications/GIMP*.app"],
+        "Linux": ["/usr/bin/gimp"],
+        "which": ["gimp"],
+    },
+    "Inkscape": {
+        "Windows": [r"C:\Program Files\Inkscape\bin\inkscape.exe"],
+        "Darwin": ["/Applications/Inkscape.app"],
+        "Linux": ["/usr/bin/inkscape"],
+        "which": ["inkscape"],
+    },
+
+    # ---- Adobe ----
+    "Animate": {
+        "Windows": [r"C:\Program Files\Adobe\Adobe Animate *\Animate.exe"],
+        "Darwin": ["/Applications/Adobe Animate */Adobe Animate *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "InDesign": {
+        "Windows": [r"C:\Program Files\Adobe\Adobe InDesign *\InDesign.exe"],
+        "Darwin": ["/Applications/Adobe InDesign */Adobe InDesign *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Audition": {
+        "Windows": [r"C:\Program Files\Adobe\Adobe Audition *\Adobe Audition.exe"],
+        "Darwin": ["/Applications/Adobe Audition */Adobe Audition *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Media Encoder": {
+        "Windows": [r"C:\Program Files\Adobe\Adobe Media Encoder *\Adobe Media Encoder.exe"],
+        "Darwin": ["/Applications/Adobe Media Encoder */Adobe Media Encoder *.app"],
+        "Linux": [],
+        "which": [],
+    },
+
+    # ---- 3D ----
+    "MotionBuilder": {
+        "Windows": [r"C:\Program Files\Autodesk\MotionBuilder *\bin\x64\motionbuilder.exe"],
+        "Darwin": [],
+        "Linux": ["/usr/autodesk/MotionBuilder*/bin/linux_64/motionbuilder"],
+        "which": ["motionbuilder"],
+    },
+    "Mudbox": {
+        "Windows": [r"C:\Program Files\Autodesk\Mudbox *\mudbox.exe"],
+        "Darwin": ["/Applications/Autodesk/Mudbox */Mudbox *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Modo": {
+        "Windows": [r"C:\Program Files\Foundry\Modo*\modo.exe"],
+        "Darwin": ["/Applications/Modo*.app"],
+        "Linux": ["/opt/Modo*/modo"],
+        "which": [],
+    },
+    "SpeedTree": {
+        "Windows": [r"C:\Program Files\SpeedTree\SpeedTree Modeler*\win64\SpeedTree Modeler*.exe"],
+        "Darwin": ["/Applications/SpeedTree Modeler */SpeedTree Modeler *.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Marmoset Toolbag": {
+        "Windows": [r"C:\Program Files\Marmoset\Toolbag *\toolbag.exe"],
+        "Darwin": ["/Applications/Marmoset Toolbag*.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "3DCoat": {
+        "Windows": [
+            r"C:\Program Files\3DCoat*\3DCoatGL64.exe",
+            r"C:\Program Files\3DCoat*\3DCoatDX64.exe",
+        ],
+        "Darwin": ["/Applications/3DCoat*/3DCoat*.app"],
+        "Linux": [],
+        "which": [],
+    },
+    "Substance 3D Sampler": {
+        "Windows": [
+            r"C:\Program Files\Adobe\Adobe Substance 3D Sampler\Adobe Substance 3D Sampler.exe",
+            r"C:\Program Files (x86)\Steam\steamapps\common\Substance 3D Sampler *\Adobe Substance 3D Sampler.exe",
+        ],
+        "Darwin": [
+            "/Applications/Adobe Substance 3D Sampler.app",
+            "/Applications/Adobe Substance 3D Sampler/Adobe Substance 3D Sampler.app",
+        ],
+        "Linux": ["/opt/Adobe/Adobe_Substance_3D_Sampler/Adobe Substance 3D Sampler"],
+        "which": [],
+    },
+    "Substance 3D Stager": {
+        "Windows": [
+            r"C:\Program Files\Adobe\Adobe Substance 3D Stager\Adobe Substance 3D Stager.exe",
+            r"C:\Program Files (x86)\Steam\steamapps\common\Substance 3D Stager *\Adobe Substance 3D Stager.exe",
+        ],
+        "Darwin": [
+            "/Applications/Adobe Substance 3D Stager.app",
+            "/Applications/Adobe Substance 3D Stager/Adobe Substance 3D Stager.app",
+        ],
+        "Linux": ["/opt/Adobe/Adobe_Substance_3D_Stager/Adobe Substance 3D Stager"],
+        "which": [],
+    },
+    "Godot": {
+        "Windows": [],
+        "Darwin": ["/Applications/Godot*.app"],
+        "Linux": ["/usr/bin/godot"],
+        "which": ["godot"],
+    },
+    "VRoid Studio": {
+        "Windows": [r"C:\Program Files (x86)\Steam\steamapps\common\VRoid Studio\VRoidStudio.exe"],
+        "Darwin": ["/Applications/VRoidStudio.app"],
+        "Linux": [],
+        "which": [],
+    },
+
+    # ---- Video / audio ----
+    "Fusion Studio": {
+        "Windows": [r"C:\Program Files\Blackmagic Design\Fusion *\Fusion.exe"],
+        "Darwin": ["/Applications/Blackmagic Fusion */Fusion.app"],
+        "Linux": ["/opt/BlackmagicDesign/Fusion*/Fusion"],
+        "which": [],
+    },
+    "REAPER": {
+        "Windows": [r"C:\Program Files\REAPER (x64)\reaper.exe"],
+        "Darwin": ["/Applications/REAPER.app"],
+        "Linux": ["/opt/REAPER/reaper"],
+        "which": ["reaper"],
+    },
+    "Audacity": {
+        "Windows": [r"C:\Program Files\Audacity\Audacity.exe"],
+        "Darwin": ["/Applications/Audacity.app"],
+        "Linux": ["/usr/bin/audacity"],
+        "which": ["audacity"],
+    },
+    "OBS Studio": {
+        "Windows": [r"C:\Program Files\obs-studio\bin\64bit\obs64.exe"],
+        "Darwin": ["/Applications/OBS.app"],
+        "Linux": ["/usr/bin/obs"],
+        "which": ["obs"],
     },
 }
