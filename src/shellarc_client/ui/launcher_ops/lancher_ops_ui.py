@@ -1,14 +1,62 @@
+import os
 import shutil
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QScrollArea, QFrame,
-    QFileDialog, QListWidget
+    QFileDialog, QListWidget, QListWidgetItem,
+    QDialog, QLabel, QLineEdit, QMessageBox
 )
+from PySide6.QtCore import Qt
 
-from shellarc_engine.config.dcc_spec import resolve_tools
+from shellarc_engine.config.dcc_spec import resolve_tools, set_override_path, DccInfo
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_client.ui.launcher_ops.launch_dcc_chip import DccLaunchChip
+
+class CustomExecPathDialog(QDialog):
+    def __init__(self, 
+                 dcc_info: DccInfo,
+                 parent=None):
+        super().__init__(parent=parent)
+        self.dcc_info = dcc_info
+        self.setWindowTitle(f"Executable of {dcc_info.name}")
+        self.dialog_lo = QVBoxLayout()
+
+        self.dialog_lo.addWidget(QLabel("Executable path : "))
+
+        exec_path_lo = QHBoxLayout()
+        self.exec_path_input = QLineEdit("")
+        self.exec_path_input.setPlaceholderText("Custom executable path ... ")
+        exec_path_lo.addWidget(self.exec_path_input)
+        browse_file_btn = QPushButton("Browse")
+        browse_file_btn.setFixedWidth(100)
+        browse_file_btn.clicked.connect(self.browse_exec_file)
+        exec_path_lo.addWidget(browse_file_btn)
+        self.dialog_lo.addLayout(exec_path_lo)
+
+        set_btn = QPushButton("Set")
+        set_btn.clicked.connect(self.set_custom_exec_path)
+        self.dialog_lo.addWidget(set_btn)
+
+        self.setLayout(self.dialog_lo)
+
+    def browse_exec_file(self):
+        filename, _ = QFileDialog.getOpenFileName(self, "Open", "", "Any file (*)")
+        if filename:
+            self.exec_path_input.setText(filename.strip())
+
+    def set_custom_exec_path(self):
+        """Write the path to dcc_config.json and close; Launcher Ops redraws itself."""
+        dcc_dir = MSKUT_PathSolver().mskfs_dcc
+        text = self.exec_path_input.text().strip()
+        exec_path = os.path.expanduser(text)
+        if exec_path.startswith(("./", "../", ".\\", "..\\")):     # as in dcc_config.json
+            exec_path = os.path.normpath(os.path.join(str(dcc_dir), exec_path))
+        if not text or not os.path.isabs(exec_path) or not os.path.exists(exec_path):
+            QMessageBox.warning(self, self.windowTitle(), f"No such file:\n{text}")
+            return
+        set_override_path(dcc_dir / "dcc_config.json", self.dcc_info.name, exec_path)
+        self.accept()
 
 
 class LauncherOpsUi(QWidget):
@@ -37,6 +85,7 @@ class LauncherOpsUi(QWidget):
         self.lo.addSpacing(100)
         self.unfound_list_widget = QListWidget()
         self.unfound_list_widget.setMaximumHeight(200)
+        self.unfound_list_widget.itemDoubleClicked.connect(self.set_custom_exec_path)
         self.lo.addWidget(self.unfound_list_widget)
         self.scan_sys_tools()
 
@@ -55,14 +104,10 @@ class LauncherOpsUi(QWidget):
             return
 
         dcc_infos = resolve_tools(config_path=dcc_config_path)
-        unfound_list = []
+        unfound_list: list[DccInfo] = []
         for dcc_name, dcc_info in dcc_infos.items():
             if dcc_info.selected is None: 
-                if dcc_info.target_version:
-                    dcc_name_ver = f"{dcc_name} (ver. {dcc_info.target_version})"
-                else:
-                    dcc_name_ver = f"{dcc_name} (version not specified)"
-                unfound_list.append(dcc_name_ver)
+                unfound_list.append(dcc_info)
                 continue
             dcc_launch_chip = DccLaunchChip(
                 dcc_info=dcc_info,
@@ -70,8 +115,15 @@ class LauncherOpsUi(QWidget):
             )
             self.cards_lo.addWidget(dcc_launch_chip)
         self.cards_lo.addStretch()
-        self.unfound_list_widget.addItems(unfound_list)
 
+        for unfound_dcc_info in unfound_list:
+            if unfound_dcc_info.target_version:
+                dcc_name_ver = f"{unfound_dcc_info.name} (ver. {unfound_dcc_info.target_version})"
+            else:
+                dcc_name_ver = f"{unfound_dcc_info.name} (version not specified)"
+            dcc_item = QListWidgetItem(dcc_name_ver)
+            dcc_item.setData(Qt.ItemDataRole.UserRole, unfound_dcc_info)
+            self.unfound_list_widget.addItem(dcc_item)
 
     def load_dcc_config(self):
         filename, _ = QFileDialog.getOpenFileName(self, "Open", "", "JSON config (*.json)")
@@ -79,3 +131,25 @@ class LauncherOpsUi(QWidget):
             dcc_config_path = MSKUT_PathSolver().mskfs_dcc / "dcc_config.json"
             shutil.copy2(filename, dcc_config_path)
             self.scan_sys_tools()
+
+    def set_custom_exec_path(self, clicked_item: QListWidgetItem):
+        dcc_info = clicked_item.data(Qt.ItemDataRole.UserRole)
+        dcc_name = dcc_info.name       # the item is deleted by the rescan
+        custom_exec_path_dialog = CustomExecPathDialog(
+            dcc_info=dcc_info,
+            parent=self
+        )
+        result = custom_exec_path_dialog.exec()
+        if result == QDialog.DialogCode.Accepted:
+            self.scan_sys_tools()
+            self._warn_if_still_unfound(dcc_name)
+
+    def _warn_if_still_unfound(self, dcc_name: str):
+        for row in range(self.unfound_list_widget.count()):
+            info = self.unfound_list_widget.item(row).data(Qt.ItemDataRole.UserRole)
+            if info.name == dcc_name:
+                QMessageBox.warning(
+                    self, dcc_name,
+                    f"The path was saved, but {dcc_name} is still not usable ({info.status}).\n"
+                    'Change "version" or "strict" in dcc_config.json to use another version.'
+                )

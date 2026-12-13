@@ -259,7 +259,10 @@ def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
         canonical_name, builtin = builtin_lookup.get(req_name.lower(), (req_name, {}))
 
         candidate_paths = set()
-        is_overridden = spec["override_paths"] is not None
+        override_paths = spec["override_paths"]
+        is_overridden = override_paths is not None and not (
+            isinstance(override_paths, dict) and current_os not in override_paths
+        )
 
         if is_overridden:
             # override
@@ -335,6 +338,40 @@ def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
         )
 
     return resolved
+
+
+def set_override_path(config_path: str | Path, tool_name: str, exec_path: str) -> None:
+    """Write the executable of one tool, for the current OS, to dcc_config.json.
+    A file inside the config folder is written as a "./" path, any other as it is."""
+    config_path = Path(config_path).absolute()
+    with open(config_path, "r", encoding="utf-8") as f:
+        config = json.load(f)
+    tools = config["tools"]
+    key = next((k for k in tools if k.lower() == tool_name.lower()), tool_name)
+
+    spec = tools.get(key)
+    if not isinstance(spec, dict):     # null, or only a version
+        spec = {} if spec is None else {"version": str(spec)}
+    paths = spec.get("paths")
+    if isinstance(paths, list):        # it applied to every OS: keep it for the others
+        paths = {name: list(paths) for name in ("Windows", "Darwin", "Linux")}
+    elif paths is None:
+        paths = {}
+
+    path = Path(exec_path).absolute()
+    if path.is_relative_to(config_path.parent):
+        stored = "./" + glob.escape(path.relative_to(config_path.parent).as_posix())
+    else:
+        stored = glob.escape(str(path))     # "paths" are glob patterns
+    paths[platform.system()] = [stored]
+    spec["paths"] = paths
+    tools[key] = spec
+
+    temp_path = config_path.with_name(config_path.name + ".tmp")
+    with open(temp_path, "w", encoding="utf-8") as f:
+        json.dump(config, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(temp_path, config_path)
 
 
 def launch_tool(launch_plan: LaunchPlan) -> subprocess.Popen:
