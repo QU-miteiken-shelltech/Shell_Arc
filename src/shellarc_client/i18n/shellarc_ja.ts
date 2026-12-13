@@ -127,6 +127,11 @@
 <context>
     <name>ChatGraphPanel</name>
     <message>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="77"/>
+        <source>Set chat_ops.pivot_property in client_config.json</source>
+        <translation>client_config.json に chat_ops.pivot_property を設定してください</translation>
+    </message>
+    <message>
         <location filename="../ui/chat_ops/chat_ops_ui.py" line="78"/>
         <source>{0} : {1} (not found in the data)</source>
         <translation>{0} : {1}（データにありません）</translation>

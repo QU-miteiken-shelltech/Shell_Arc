@@ -16,12 +16,11 @@ from shellarc_client.ui.task_ops.task_display_chip import TaskDisplayChip
 from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi
 from shellarc_client.style.widgets import muted_label
 
-DEFAULT_PIVOT_PROPERTY = ("カット", "cut_num")   # property name, type name
-
 def pivot_property_names() -> tuple[str, str]:
-    """The property whose value is the channel_pivot of a channel."""
-    prop = ReadClientConfig.get_config_item("chat_ops", "pivot_property") or DEFAULT_PIVOT_PROPERTY
-    return str(prop[0]), str(prop[1])
+    """(property name, type name) of the property whose value is the channel_pivot of a channel:
+    chat_ops.pivot_property in client_config.json. ("", "") when it is not set."""
+    prop = ReadClientConfig.get_config_item("chat_ops", "pivot_property")
+    return (str(prop[0]), str(prop[1])) if prop else ("", "")
 
 
 class ChatGraphPanel(QWidget):
@@ -75,6 +74,7 @@ class ChatGraphPanel(QWidget):
         else:
             graph.available_metanodes = []
             self.title.setText(
+                self.tr("Set chat_ops.pivot_property in client_config.json") if not self.prop_name else
                 self.tr("{0} : {1} (not found in the data)").format(self.prop_name, pivot) if pivot
                 else self.tr("{0} : not set for this channel").format(self.prop_name)
             )
@@ -128,6 +128,8 @@ class ChatTaskChips(TaskOpsUi):
         if not self.pivot:
             return []
         prop_name, type_name = pivot_property_names()
+        if not prop_name:
+            return []
         pivot_property = MSK_Property(prop_type=MSK_Type(type_name=type_name), prop_name=prop_name)
         field_name = ReadClientConfig.get_config_item("file_linkage", "record_field")
         files = []

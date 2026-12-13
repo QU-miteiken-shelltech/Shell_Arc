@@ -81,7 +81,7 @@ Missing folders and store files are created on first access.
 | `file_linkage.filter_property` | list | `[[property name, type name], ...]` offered when choosing a file's container |
 | `call_actions` | object | `action name → { filepath, function }` |
 | `chat_ops.space` | string | Matrix Space of the Chat tab, `#alias:server` or `!id`. Without it the login screen asks for one. |
-| `chat_ops.pivot_property` | list | `[property name, type name]` whose value is the `channel_pivot` of a channel. Default: `["カット", "cut_num"]` |
+| `chat_ops.pivot_property` | list | `[property name, type name]` whose value is the `channel_pivot` of a channel, e.g. `["カット", "cut_num"]`. **Required** for the graph and files in the Chat tab. |
 | `msk_merge` | object | `field → { last_merged_at, checked_length }`; written by the merge code |
 
 `affiliation` is a container index. `custom_tags` is `title → { expression, base_color }`.
