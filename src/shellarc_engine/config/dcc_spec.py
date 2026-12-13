@@ -7,22 +7,26 @@ import shutil
 import plistlib
 import platform
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict, Literal
+from typing import Literal
 
 from shellarc_engine.config.dcc_def import BUILTIN_TOOL_DEFINITIONS
 
-class DetectedBinary(TypedDict):
+@dataclass
+class DetectedBinary:
     path: str
     version: str
 
-class LaunchPlan(TypedDict):
+@dataclass
+class LaunchPlan:
     args: list[str]
     command_line: str
     env: dict[str, str]
     cwd: str | None
 
-class DccInfo(TypedDict):
+@dataclass
+class DccInfo:
     name: str
     status: str
     source: Literal["config_override", "builtin"]
@@ -169,13 +173,15 @@ def version_matches(detected_ver: str, target_ver: str) -> bool:
     )
 
 
-def build_launch_plan(selected: dict | None, launch_cfg: dict, current_os: str) -> dict | None:
+def build_launch_plan(
+    selected: DetectedBinary | None, launch_cfg: dict, current_os: str
+) -> LaunchPlan | None:
     if not selected:
         return None
 
-    raw_exe = selected["path"]
+    raw_exe = selected.path
     bin_exe = resolve_macos_app_executable(raw_exe) if current_os == "Darwin" else raw_exe
-    ver = selected["version"]
+    ver = selected.version
 
     # args 
     raw_args = launch_cfg.get("args")
@@ -210,15 +216,15 @@ def build_launch_plan(selected: dict | None, launch_cfg: dict, current_os: str) 
         val_str = val_str.replace(f"{{{k}}}", existing_val).strip(os.pathsep)
         custom_env[k] = val_str
 
-    return {
-        "args": cmd_args,
-        "command_line": subprocess.list2cmdline(cmd_args) if current_os == "Windows" else shlex.join(cmd_args),
-        "env": custom_env,
-        "cwd": launch_cfg.get("cwd"),
-    }
+    return LaunchPlan(
+        args=cmd_args,
+        command_line=subprocess.list2cmdline(cmd_args) if current_os == "Windows" else shlex.join(cmd_args),
+        env=custom_env,
+        cwd=launch_cfg.get("cwd"),
+    )
 
 
-def resolve_tools(config_path: str | Path) -> dict:
+def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
     current_os = platform.system()
     with open(config_path, "r", encoding="utf-8") as f:
         config = json.load(f)
@@ -269,7 +275,7 @@ def resolve_tools(config_path: str | Path) -> dict:
         candidates_info = []
         for p in sorted(candidate_paths):
             ver = extract_version_from_path(p) or get_binary_version(p, current_os)
-            candidates_info.append({"path": p, "version": ver or "unknown"})
+            candidates_info.append(DetectedBinary(path=p, version=ver or "unknown"))
 
         # match spec
         target_ver = spec["version"]
@@ -282,13 +288,13 @@ def resolve_tools(config_path: str | Path) -> dict:
                 selected = candidates_info[-1]
                 status = "ok (latest)"
             else:
-                matched_list = [c for c in candidates_info if version_matches(c["version"], target_ver)]
+                matched_list = [c for c in candidates_info if version_matches(c.version, target_ver)]
                 if matched_list:
                     selected = matched_list[-1]
                     status = "ok (matched)"
                 elif not strict:
                     selected = candidates_info[-1]
-                    status = f"fallback (wanted {target_ver}, got {selected['version']})"
+                    status = f"fallback (wanted {target_ver}, got {selected.version})"
                 else:
                     status = f"version_mismatch (wanted {target_ver})"
 
@@ -304,24 +310,15 @@ def resolve_tools(config_path: str | Path) -> dict:
             all_detected=candidates_info,
         )
 
-        resolved[canonical_name] = {
-            "status": status,
-            "source": "config_override" if is_overridden else "builtin",
-            "target_version": target_ver,
-            "selected": selected,
-            "launch": launch_plan,
-            "all_detected": candidates_info,
-        }
-
     return resolved
 
 
 def launch_tool(launch_plan: LaunchPlan) -> subprocess.Popen:
     merged_env = os.environ.copy()
-    merged_env.update(launch_plan.get("env", {}))
+    merged_env.update(launch_plan.env)
 
     return subprocess.Popen(
-        launch_plan["args"],
+        launch_plan.args,
         env=merged_env,
-        cwd=launch_plan.get("cwd") or None,
+        cwd=launch_plan.cwd or None,
     )
