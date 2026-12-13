@@ -15,6 +15,7 @@ mypy_audit.txt
 *.diff
 workflows/**
 workflows_claude/**
+workflows_o/**
 src/shellarc_editor/**
 index.html
 architecture.html

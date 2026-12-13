@@ -64,6 +64,11 @@ class MainWindow(QMainWindow):
         package_ops_tab = PackageOpsUi()
         self.tab_widget.addTab(package_ops_tab, "Package")
 
+        print("LAUNCH")
+        from shellarc_client.ui.launcher_ops.lancher_ops_ui import LauncherOpsUi
+        launcher_ops_tab = LauncherOpsUi()
+        self.tab_widget.addTab(launcher_ops_tab, "Launcher")
+
         print("START")
 
     def on_tab_changed(self, index: int):

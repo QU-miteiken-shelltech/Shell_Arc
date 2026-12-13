@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QScrollArea, QFrame
+    QWidget, QVBoxLayout, QScrollArea,
+    QFrame
 )
 
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
@@ -12,7 +12,6 @@ class PackageOpsUi(QWidget):
         super().__init__(parent)
         self.lo = QVBoxLayout(self)
 
-        # the cards scroll, so that many packages do not stretch the window
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.Shape.NoFrame)
