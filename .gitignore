@@ -16,7 +16,6 @@ mypy_audit.txt
 workflows/**
 workflows_claude/**
 workflows_o/**
-src/shellarc_editor/**
 index.html
 architecture.html
 binary_structure.html
