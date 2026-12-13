@@ -28,7 +28,8 @@ module-name = [
     "shellarc_client",
     "shellarc_devkit",
     "shellarc_engine",
-    "shellarc_editor"
+    "shellarc_editor",
+    "shellarc_cli"
 ]
 
 [build-system]

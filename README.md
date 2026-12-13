@@ -142,6 +142,28 @@ A `webbased` page is served from its folder on `127.0.0.1`, under a random addre
 
 > **Only install packages that you trust.** They run with your user rights, and a `qt_standalone` package runs inside the client. An unknown `type` or a missing `[entry]` stops the Package tab from being built.
 
+## Command line client
+
+`shellarc_cli` does from a terminal what the GUI does with fields, types, properties, containers and mounted files. It needs the engine server running and no Qt window.
+
+```sh
+uv run python -m shellarc_cli status
+uv run python -m shellarc_cli field list
+uv run python -m shellarc_cli container set Main --where name=cut01 status=wip
+uv run python -m shellarc_cli container find Main status=wip --json
+uv run python -m shellarc_cli files scan
+uv run python -m shellarc_cli --help
+```
+
+| Command | Actions |
+| --- | --- |
+| `field` | `list`, `show`, `create`, `add-prop` |
+| `type`, `prop` | `list`, `create` |
+| `container` | `list`, `show`, `find`, `set`, `step` |
+| `files` | `list`, `scan`, `track`, `untrack` |
+
+A container id can be shortened to its first characters. Add `--json` to get the result as JSON.
+
 ## Languages
 
 The client is written in English and has a Japanese translation. It follows the language of the OS; `--lang` overrides it. The tray menu of the engine server stays in English.

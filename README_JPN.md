@@ -144,6 +144,28 @@ common = index.html
 
 > **信頼できるパッケージだけを入れてください。** パッケージはあなたのユーザー権限で動き、`qt_standalone` はクライアントの中で動きます。`type` が不明な場合や `[entry]` がない場合は、Package タブの作成が止まります。
 
+## コマンドラインクライアント
+
+`shellarc_cli` は、フィールド、型、プロパティ、コンテナ、マウントしたファイルの操作をターミナルから行います。エンジンサーバーの起動が必要です。Qtの画面は使いません。
+
+```sh
+uv run python -m shellarc_cli status
+uv run python -m shellarc_cli field list
+uv run python -m shellarc_cli container set Main --where name=cut01 status=wip
+uv run python -m shellarc_cli container find Main status=wip --json
+uv run python -m shellarc_cli files scan
+uv run python -m shellarc_cli --help
+```
+
+| コマンド | 操作 |
+| --- | --- |
+| `field` | `list`, `show`, `create`, `add-prop` |
+| `type`, `prop` | `list`, `create` |
+| `container` | `list`, `show`, `find`, `set`, `step` |
+| `files` | `list`, `scan`, `track`, `untrack` |
+
+コンテナIDは先頭の数文字に省略できます。`--json` を付けると、結果をJSONで出力します。
+
 ## 言語
 
 クライアントは英語で書かれていて、日本語の翻訳があります。OSの言語に従い、`--lang` で切り替えられます。エンジンサーバーのトレイメニューは英語のままです。
