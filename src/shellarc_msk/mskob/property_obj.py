@@ -42,7 +42,7 @@ class MSK_Property:
 
         mskfs_pathsolver = MSKUT_PathSolver()
 
-        self.property_bin_file = mskfs_pathsolver.mskfs_space / ".msk_property"
+        self.property_bin_file = mskfs_pathsolver.mskfs_msk / ".msk_property"
         if not self.property_bin_file.exists():
             with open(self.property_bin_file, "wb") as f:
                 f.write(b"")
@@ -50,7 +50,7 @@ class MSK_Property:
             with open(self.property_bin_file, "rb") as f:
                 MSKUT_OnRamData.property_bin = bytearray(f.read())
 
-        self.property_offset_file = mskfs_pathsolver.mskfs_space / ".msk_property_offset"
+        self.property_offset_file = mskfs_pathsolver.mskfs_msk / ".msk_property_offset"
         if not self.property_offset_file.exists():
             with open(self.property_offset_file, "wb") as f:
                 f.write(b"")

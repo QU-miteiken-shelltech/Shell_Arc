@@ -61,7 +61,7 @@ class MSK_Address:
         # the local tables: read from the local files once, written back on every new address
         mskfs_pathsolver = MSKUT_PathSolver()
 
-        self.adress_bin_file = mskfs_pathsolver.mskfs_space / ".msk_adress"
+        self.adress_bin_file = mskfs_pathsolver.mskfs_msk / ".msk_adress"
         if not self.adress_bin_file.exists():
             with open(self.adress_bin_file, "wb") as f:
                 f.write(b"")
@@ -69,7 +69,7 @@ class MSK_Address:
             with open(self.adress_bin_file, "rb") as f:
                 self.on_ram_data_cls.adress_bin = bytearray(f.read())
 
-        self.adress_offset_file = mskfs_pathsolver.mskfs_space / ".msk_adress_offset"
+        self.adress_offset_file = mskfs_pathsolver.mskfs_msk / ".msk_adress_offset"
         if not self.adress_offset_file.exists() or self.adress_offset_file.stat().st_size == 0:
             with open(self.adress_offset_file, "wb") as f:
                 init_zeros = b'\x00' * (120000 * 8)

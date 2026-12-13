@@ -177,7 +177,7 @@ class InspectOpsUi(QWidget):
         self.setWindowTitle(self.tr("MSK Inspect"))
         if space_dir is None:     # default: the folder the implementation itself uses
             from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
-            space_dir = MSKUT_PathSolver().mskfs_space
+            space_dir = MSKUT_PathSolver().mskfs_msk
         self._space_dir = Path(space_dir)
 
         self._current: Path | None = None   # the file shown now (re-rendered when the toggle changes)

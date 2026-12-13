@@ -36,7 +36,7 @@ def merge_container_coll(field_name: str,
         incoming_address_offset_bin=incoming_address_offset_bin,
         previous_checked=previous_checked
     )
-    container_path = MSKUT_PathSolver().mskfs_space / f".msk_container_{field_name}"
+    container_path = MSKUT_PathSolver().mskfs_msk / f".msk_container_{field_name}"
     ReadClientConfig.write_config_item(
         {
             "last_merged_at": datetime.now(timezone.utc).isoformat(),

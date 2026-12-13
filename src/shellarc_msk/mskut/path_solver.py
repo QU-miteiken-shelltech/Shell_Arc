@@ -10,7 +10,6 @@ class MSKUT_RootNotSetError(RuntimeError):
 
 
 class MSKUT_PathSolver:
-    space_root = "msk"
     root: Optional[Path] = None
 
     @classmethod
@@ -32,11 +31,11 @@ class MSKUT_PathSolver:
         return self.root_dir / "/".join(list(args))
 
     @property
-    def mskfs_space(self) -> Path:
-        space_root_dir = self.root_dir / MSKUT_PathSolver.space_root
-        if not space_root_dir.exists():
-            space_root_dir.mkdir(parents=True, exist_ok=False)
-        return self.root_dir / MSKUT_PathSolver.space_root
+    def mskfs_msk(self) -> Path:
+        msk_root_dir = self.root_dir / "msk"
+        if not msk_root_dir.exists():
+            msk_root_dir.mkdir(parents=True, exist_ok=False)
+        return msk_root_dir
 
     @property
     def mskfs_client(self) -> Path:
@@ -45,8 +44,9 @@ class MSKUT_PathSolver:
             client_root_dir.mkdir(parents=True, exist_ok=False)
         return client_root_dir
 
+    # a trailing "_": not a data folder, so clearing the root keeps it (root_profile)
     @property
-    def mskfs_tmp(self) -> Path:
+    def mskfs_tmp_(self) -> Path:
         tmp_root_dir = self.root_dir / "tmp"
         if not tmp_root_dir.exists():
             tmp_root_dir.mkdir(parents=True, exist_ok=False)

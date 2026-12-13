@@ -1,7 +1,7 @@
 """Prepare the MSK data root: what is already in it, and installing a client profile.
 
 A client profile is a zip of the contents of a root (client/, packages/, dcc/, msk/ ...).
-No GUI here: the dialogs are in shellarc_client.ui.init_ops.init_dialog."""
+No GUI here: the pages are in shellarc_client.ui.init_ops.init_pages."""
 from __future__ import annotations
 
 import datetime
@@ -16,7 +16,8 @@ from urllib.parse import urlsplit
 
 import requests
 
-PROFILE_DIRS = ("msk", "client", "packages", "dcc", "backup")
+from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
+
 # tmp/ has server.json of the running server: it is never counted, moved or replaced
 KEPT_NAMES = ("tmp", ".DS_Store")
 BACKUP_NAME = re.compile(r"backup_\d{14}")     # made by backup_root
@@ -29,6 +30,18 @@ class ProfileError(Exception):
 
 class _Cancelled(Exception):
     pass
+
+
+def _data_dirs() -> list[str]:
+    """Folder names of the mskfs_xxx properties of MSKUT_PathSolver. A trailing "_"
+    (mskfs_tmp_) marks a folder that is not data.
+
+    Only the names are read: calling a property would create its folder. The other
+    mskfs_ members (path, ref) are methods, not folders."""
+    return [
+        name.removeprefix("mskfs_") for name, member in vars(MSKUT_PathSolver).items()
+        if name.startswith("mskfs_") and isinstance(member, property) and not name.endswith("_")
+    ]
 
 
 def _items(root: Path) -> list[Path]:
@@ -50,14 +63,20 @@ def _check_own_folder(root: Path) -> None:
         raise ProfileError(f"{resolved} contains your home folder")
 
 
-def clear_root(root: str) -> None:
-    """Delete what existing_items() lists."""
+def clearable_dirs(root: str) -> list[str]:
+    """The folders that clear_msk_root() deletes: the data folders of MSKUT_PathSolver."""
+    return [name for name in _data_dirs() if (Path(root) / name).is_dir()]
+
+
+def clear_msk_root(root: str) -> None:
+    """Delete the folders of clearable_dirs(). Everything else in the root is kept."""
     _check_own_folder(Path(root))
-    for item in _items(Path(root)):
-        if item.is_dir() and not item.is_symlink():
-            shutil.rmtree(item)
+    for name in clearable_dirs(root):
+        folder = Path(root) / name
+        if folder.is_symlink():     # remove the link only, not what it points to
+            folder.unlink()
         else:
-            item.unlink()
+            shutil.rmtree(folder)
 
 
 def backup_root(root: str) -> str:
@@ -165,14 +184,14 @@ class ProfileInstaller:
     def _profile_top(extracted: Path) -> Path:
         """The folder that has client/ etc.: the top of the zip, or its only folder."""
         def is_top(folder: Path) -> bool:
-            return any((folder / name).is_dir() for name in PROFILE_DIRS)
+            return any((folder / name).is_dir() for name in _data_dirs())
 
         if is_top(extracted):
             return extracted
         folders = [f for f in extracted.iterdir() if f.is_dir() and f.name != "__MACOSX"]
         if len(folders) == 1 and is_top(folders[0]):
             return folders[0]
-        raise ProfileError(f"Not a ShellArc profile: none of {', '.join(PROFILE_DIRS)} was found in it")
+        raise ProfileError(f"Not a ShellArc profile: none of {', '.join(_data_dirs())} was found in it")
 
     def _move(self, top: Path) -> None:
         items = [i for i in _items(top) if i.name != "__MACOSX"]

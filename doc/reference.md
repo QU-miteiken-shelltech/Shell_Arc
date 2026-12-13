@@ -459,7 +459,7 @@ with LockRemote() as lock:
 | `MSK_ContainerCollection(field_name)` | `container_iter`, `entities_iter`, `filter_container`, `request_container`, `write_entity` |
 | `MSKDN_Metanode(prim_node=0, iterable=None)` | `container_to_metanode`, `get_prim_node`, `request_entity_from_str` |
 | `MSKDN_Hypergraph(field_name)` | `get_abstract_edge(upstream_metanodes, target_prop, max_count=1)` |
-| `MSKUT_PathSolver()` | `set_root(path)`; `mskfs_space`, `mskfs_client`, `mskfs_tmp`, `mskfs_backup`, `mskfs_packages`, `mskfs_dcc` |
+| `MSKUT_PathSolver()` | `set_root(path)`; `mskfs_msk`, `mskfs_client`, `mskfs_tmp_`, `mskfs_backup`, `mskfs_packages`, `mskfs_dcc` |
 
 Object errors derive from `MSKObjectError` (`mskex/msk_objerror.py`), diff errors from `MSKDiffError` (`mskex/msk_differror.py`).
 

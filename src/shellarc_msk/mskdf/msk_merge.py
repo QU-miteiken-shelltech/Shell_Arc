@@ -25,9 +25,9 @@ def pull_container_coll(field_name: str,
     mskfs_pathsolver = MSKUT_PathSolver()
     backup_dir = mskfs_pathsolver.mskfs_backup
     print("[msk_merge] creating backups")
-    container_path = mskfs_pathsolver.mskfs_space / f".msk_container_{field_name}"
-    adress_path = mskfs_pathsolver.mskfs_space / ".msk_adress"
-    adress_offset_path = mskfs_pathsolver.mskfs_space / ".msk_adress_offset"
+    container_path = mskfs_pathsolver.mskfs_msk / f".msk_container_{field_name}"
+    adress_path = mskfs_pathsolver.mskfs_msk / ".msk_adress"
+    adress_offset_path = mskfs_pathsolver.mskfs_msk / ".msk_adress_offset"
     for src_file in [container_path, adress_path, adress_offset_path]:
            shutil.copy2(src=src_file, dst=backup_dir)
     print("[msk_merge] backups created")
@@ -135,9 +135,9 @@ def merge_container_coll(field_name: str,
     mskfs_pathsolver = MSKUT_PathSolver()
     backup_dir = mskfs_pathsolver.mskfs_backup
     print("[msk_merge] creating backups")
-    container_path = mskfs_pathsolver.mskfs_space / f".msk_container_{field_name}"
-    adress_path = mskfs_pathsolver.mskfs_space / ".msk_adress"
-    adress_offset_path = mskfs_pathsolver.mskfs_space / ".msk_adress_offset"
+    container_path = mskfs_pathsolver.mskfs_msk / f".msk_container_{field_name}"
+    adress_path = mskfs_pathsolver.mskfs_msk / ".msk_adress"
+    adress_offset_path = mskfs_pathsolver.mskfs_msk / ".msk_adress_offset"
     for src_file in [container_path, adress_path, adress_offset_path]:
            shutil.copy2(src=src_file, dst=backup_dir)
     print("[msk_merge] backups created")

@@ -52,7 +52,7 @@ def bootstrap(root, pkg_parent):
 
         MSKUT_PathSolver.__init__ = _init
     try:
-        cfg = MSKUT_PathSolver().mskfs_space
+        cfg = MSKUT_PathSolver().mskfs_msk
     except RuntimeError as e:       # no --root and no MSK_ROOT
         raise SystemExit(f"{e}: pass --root (the directory that CONTAINS 'msk/') or set MSK_ROOT")
     # the implementation creates missing files on access: refuse to run on a wrong directory

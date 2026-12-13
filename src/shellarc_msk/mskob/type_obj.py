@@ -45,7 +45,7 @@ class MSK_Type:
 
         mskfs_pathsolver = MSKUT_PathSolver()
 
-        self.type_bin_file = mskfs_pathsolver.mskfs_space / ".msk_type"
+        self.type_bin_file = mskfs_pathsolver.mskfs_msk / ".msk_type"
         if not self.type_bin_file.exists():
             with open(self.type_bin_file, "wb") as f:
                 f.write(b"")
@@ -53,7 +53,7 @@ class MSK_Type:
             with open(self.type_bin_file, "rb") as f:
                 MSKUT_OnRamData.type_bin = bytearray(f.read())
 
-        self.type_offset_file = mskfs_pathsolver.mskfs_space / ".msk_type_offset"
+        self.type_offset_file = mskfs_pathsolver.mskfs_msk / ".msk_type_offset"
         if not self.type_offset_file.exists():
             with open(self.type_offset_file, "wb") as f:
                 f.write(b"")
@@ -73,8 +73,8 @@ class MSK_Type:
     def list_types(cls) -> list[Self]:
         if MSKUT_OnRamData.type_bin is None or MSKUT_OnRamData.type_offset_bin is None:
             mskfs_pathsolver = MSKUT_PathSolver()
-            type_bin_file = mskfs_pathsolver.mskfs_space / ".msk_type"
-            type_offset_file = mskfs_pathsolver.mskfs_space / ".msk_type_offset"
+            type_bin_file = mskfs_pathsolver.mskfs_msk / ".msk_type"
+            type_offset_file = mskfs_pathsolver.mskfs_msk / ".msk_type_offset"
             if not (type_bin_file.exists() and type_offset_file.exists()):
                 return []
             if MSKUT_OnRamData.type_bin is None:
