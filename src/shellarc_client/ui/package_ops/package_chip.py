@@ -68,6 +68,7 @@ class CliGuiToolDialog(QDialog):
 
         self.dialog_lo.addSpacing(10)
         execute_btn = QPushButton(self.tr("Execute"))
+        execute_btn.setAutoDefault(False)
         execute_btn.clicked.connect(self.accept)
         self.dialog_lo.addWidget(execute_btn)
 
@@ -123,6 +124,7 @@ class CliGuiToolDialog(QDialog):
                 param_lo.addWidget(val_input)
 
                 browse_btn = QPushButton(self.tr("Browse"))
+                browse_btn.setAutoDefault(False)
                 browse_btn.clicked.connect(
                     lambda checked=False, target=val_input: self._browse_file(target)
                 )
@@ -254,6 +256,7 @@ class PackageChip(QWidget):
 
         self.chip_lo.addStretch()
         run_pkg_btn = QPushButton(self.tr("Run"))
+        run_pkg_btn.setAutoDefault(False)
         run_pkg_btn.clicked.connect(getattr(self, f"run_{pkg_type}"))
         self.chip_lo.addWidget(run_pkg_btn)
 

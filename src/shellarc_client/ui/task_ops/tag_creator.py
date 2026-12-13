@@ -68,11 +68,13 @@ class TagCreatorDialog(QDialog):
 
         dialog_lo.addSpacing(5)
         create_btn = QPushButton(self.tr("Create"))
+        create_btn.setAutoDefault(False)
         create_btn.clicked.connect(self.create_tag)
         dialog_lo.addWidget(create_btn)
 
         if self.title is not None:
             delete_btn = QPushButton(self.tr("Delete"))
+            delete_btn.setAutoDefault(False)
             delete_btn.clicked.connect(self.delete_tag)
             dialog_lo.addWidget(delete_btn)
 

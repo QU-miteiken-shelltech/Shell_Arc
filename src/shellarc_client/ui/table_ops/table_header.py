@@ -70,6 +70,7 @@ class HeaderEditDialog(QDialog):
         dialog_lo.addWidget(self.sort_by_num_checkbox)
 
         apply_btn = QPushButton(self.tr("Apply"))
+        apply_btn.setAutoDefault(False)
         apply_btn.clicked.connect(self.apply_header)
         dialog_lo.addWidget(apply_btn)
 

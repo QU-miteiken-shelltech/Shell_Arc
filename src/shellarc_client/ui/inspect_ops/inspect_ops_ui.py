@@ -183,6 +183,7 @@ class InspectOpsUi(QWidget):
         self._current: Path | None = None   # the file shown now (re-rendered when the toggle changes)
 
         self._button = QPushButton(self.tr("Inspect..."))
+        self._button.setAutoDefault(False)
         self._button.clicked.connect(self._open_picker)
 
         self._interpret = QCheckBox(self.tr("Interpret as MSK objects (unchecked: plain ASCII)"))

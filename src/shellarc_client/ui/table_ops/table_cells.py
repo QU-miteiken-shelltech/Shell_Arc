@@ -95,6 +95,7 @@ class CellEditDialog(QDialog):
                 self.value_edit_input = QLineEdit(node.address.value)
                 value_edit_lo.addWidget(self.value_edit_input)
                 value_apply_btn = QPushButton(self.tr("Apply"))
+                value_apply_btn.setAutoDefault(False)
                 value_apply_btn.setMaximumWidth(65)
                 value_apply_btn.clicked.connect(
                     partial(
@@ -164,6 +165,7 @@ class BuildAbstEdgeDialog(QDialog):
         dialog_lo.addLayout(max_length_lo)
 
         apply_btn = QPushButton(self.tr("Apply abstract edge"))
+        apply_btn.setAutoDefault(False)
         apply_btn.clicked.connect(self.accept)
         dialog_lo.addWidget(apply_btn)
 

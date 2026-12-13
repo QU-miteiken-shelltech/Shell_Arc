@@ -35,6 +35,7 @@ class DccLaunchChip(QWidget):
 
         self.chip_lo.addStretch()
         launch_btn = QPushButton(self.tr("Launch"))
+        launch_btn.setAutoDefault(False)
         launch_btn.clicked.connect(partial(launch_tool, self.dcc_info.launch))
         self.chip_lo.addWidget(launch_btn)
 

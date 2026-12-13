@@ -28,10 +28,10 @@ class MainWindow(QMainWindow):
             return
 
         print("DATA")
-        from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
-        data_ops_tab = DataOpsUi()
-        self.tab_widget.addTab(data_ops_tab, self.tr("Data"))
         if self.is_clean_mode:
+            from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
+            data_ops_tab = DataOpsUi()
+            self.tab_widget.addTab(data_ops_tab, self.tr("Data"))
             return
 
         print("CALL")

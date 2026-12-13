@@ -149,6 +149,7 @@ class InlineExpressionEditor(QWidget):
         base_color_lo.addWidget(base_color_label)
         self.base_color = base_color if base_color is not None else "#16a085"
         self.base_color_btn = QPushButton(self.tr("Select"))
+        self.base_color_btn.setAutoDefault(False)
         if base_color is not None:
             self._show_color_on(self.base_color_btn, QColor(base_color))
         self.base_color_btn.clicked.connect(
@@ -202,6 +203,7 @@ class InlineExpressionEditor(QWidget):
         color_pick_lo = QHBoxLayout()
         color_pick_lo.addStretch()
         color_pick_btn = QPushButton(self.tr("Color"))
+        color_pick_btn.setAutoDefault(False)
         color_pick_btn.clicked.connect(self.color_code_input)
         color_pick_lo.addWidget(color_pick_btn)
         editor_lo.addLayout(color_pick_lo)

@@ -29,6 +29,7 @@ class TaskCallDialog(QDialog):
         btn_lo = QHBoxLayout()
         for call_action in workflows.available_actions():
             btn = QPushButton(call_action)
+            btn.setAutoDefault(False)
             btn.clicked.connect(partial(
                 workflows.run_workflow,
                 call_action,
