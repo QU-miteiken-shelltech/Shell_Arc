@@ -6,9 +6,11 @@ import json
 import inspect
 import subprocess
 import sys
+import shutil
 import tempfile
-from typing import Literal
+from typing import Callable, Literal
 from pathlib import Path
+from functools import partial
 
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout,
@@ -66,7 +68,7 @@ class CliGuiToolDialog(QDialog):
 
         self.dialog_lo.addSpacing(10)
         execute_btn = QPushButton("Execute")
-        execute_btn.clicked.connect(self.run_cmd)
+        execute_btn.clicked.connect(self.accept)
         self.dialog_lo.addWidget(execute_btn)
 
     def build_cli_gui(self, exposed_params):
@@ -158,40 +160,19 @@ class CliGuiToolDialog(QDialog):
 
         return cmd_args
 
-    def run_cmd(self):
+    def composed_cmd(self):
         cmd_args = self.build_command_args()
-        cmd_str = shlex.join(cmd_args)
-        print(f"Executing: {cmd_str}")
-
-        try:
-            result = subprocess.run(
-                cmd_args,
-                capture_output=True,
-                text=True,
-                check=False, 
-                cwd=None if self.cwd is None else str(self.cwd),
-            )
-            if result.returncode == 0:
-                output = result.stdout or "(No output)"
-                QMessageBox.information(
-                    self, "Execution Succeeded", f"Command:\n{cmd_str}\n\nOutput:\n{output}"
-                )
-            else:
-                err = result.stderr or result.stdout or "Unknown error"
-                QMessageBox.warning(
-                    self,
-                    f"Execution Failed (Code {result.returncode})",
-                    f"Command:\n{cmd_str}\n\nError:\n{err}",
-                )
-
-        except FileNotFoundError:
-            QMessageBox.critical(
-                self, "Error", f"Command not found: '{cmd_args[0]}'"
-            )
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"Unexpected error:\n{e}")
-      
+        return cmd_args
           
+
+def podman_is_running() -> bool:
+    if shutil.which("podman") is None:
+        return False
+    try:    # "ps" fails when the Podman machine is not running
+        result = subprocess.run(["podman", "ps", "-q"], capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
 
 class PackageChip(QWidget):
     def __init__(self, 
@@ -208,8 +189,10 @@ class PackageChip(QWidget):
 
         self.pkg_root = package_config.resolve().parent
         pkg_type = self.cfg.get("config", "type", fallback="unspecified")
-        pkg_name = self.cfg.get("config", "name", fallback="unspecified")
-        self.pkg_name = pkg_name
+        self.pkg_name = self.cfg.get("config", "name", fallback="unspecified")
+        self.pkg_mount = self.cfg.get("config", "mount", fallback="")
+        self.pkg_dockerimg = self.cfg.get("config", "docker", fallback="ubuntu:latest")
+        self.pkg_usevir = False if self.cfg.get("config", "virtualize", fallback="true") == "false" else True
         pkg_description = self.cfg.get("config", "description", fallback="unspecified")
         pkg_icon = self.cfg.get("config", "icon", fallback="unspecified")
 
@@ -260,7 +243,7 @@ class PackageChip(QWidget):
         pkg_name_lo.addWidget(
            PackageTypeTag(text=pkg_type, bg_color=type_color)
         )
-        name_label = QLabel(pkg_name)
+        name_label = QLabel(self.pkg_name)
         name_label.setProperty("role", "heading")
         pkg_name_lo.addWidget(name_label)
         pkg_info_lo.addLayout(pkg_name_lo)
@@ -291,9 +274,54 @@ class PackageChip(QWidget):
             return
         joined_cmd = " && ".join(lines)
 
+        if self.pkg_usevir:
+            self._run_cli_on_docker(joined_cmd=joined_cmd)
+        else:
+            self._run_cli_on_sys(joined_cmd=joined_cmd)
+
+    def run_cli_wgui(self):
+        gui_config_file = self.pkg_root / self.pkg_entry
+        if not gui_config_file.exists():
+            return
+        with open(gui_config_file, "r", encoding="utf-8") as f:
+            gui_config = json.load(f)
+        cli_gui_tool = CliGuiToolDialog(
+            exposed_params=gui_config.get("gui", {}),
+            root_command=gui_config.get("cmd", ""),
+            cwd=self.pkg_root,
+            parent=self
+        )
+        dialog_result = cli_gui_tool.exec()
+        if dialog_result != QDialog.DialogCode.Accepted:
+            return
+        joined_cmd = cli_gui_tool.composed_cmd()
+
+        if self.pkg_usevir:
+            self._run_cli_on_docker(joined_cmd=joined_cmd)
+        else:
+            self._run_cli_on_sys(joined_cmd=joined_cmd)
+
+    def _run_cli_on_sys(self, joined_cmd: str | list[str]):
+        if not isinstance(joined_cmd, str):     # cli passes a string, cli_wgui a list
+            join_func = subprocess.list2cmdline if platform.system() == "Windows" else shlex.join
+            joined_cmd = join_func(joined_cmd)
+
+        confirmation = QMessageBox.question(
+            self,
+            "Confirmation",
+            ("This allows the package to execute random commands on your system.\n"
+             "Proceed only if you completely trust the author and the source of the package."),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        if confirmation == QMessageBox.StandardButton.No:
+            return
+        
         system = platform.system()
+        if system != "Windows":     # a new terminal does not start in the package folder
+            joined_cmd = f"cd {shlex.quote(str(self.pkg_root))} && {joined_cmd}"
         if system == "Windows":
-            subprocess.Popen(f'start "" cmd /k "{joined_cmd}"', shell=True)
+            subprocess.Popen(f'start "" cmd /k "{joined_cmd}"', shell=True, cwd=self.pkg_root)
         elif system == "Darwin":
             escaped_cmd = joined_cmd.replace('"', '\\"')
             script = f'tell application "Terminal" to do script "{escaped_cmd}"'
@@ -305,19 +333,60 @@ class PackageChip(QWidget):
         else:
             raise NotImplementedError(f"Unsupported OS: {system}")
 
-    def run_cli_wgui(self):
-       gui_config_file = self.pkg_root / self.pkg_entry
-       if not gui_config_file.exists():
-           return
-       with open(gui_config_file, "r", encoding="utf-8") as f:
-           gui_config = json.load(f)
-       cli_gui_tool = CliGuiToolDialog(
-           exposed_params=gui_config.get("gui", {}),
-           root_command=gui_config.get("cmd", ""),
-           cwd=self.pkg_root,
-           parent=self
-       )
-       cli_gui_tool.exec()
+    def _run_cli_on_docker(self, joined_cmd: list[str]):
+        mount_dir = (self.pkg_root / self.pkg_mount).resolve()
+        if self.pkg_mount and not mount_dir.exists():
+            raise ValueError(f"Mount directory {mount_dir} not exist")
+
+        if not podman_is_running():
+            self._warn_no_podman()
+            return
+
+        container_dir = "/work"
+        cmd = ["podman", "run", "-it", "--rm"]
+        if self.pkg_mount:
+            cmd.extend([
+                "-v", f"{mount_dir}:{container_dir}:rw",
+                "-w", container_dir
+            ])
+        cmd.append(self.pkg_dockerimg)
+        if isinstance(joined_cmd, str):
+            cmd.extend(shlex.split(joined_cmd))
+        else:
+            cmd.extend(joined_cmd)
+
+        system = platform.system()
+        if system == "Windows":
+            docker_cmd_str = subprocess.list2cmdline(cmd)
+            subprocess.Popen(f'start cmd /c "{docker_cmd_str}"', shell=True)
+        elif system == "Darwin":
+            docker_cmd_str = shlex.join(cmd)
+            escaped = docker_cmd_str.replace("\\", "\\\\").replace('"', '\\"')
+            subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{escaped}"'])
+        elif system == "Linux":
+            docker_cmd_str = shlex.join(cmd)
+            for term in ["gnome-terminal", "konsole", "xfce4-terminal", "xterm"]:
+                if shutil.which(term):
+                    if term in ("gnome-terminal", "konsole"):
+                        subprocess.Popen([term, "--", "bash", "-c", docker_cmd_str])
+                    else:
+                        subprocess.Popen([term, "-e", docker_cmd_str])
+                    break
+            else:
+                raise RuntimeError("No usable Linux terminal found")
+
+    def _warn_no_podman(self):
+        if shutil.which("podman") is None:
+            message = ("This package runs in a container, but Podman was not found.\n\n"
+                       "Install it from https://podman.io and press Run again.")
+        elif platform.system() == "Linux":
+            message = ("Podman is not working.\n\n"
+                       "Check that \"podman ps\" works in a terminal, then press Run again.")
+        else:
+            message = ("The Podman machine is not running.\n\n"
+                       "Run \"podman machine start\" (first time: \"podman machine init\"), "
+                       "then press Run again.")
+        QMessageBox.warning(self, self.pkg_name, message)
 
     def run_qt_standalone(self):
         entry_file_path = self.pkg_root / self.pkg_entry

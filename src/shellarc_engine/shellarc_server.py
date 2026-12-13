@@ -2,7 +2,9 @@ import hmac
 import json
 import os
 import secrets
+import shutil
 import signal
+import subprocess
 import sys
 import tempfile
 import threading
@@ -99,6 +101,23 @@ class _InfoPublisher:
                     _remove_info(path, self.info["token"])
             self.info = None
             self.written.clear()
+
+
+def _podman_machine(action: str) -> None:
+    """Start or stop the Podman machine, the VM that runs containers for packages.
+    Linux runs them without one. A failure is only reported: the engine works without it."""
+    if sys.platform.startswith("linux") or shutil.which("podman") is None:
+        return
+    print(f"podman machine {action} ...", flush=True)
+    try:
+        result = subprocess.run(
+            ["podman", "machine", action], capture_output=True, text=True, timeout=180
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"podman machine {action} failed: {e}", flush=True)
+        return
+    message = "done" if result.returncode == 0 else result.stderr.strip()
+    print(f"podman machine {action}: {message}", flush=True)
 
 
 def _on_ui_thread(func) -> None:
@@ -233,6 +252,9 @@ class ShellarcEngineBoot:
     def run(self):
         self.start_server()
         threading.Thread(target=self._watch_loop, daemon=True).start()
+        # starting the machine takes a while, so the server does not wait for it
+        podman_start = threading.Thread(target=_podman_machine, args=("start",), daemon=True)
+        podman_start.start()
 
         def setup(icon):
             icon.visible = True
@@ -245,6 +267,8 @@ class ShellarcEngineBoot:
             self.icon.run(setup=setup_on_ui_thread)
         finally:
             self.stop_server()
+            podman_start.join()     # "stop" must not overtake a "start" still running
+            _podman_machine("stop")
 
 
 if __name__ == "__main__":
