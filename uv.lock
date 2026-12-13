@@ -1475,6 +1475,17 @@ wheels = [
 ]
 
 [[package]]
+name = "shellarc-chatops"
+version = "0.1.0"
+source = { git = "https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps.git#e4ba5a428e3fea0c25fc7b30e9faac40364e4031" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "certifi" },
+    { name = "matrix-nio" },
+    { name = "pyside6" },
+]
+
+[[package]]
 name = "shellarc2027"
 version = "0.1.0"
 source = { editable = "." }
@@ -1490,6 +1501,7 @@ dependencies = [
     { name = "pywebview" },
     { name = "requests" },
     { name = "rpyc" },
+    { name = "shellarc-chatops" },
     { name = "xxhash" },
 ]
 
@@ -1511,6 +1523,7 @@ requires-dist = [
     { name = "pywebview", specifier = ">=6.2.1" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "rpyc", specifier = ">=6.0.2" },
+    { name = "shellarc-chatops", git = "https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps.git" },
     { name = "xxhash", specifier = ">=4.1.0" },
 ]
 

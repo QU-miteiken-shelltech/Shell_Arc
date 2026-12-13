@@ -144,6 +144,12 @@ common = index.html
 
 > **信頼できるパッケージだけを入れてください。** パッケージはあなたのユーザー権限で動き、`qt_standalone` はクライアントの中で動きます。`type` が不明な場合や `[entry]` がない場合は、Package タブの作成が止まります。
 
+## チャット
+
+Chatタブは [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps)（matrix.org のクライアント）です。チャンネルごとにカットが対応し、`channel_pivot` にはカットの値（`c1` など）を入れます。右側にそのカットのグラフ、入力欄の下にそのカットの追跡中のファイルが表示されます。参加する Space と、使うプロパティは `client_config.json` の `chat_ops` で設定します（[doc/reference.md](doc/reference.md) を参照）。
+
+ログイン情報は `~/.config/chatops/session.json` に平文で保存されます。
+
 ## コマンドラインクライアント
 
 `shellarc_cli` は、フィールド、型、プロパティ、コンテナ、マウントしたファイルの操作をターミナルから行います。エンジンサーバーの起動が必要です。Qtの画面は使いません。

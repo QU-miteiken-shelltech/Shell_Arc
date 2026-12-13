@@ -85,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     command(files, "scan", cmd_files_scan, "Look for new, edited and missing files")
     track = command(files, "track", cmd_files_track, "Track a file")
     track.add_argument("path")
-    track.add_argument("--container", default="", help="Full id of the container the file belongs to")
+    track.add_argument("--container", required=True, help="Full id of the container the file belongs to")
     command(files, "untrack", cmd_files_untrack, "Stop tracking a file").add_argument("path")
     return parser
 
@@ -387,10 +387,9 @@ def cmd_files_track(args):
     path = str(Path(args.path).expanduser().resolve())
     if not Path(path).is_file():
         raise CliError(f"No such file: {path}")
-    if args.container:
-        other = mount_file_manager.check_container_duplication(args.container)
-        if other is not None and str(other) != path:
-            raise CliError(f"The container already has a file: {other}")
+    other = mount_file_manager.check_container_duplication(args.container)
+    if other is not None and str(other) != path:
+        raise CliError(f"The container already has a file: {other}")
     mount_file_manager.write_file_status({"tracked": {path: {"affiliation": args.container}}})
     emit(args, {"tracking": path}, lambda d: print(f"Tracking {d['tracking']}"))
 

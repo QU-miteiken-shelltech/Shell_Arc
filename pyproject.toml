@@ -19,6 +19,7 @@ dependencies = [
     "pywebview>=6.2.1",
     "requests>=2.34.2",
     "rpyc>=6.0.2",
+    "shellarc-chatops",
     "xxhash>=4.1.0",
 ] 
 
@@ -30,6 +31,9 @@ module-name = [
     "shellarc_engine",
     "shellarc_cli"
 ]
+
+[tool.uv.sources]
+shellarc-chatops = { git = "https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps.git" }
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]

@@ -79,6 +79,10 @@ QLineEdit, QPlainTextEdit, QTextEdit {
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus {
     border-color: $accent;
 }
+/* the message input of the Chat tab has a fixed height without padding */
+QPlainTextEdit#TypeEdit {
+    padding: 0;
+}
 /* editors inside table cells have no room for padding */
 QAbstractItemView QLineEdit {
     border-radius: 0;

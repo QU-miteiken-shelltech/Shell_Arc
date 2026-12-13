@@ -125,16 +125,24 @@
     </message>
 </context>
 <context>
-    <name>ChatOpsUi</name>
+    <name>ChatGraphPanel</name>
     <message>
-        <location filename="../ui/chat_ops/chat_ops_ui.py" line="12"/>
-        <source>Chat</source>
-        <translation>チャット</translation>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="78"/>
+        <source>{0} : {1} (not found in the data)</source>
+        <translation>{0} : {1}（データにありません）</translation>
     </message>
     <message>
-        <location filename="../ui/chat_ops/chat_ops_ui.py" line="12"/>
-        <source>Coming soon</source>
-        <translation>準備中</translation>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="79"/>
+        <source>{0} : not set for this channel</source>
+        <translation>{0} : このチャンネルには未設定</translation>
+    </message>
+</context>
+<context>
+    <name>ChatTaskChips</name>
+    <message>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="123"/>
+        <source>No files</source>
+        <translation>ファイルはありません</translation>
     </message>
 </context>
 <context>

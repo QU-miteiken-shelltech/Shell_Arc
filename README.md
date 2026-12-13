@@ -142,6 +142,12 @@ A `webbased` page is served from its folder on `127.0.0.1`, under a random addre
 
 > **Only install packages that you trust.** They run with your user rights, and a `qt_standalone` package runs inside the client. An unknown `type` or a missing `[entry]` stops the Package tab from being built.
 
+## Chat
+
+The Chat tab is [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps), a Matrix client (matrix.org). Each channel belongs to a cut: its `channel_pivot` is the cut's value, e.g. `c1`. The panel on the right is the graph of that cut, and below the input are its tracking files. The Space and the property used are set with `chat_ops` in `client_config.json` (see [doc/reference.md](doc/reference.md)).
+
+The login is saved as plain text in `~/.config/chatops/session.json`.
+
 ## Command line client
 
 `shellarc_cli` does from a terminal what the GUI does with fields, types, properties, containers and mounted files. It needs the engine server running and no Qt window.
