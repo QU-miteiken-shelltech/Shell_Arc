@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
+    QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout,
     QLabel, QLineEdit, QMessageBox, QProgressDialog, QPushButton, QVBoxLayout, QWidget
 )
 
@@ -23,18 +23,24 @@ def _warn(page: QWidget, message) -> None:
     QMessageBox.warning(page, page.windowTitle(), message)
 
 
-def _ok_cancel(page: QDialog) -> QDialogButtonBox:
-    """OK calls page.accept(), Cancel (and Esc) page.reject()."""
-    buttons = QDialogButtonBox(
-        QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setAutoDefault(False)
-    buttons.accepted.connect(page.accept)
-    buttons.rejected.connect(page.reject)
-    return buttons
+def _button_row(*buttons: QPushButton) -> QHBoxLayout:
+    """The buttons at the bottom right of a page, in the given order."""
+    row = QHBoxLayout()
+    row.addStretch()
+    for button in buttons:
+        row.addWidget(button)
+    return row
+
+
+def _button(text: str, slot) -> QPushButton:
+    button = QPushButton(text)
+    button.setAutoDefault(False)
+    button.clicked.connect(slot)
+    return button
 
 
 class RootPage(QDialog):
-    """Page 1: the MSK root. OK creates the folder, uses it and saves it as MSK_ROOT."""
+    """Page 1: the MSK root. Next creates the folder, uses it and saves it as MSK_ROOT."""
 
     def __init__(self, initial: str):
         super().__init__()
@@ -42,9 +48,7 @@ class RootPage(QDialog):
         self.setMinimumWidth(600)
 
         self.path_edit = QLineEdit(initial)
-        browse_btn = QPushButton(self.tr("Browse…"))
-        browse_btn.setAutoDefault(False)
-        browse_btn.clicked.connect(self._browse)
+        browse_btn = _button(self.tr("Browse…"), self._browse)
         path_lo = QHBoxLayout()
         path_lo.addWidget(self.path_edit, 1)
         path_lo.addWidget(browse_btn)
@@ -61,7 +65,10 @@ class RootPage(QDialog):
         layout.addLayout(path_lo)
         layout.addWidget(self.save_box)
         layout.addWidget(save_detail)
-        layout.addWidget(_ok_cancel(self))
+
+        next_btn = _button(self.tr("Next"), self.accept)
+        next_btn.setDefault(True)
+        layout.addLayout(_button_row(_button(self.tr("Cancel"), self.reject), next_btn))
 
     def path_text(self) -> str:
         return self.path_edit.text().strip()
@@ -84,7 +91,8 @@ class RootPage(QDialog):
         msk_root.apply_msk_root(path)
         if self.save_box.isChecked():
             try:
-                print(f"[msk_root] {ROOT_ENV_VAR} saved to {msk_root.persist_msk_root(path)}")
+                saved_path = msk_root.persist_msk_root(path)
+                print(f"[msk_root] {ROOT_ENV_VAR} saved to {saved_path}")
             except Exception as e:      # not saved, but usable this time: go on
                 _warn(self, self.tr("Could not save {0} (the folder is still used this time).\n{1}")
                       .format(ROOT_ENV_VAR, e))
@@ -111,25 +119,21 @@ class ExistingFilesPage(QDialog):
         names_label.setWordWrap(True)
         names_label.setProperty("role", "muted")
 
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setAutoDefault(False)
-        buttons.rejected.connect(self.reject)
-        for text, role, slot in (
-            (self.tr("Use as they are"), QDialogButtonBox.ButtonRole.AcceptRole, self._keep),
-            (self.tr("Backup"), QDialogButtonBox.ButtonRole.ActionRole, self._backup),
-            (self.tr("Clear"), QDialogButtonBox.ButtonRole.DestructiveRole, self._clear),
-            (self.tr("Choose another folder"), QDialogButtonBox.ButtonRole.ActionRole, self._choose_other),
-        ):
-            button = buttons.addButton(text, role)
-            button.setAutoDefault(False)
-            button.clicked.connect(slot)
-            if role == QDialogButtonBox.ButtonRole.AcceptRole:
-                button.setDefault(True)
+        keep_btn = _button(self.tr("Use as they are"), self._keep)
+        keep_btn.setDefault(True)
+        clear_btn = _button(self.tr("Clear"), self._clear)
+        clear_btn.setProperty("variant", "danger")
 
         layout = QVBoxLayout(self)
         layout.addWidget(warning_label)
         layout.addWidget(names_label)
-        layout.addWidget(buttons)
+        layout.addLayout(_button_row(
+            _button(self.tr("Cancel"), self.reject),
+            _button(self.tr("Choose another folder"), self._choose_other),
+            clear_btn,
+            _button(self.tr("Backup"), self._backup),
+            keep_btn,
+        ))
 
     def _finish(self, choice: str) -> None:
         self.choice = choice
@@ -176,7 +180,7 @@ class ExistingFilesPage(QDialog):
 
 
 class ProfilePage(QDialog):
-    """Page 3, for a root without data. OK installs the profile at the URL, if one was given."""
+    """Page 3, for a root without data. Finish installs the profile at the URL, if one was given."""
 
     def __init__(self, root: str):
         super().__init__()
@@ -196,7 +200,10 @@ class ProfilePage(QDialog):
         layout.addWidget(self.url_edit)
         layout.addWidget(trust_label)
         layout.addWidget(QLabel(self.tr("Leave it empty to build your own profile")))
-        layout.addWidget(_ok_cancel(self))
+
+        finish_btn = _button(self.tr("Finish"), self.accept)
+        finish_btn.setDefault(True)
+        layout.addLayout(_button_row(_button(self.tr("Cancel"), self.reject), finish_btn))
 
     def accept(self) -> None:
         url = self.url_edit.text().strip()

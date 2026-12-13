@@ -359,51 +359,56 @@
 <context>
     <name>ExistingFilesPage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="104"/>
+        <location filename="../ui/init_ops/init_pages.py" line="112"/>
         <source>Initial Settings</source>
         <translation>初期設定</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="107"/>
+        <location filename="../ui/init_ops/init_pages.py" line="115"/>
         <source>There are existing files in the designated MSK root:
 {0}</source>
         <translation>指定したMSKルートには、すでにファイルがあります：
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="118"/>
+        <location filename="../ui/init_ops/init_pages.py" line="122"/>
         <source>Use as they are</source>
         <translation>このまま使う</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="119"/>
+        <location filename="../ui/init_ops/init_pages.py" line="134"/>
         <source>Backup</source>
         <translation>バックアップ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="120"/>
+        <location filename="../ui/init_ops/init_pages.py" line="124"/>
         <source>Clear</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="121"/>
+        <location filename="../ui/init_ops/init_pages.py" line="131"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="132"/>
         <source>Choose another folder</source>
         <translation>別のフォルダを選ぶ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="152"/>
+        <location filename="../ui/init_ops/init_pages.py" line="156"/>
         <source>There is no ShellArc folder to delete in:
 {0}</source>
         <translation>削除できるShellArcのフォルダがありません：
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="156"/>
+        <location filename="../ui/init_ops/init_pages.py" line="160"/>
         <source>Confirmation</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="157"/>
+        <location filename="../ui/init_ops/init_pages.py" line="161"/>
         <source>Delete these folders? Other files are kept. This cannot be undone.
 
 {0}
@@ -742,37 +747,43 @@ Run &quot;podman machine start&quot; (first time: &quot;podman machine init&quot
 <context>
     <name>ProfilePage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="184"/>
+        <location filename="../ui/init_ops/init_pages.py" line="188"/>
         <source>Client profile</source>
         <translation>クライアントプロファイル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="189"/>
+        <location filename="../ui/init_ops/init_pages.py" line="193"/>
         <source>A profile can contain packages and tools that run on your computer. Only use a URL that you trust.</source>
         <translation>プロファイルには、このコンピュータで動くパッケージやツールが含まれることがあります。信頼できるURLだけを使ってください。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="195"/>
+        <location filename="../ui/init_ops/init_pages.py" line="199"/>
         <source>Input a ShellArc Client profile URL :</source>
         <translation>ShellArcクライアントプロファイルのURLを入力：</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="198"/>
+        <location filename="../ui/init_ops/init_pages.py" line="202"/>
         <source>Leave it empty to build your own profile</source>
         <translation>自分でプロファイルを作る場合は、空のままにしてください</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="209"/>
+        <location filename="../ui/init_ops/init_pages.py" line="204"/>
+        <source>Finish</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="216"/>
         <source>Downloading the profile ...</source>
         <translation>プロファイルをダウンロードしています...</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="209"/>
+        <location filename="../ui/init_ops/init_pages.py" line="206"/>
+        <location filename="../ui/init_ops/init_pages.py" line="216"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="231"/>
+        <location filename="../ui/init_ops/init_pages.py" line="238"/>
         <source>The profile could not be installed.
 {0}</source>
         <translation>プロファイルをインストールできませんでした。
@@ -820,44 +831,54 @@ Are you sure that you want to overwrite it?</source>
 <context>
     <name>RootPage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="41"/>
+        <location filename="../ui/init_ops/init_pages.py" line="47"/>
         <source>Initial Settings</source>
         <translation>初期設定</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="45"/>
+        <location filename="../ui/init_ops/init_pages.py" line="51"/>
         <source>Browse…</source>
         <translation>参照…</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="52"/>
+        <location filename="../ui/init_ops/init_pages.py" line="56"/>
         <source>Save as {0}</source>
         <translation>{0} として保存する</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="55"/>
+        <location filename="../ui/init_ops/init_pages.py" line="59"/>
         <source>Saving writes it to your shell startup file (Windows: user environment variables).</source>
         <translation>保存すると、シェルの起動ファイル（Windowsではユーザー環境変数）に書き込みます。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="60"/>
+        <location filename="../ui/init_ops/init_pages.py" line="64"/>
         <source>Set a MSK root directory :</source>
         <translation>MSKルートディレクトリを指定してください：</translation>
     </message>
     <message>
+        <location filename="../ui/init_ops/init_pages.py" line="69"/>
+        <source>Next</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
         <location filename="../ui/init_ops/init_pages.py" line="71"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="78"/>
         <source>Choose the MSK data folder</source>
         <translation>MSKデータフォルダを選択</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="82"/>
+        <location filename="../ui/init_ops/init_pages.py" line="89"/>
         <source>Could not create the folder.
 {0}</source>
         <translation>フォルダを作成できませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="89"/>
+        <location filename="../ui/init_ops/init_pages.py" line="97"/>
         <source>Could not save {0} (the folder is still used this time).
 {1}</source>
         <translation>{0} を保存できませんでした（今回はこのフォルダを使います）。
