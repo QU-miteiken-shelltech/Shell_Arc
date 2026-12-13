@@ -9,8 +9,11 @@ client_config.json as soon as they are imported):
 """
 from __future__ import annotations
 
-from shellarc_engine.config import msk_root, root_profile
-from shellarc_client.ui.init_ops.init_pages import ExistingFilesPage, ProfilePage, RootPage
+from shellarc_engine.config import msk_root
+from shellarc_engine.config import root_profile
+from shellarc_client.ui.init_ops.init_pages import (
+    ExistingFilesPage, ProfilePage, RootPage
+)
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 
