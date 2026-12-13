@@ -173,8 +173,15 @@ def version_matches(detected_ver: str, target_ver: str) -> bool:
     )
 
 
+def resolve_config_path(value: str, base_dir: Path) -> str:
+    """A value starting with "./" or "../" is a path relative to the folder of dcc_config.json."""
+    if value.startswith(("./", "../", ".\\", "..\\")):
+        return os.path.normpath(os.path.join(base_dir, value))
+    return value
+
+
 def build_launch_plan(
-    selected: DetectedBinary | None, launch_cfg: dict, current_os: str
+    selected: DetectedBinary | None, launch_cfg: dict, current_os: str, base_dir: Path
 ) -> LaunchPlan | None:
     if not selected:
         return None
@@ -193,10 +200,13 @@ def build_launch_plan(
             .replace("{app}", f'"{raw_exe}"')
             .replace("{version}", ver)
         )
-        cmd_args = shlex.split(formatted, posix=(current_os != "Windows"))
+        cmd_args = [
+            resolve_config_path(arg, base_dir)
+            for arg in shlex.split(formatted, posix=(current_os != "Windows"))
+        ]
     else:
         cmd_args = [
-            str(arg)
+            resolve_config_path(str(arg), base_dir)
             .replace("{exe}", bin_exe)
             .replace("{app}", raw_exe)
             .replace("{version}", ver)
@@ -206,8 +216,12 @@ def build_launch_plan(
     # env 
     custom_env = {}
     for k, v in launch_cfg.get("env", {}).items():
+        # "{pathsep}" separates the entries of a path list; each entry may be relative
+        val_str = os.pathsep.join(
+            resolve_config_path(entry, base_dir) for entry in str(v).split("{pathsep}")
+        )
         val_str = (
-            str(v)
+            val_str
             .replace("{exe}", bin_exe)
             .replace("{app}", raw_exe)
             .replace("{version}", ver)
@@ -220,12 +234,20 @@ def build_launch_plan(
         args=cmd_args,
         command_line=subprocess.list2cmdline(cmd_args) if current_os == "Windows" else shlex.join(cmd_args),
         env=custom_env,
-        cwd=launch_cfg.get("cwd"),
+        cwd=_resolve_cwd(launch_cfg.get("cwd"), base_dir),
     )
+
+
+def _resolve_cwd(cwd: str | None, base_dir: Path) -> str | None:
+    """cwd is always a path, so any relative one starts at the config folder."""
+    if not cwd:
+        return None
+    return os.path.normpath(os.path.join(base_dir, os.path.expanduser(cwd)))
 
 
 def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
     current_os = platform.system()
+    base_dir = Path(config_path).absolute().parent
     with open(config_path, "r", encoding="utf-8") as f:
         config = json.load(f)
 
@@ -244,6 +266,8 @@ def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
             patterns = extract_override_patterns(spec["override_paths"], current_os)
             for raw_pattern in patterns:
                 expanded = os.path.expanduser(os.path.expandvars(raw_pattern))
+                if not os.path.isabs(expanded):     # relative to the config folder
+                    expanded = os.path.join(glob.escape(str(base_dir)), expanded)
                 for matched in glob.glob(expanded):
                     if os.path.exists(matched):
                         candidate_paths.add(os.path.normpath(matched))
@@ -298,7 +322,7 @@ def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
                 else:
                     status = f"version_mismatch (wanted {target_ver})"
 
-        launch_plan = build_launch_plan(selected, spec["launch"], current_os)
+        launch_plan = build_launch_plan(selected, spec["launch"], current_os, base_dir)
 
         resolved[canonical_name] = DccInfo(
             name=canonical_name,

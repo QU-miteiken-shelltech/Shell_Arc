@@ -290,3 +290,9 @@ QWidget#PackageChip:hover {
 QWidget#PackageChip QLabel {
     background: transparent;
 }
+
+/* ---------- horizontal divider ---------- */
+QFrame#separator {
+    background: $border_strong;
+    border: none;
+}

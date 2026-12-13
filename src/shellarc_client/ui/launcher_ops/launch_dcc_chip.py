@@ -23,9 +23,12 @@ class DccLaunchChip(QWidget):
         self.chip_lo = QHBoxLayout()
 
         text_lo = QVBoxLayout()
-        dcc_name = f"{self.dcc_info.name} (ver. {self.dcc_info.target_version})"
+        dcc_name = f"{self.dcc_info.name} (ver. {self.dcc_info.selected.version})"    # what Launch starts
         dcc_name_label = QLabel(dcc_name)
+        dcc_name_label.setProperty("role", "title")    # large and bold, see style/modern.qss
         text_lo.addWidget(dcc_name_label)
+        required_label = QLabel(f"required version: {self.dcc_info.target_version or 'not specified'}")
+        text_lo.addWidget(required_label)
         dcc_path_label = QLabel(f"Executable : {self.dcc_info.selected.path}")
         text_lo.addWidget(dcc_path_label)
         self.chip_lo.addLayout(text_lo)
