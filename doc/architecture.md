@@ -1,3 +1,5 @@
+[日本語版はこちら: docs_jpn/architecture.md](../docs_jpn/architecture.md)
+
 # Architecture
 
 This document describes how ShellArc 2027 is put together. For commands, settings, file formats and function signatures, see [reference.md](reference.md). For the formal definition of MSK, see the [specification](../spec/shellarc_msk_spec.pdf).
@@ -27,6 +29,7 @@ Dependencies point downwards only.
 | Layer | Package | Responsibility | May use Qt |
 | --- | --- | --- | --- |
 | Client | `shellarc_client` | Windows, dialogs, drawing, user input | Yes |
+| Client | `shellarc_cli` | The same operations from a terminal | No |
 | Engine | `shellarc_engine` | Application operations: what the user can *do* | No |
 | Core | `shellarc_msk` | The data model and its storage | No |
 
@@ -37,7 +40,7 @@ The engine and the core must not import PySide6, because they run in the server 
 `main.py` starts in this order:
 
 1. install the engine import hook (the server must be running);
-2. make the `QApplication` and apply the theme;
+2. make the `QApplication`, apply the theme and install the translation;
 3. make sure there is a data folder, asking with the "Initial Settings" dialog if not (its second and third pages are placeholders);
 4. in debug mode, back up `msk/`;
 5. build the main window, one widget per tab from `ui/<name>_ops/`.
@@ -45,6 +48,14 @@ The engine and the core must not import PySide6, because they run in the server 
 ### Look
 
 The theme is kept out of the widgets. `style/theme.py` holds the colors (dark by default; a light set is there too) and applies the Fusion style, a palette and `style/modern.qss`, in which the colors are substituted. Widgets only say what they are, with an object name or a property such as `role` or `variant`, and the style sheet decides how that looks. A `setStyleSheet()` on a widget overrides the theme, so it is best avoided.
+
+### Languages
+
+The texts in the code are English, wrapped in `tr()`. `i18n/` holds one `shellarc_<language>.ts` (edited) and `.qm` (loaded) per translation. `install_translators()` runs before any widget is made, and follows the OS language or `--lang`; without a translation the English texts are shown.
+
+## The command line client (`shellarc_cli`)
+
+`shellarc_cli` is a second client of the same server. It uses `shellarc_client.engine_hook` but no Qt, turns the proxies it gets into plain values, and prints text or JSON. Because the server does the writing, it can be used while the desktop client is open.
 
 ## The data model (`shellarc_msk`)
 
@@ -125,12 +136,12 @@ The data folder is state of the **server** process. The client's setup dialog se
 
 | Module | Role |
 | --- | --- |
-| `config/` | Resolve, apply and persist the data folder; read and write `client_config.json` |
+| `config/` | Resolve, apply and persist the data folder; read and write `client_config.json`; find and start DCC tools |
 | `mskio/` | Thin, UI-independent operations: create types / properties / fields / entities, query, update, merge |
 | `tables/` | Build tables from MSK data and save how they were built |
 | `mount/` | Watch the working-file folder and link files to containers |
 | `transfer/` | Upload, download, remote locking, and user-defined workflow scripts |
-| `shellarc_server.py` | The server process and its tray icon |
+| `shellarc_server.py` | The server process and its tray icon; starts and stops the Podman machine on macOS and Windows |
 
 ## Data flows
 
@@ -155,6 +166,8 @@ In the Table tab:
 - drag arrows between cells, then press **Enter** (Esc cancels). With several source cells, you choose the property to derive. With one source cell, its rule is expanded over the range;
 - double-click a cell to change how it is displayed.
 
+The recorded steps live in the server until they are saved or cleared. The client lists them below the table, so that unwanted steps are noticed before they are saved.
+
 ### Working files
 
 ```
@@ -172,15 +185,36 @@ A tracked file is linked to one container of the field `file_linkage.record_fiel
 A package is a small tool in its own folder under `<MSK_ROOT>/packages/`. The Package tab reads each `sa_package.ini` when the client starts and shows a card (`ui/package_ops/package_chip.py`). What **Run** does depends on the type:
 
 ```
-cli            ──▶ new terminal window                    (separate process)
-cli_wgui       ──▶ form in the client ──▶ command         (separate process, output shown)
+cli            ──▶ new terminal ──▶ Podman container      (or the system, if virtualize = false)
+cli_wgui       ──▶ form in the client ──▶ same as cli
 qt_standalone  ──▶ QMainWindow from the package           (inside the client process)
 webbased       ──▶ ui/web_ops/web_window.py               (separate process)
 ```
 
 The web window has its own process because both pywebview and Qt need the main thread for their event loops. That process serves the package folder over HTTP on `127.0.0.1`, below a random path, and loads the page from there: relative files work, and no `file://` access is needed. The client watches the process, reports a failure, and ends it when the application quits.
 
-Packages are not sandboxed. A command or a Qt package can do anything the user can, and a Qt package runs in a process that holds the engine connection.
+Commands run in a container with only the folder named by `mount`, but this is for a reproducible environment, not a security boundary: the package chooses `mount` and can turn the container off (the user is then asked first). A Qt package can do anything the user can, and runs in a process that holds the engine connection.
+
+### Launcher
+
+```
+dcc/dcc_config.json ──resolve_tools()──▶ DccInfo per tool ──▶ card ──Launch──▶ launch_tool()
+  + dcc_def.py (built-in places)            │
+                                            └─ not found ──▶ list ──▶ set_override_path()
+```
+
+`config/dcc_spec.py` expands the search patterns, reads the version of each installation, chooses one and prepares its command, environment and working folder. Paths in the config can be relative to the `dcc` folder, so the folder can be moved with its scripts. All this runs in the server process, so the tools are children of the server and get its environment.
+
+### Chat
+
+The Chat tab embeds `ChatOpsWidget` from the separate [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps) library, which handles everything about Matrix. The two sides share one string, the `channel_pivot` of the open channel:
+
+```
+ChatOpsWidget ──channel_pivot_changed──▶ ChatOpsUi ──▶ graph panel   (GraphOpsUi, fixed to that cut)
+                                                  └──▶ file cards    (tracking files of that cut)
+```
+
+The pivot is compared with the value of the property `chat_ops.pivot_property`, in the field `file_linkage.record_field`. Chat traffic goes from the client process straight to matrix.org, not through the engine server.
 
 ### Synchronisation
 

@@ -1,11 +1,15 @@
+[日本語版はこちら: docs_jpn/reference.md](../docs_jpn/reference.md)
+
 # Reference
 
 See [architecture.md](architecture.md) for how these pieces fit together.
 
 - [Commands](#commands)
+- [Command line client](#command-line-client)
 - [Environment variables](#environment-variables)
 - [Data folder](#data-folder)
 - [client_config.json](#client_configjson)
+- [dcc_config.json](#dcc_configjson)
 - [Table definition files](#table-definition-files)
 - [Packages](#packages)
 - [Theme](#theme)
@@ -18,13 +22,46 @@ See [architecture.md](architecture.md) for how these pieces fit together.
 | Command | Purpose |
 | --- | --- |
 | `uv run python -m shellarc_engine.shellarc_server` | Start the engine server (tray menu: status, Restart, Quit) |
-| `uv run python -m shellarc_client.main [-c] [-i] [-d]` | Start the client. The server must be running. |
-| `sa [-c] [-i] [-d]` | Same as above, with direnv |
+| `uv run python -m shellarc_client.main [-c] [-i] [-d] [--lang CODE]` | Start the client. The server must be running. |
+| `sser` | Start the server, with direnv, from the repository folder |
+| `sarc [-c] [-i] [-d] [--lang CODE]` | Start the client, with direnv, from the repository folder |
+| `uv run python -m shellarc_cli COMMAND ...` | [Command line client](#command-line-client). The server must be running. |
 | `uv run python dev/debugger.py [--root DIR] [--field NAME] [--pkg-parent DIR]` | Tk table editor; no server needed |
 | `uv run python -m shellarc_client.ui.web_ops.web_window FILE [--title TEXT]` | Show one HTML file in a window of the OS web engine; no server needed |
 | `uv run mypy src` | Type check |
 
-Client options: `-c/--clean` (Data tab only), `-i/--inspect` (store inspector only), `-d/--root` (choose the data folder again). Running Python with `-O` disables the debug backup.
+Client options: `-c/--clean` (Data tab only), `-i/--inspect` (store inspector only), `-d/--root` (choose the data folder again), `--lang` (UI language, e.g. `ja` or `en`; default: the OS setting). Running Python with `-O` disables the debug backup.
+
+On macOS and Windows, the server runs `podman machine start` when it starts and `podman machine stop` when it quits, if Podman is installed. A failure is only printed.
+
+## Command line client
+
+`uv run python -m shellarc_cli COMMAND ...`. It works on the data folder of the server. Every command accepts `--json`; errors go to stderr with exit code 1.
+
+| Command | Effect |
+| --- | --- |
+| `status` | Check the connection and show the data folder |
+| `field list` | List the fields |
+| `field show FIELD` | Properties of a field |
+| `field create FIELD` | Create a field |
+| `field add-prop FIELD PROP` | Add an existing property to a field |
+| `type list` | Types and their literals |
+| `type create NAME [--literal VALUE]...` | Create a type; repeat `--literal` for the allowed values, in order |
+| `prop list` | List the properties |
+| `prop create NAME TYPE` | Create a property of an existing type |
+| `container list FIELD` | All containers with their values |
+| `container show FIELD ID` | Values of one container |
+| `container find FIELD PROP=VALUE...` | Containers that match every condition |
+| `container set FIELD PROP=VALUE... [--id ID \| --where PROP=VALUE]... [--override]` | Write values, see below |
+| `container step FIELD ID PROP STEP [--absolute]` | Move a value along the literals of its type, by a distance or to a position |
+| `files list` | Files by state |
+| `files scan` | Record new files as *detected*; show new, edited and missing files |
+| `files track PATH --container ID` | Track a file and link it to a container |
+| `files untrack PATH` | Move a tracking or detected file to *untracked* |
+
+- `PROP` is a property name, or `NAME:TYPE` when several properties share the name.
+- `ID` can be shortened to its first characters, with or without `0x`, except in `files track`, which needs the full id.
+- `container set` writes to the container given by `--id`, or to the one that matches every `--where` (made if there is none, an error if there are several). With neither, it makes a new container. `--override` allows properties that the field does not define.
 
 ## Environment variables
 
@@ -59,6 +96,8 @@ The folder suggested by default is `ShellArc2027` inside `%APPDATA%` (Windows), 
     client_config.json
     table_<name>.json
     workflows/                  scripts referenced by call_actions
+  dcc/
+    dcc_config.json             tools shown in the Launcher tab
   packages/<name>/              tools shown in the Package tab
   tmp/
     server.json                 present while the server runs
@@ -101,6 +140,50 @@ def run(container, file_path):
     print(container.container_index, file_path)
 ```
 
+## dcc_config.json
+
+`<MSK_ROOT>/dcc/dcc_config.json` lists the tools of the Launcher tab. The tab is empty without it.
+
+```json
+{
+   "tools": {
+      "Blender": null,
+      "Maya": "2026",
+      "My Tool": {
+         "version": "1.2",
+         "strict": false,
+         "paths": { "Darwin": ["./tools/mytool-*"] },
+         "launch": {
+            "args": ["{exe}", "--script", "./scripts/startup.py"],
+            "env": { "MYTOOL_PATH": "./scripts{pathsep}{MYTOOL_PATH}" },
+            "cwd": "."
+         }
+      }
+   }
+}
+```
+
+Each entry of `tools` is `name → spec`. A spec is `null` (any version), a version, or an object:
+
+| Key | Meaning |
+| --- | --- |
+| `version` | Version wanted. It matches from the start: `"2026"` also accepts `2026.1`. |
+| `strict` | `true`: only that version. `false`: use another one if it is missing. Default: `true` if `version` is set. |
+| `paths` | Where to look, instead of the built-in places: a list, or an object with the keys `Windows`, `Darwin` (macOS) and `Linux`. An OS missing from the object uses the built-in places. |
+| `launch.args` | The whole command, as a list or a string. Include `{exe}` yourself. Default: the executable alone. |
+| `launch.env` | Environment variables to add |
+| `launch.cwd` | Working folder |
+
+- `paths` are glob patterns; `~` and environment variables are expanded, and relative paths start at the `dcc` folder.
+- In `args` and `env`, only values that start with `./` or `../` are taken as relative to the `dcc` folder. `cwd` is always relative to it, unless absolute.
+- `{exe}` is the executable, `{app}` the path that was found (on macOS the `.app`) and `{version}` its version. In `env`, `{pathsep}` separates the entries of a path list, and the variable's own name in braces stands for its current value.
+- The version is read from the path, or else from the application itself (macOS, Windows). If several installations qualify, the last one in the alphabetical order of their paths is used.
+- Tools are started by the server process and get its environment variables.
+
+Built-in tools (upper and lower case do not matter). Not every tool has a location for every OS:
+
+> 3DCoat, 3ds Max, After Effects, Animate, Arnold, Audacity, Audition, Blender, CINEMA 4D, CLIP STUDIO PAINT, DaVinci Resolve, Fusion Studio, GIMP, Godot, Houdini, Illustrator, InDesign, Inkscape, KATANA, KeyShot, Krita, Live2D Cubism, Mari, Marmoset Toolbag, Marvelous Designer, Maya, Media Encoder, Modo, Moho, MotionBuilder, Mudbox, Nuke, OBS Studio, OpenToonz, Photoshop, Premiere, REAPER, Redshift, SpeedTree, Storyboard Pro, Substance 3D Designer, Substance 3D Painter, Substance 3D Sampler, Substance 3D Stager, Toon Boom Harmony, TVPaint, Unity, Unreal Engine, V-Ray, VRoid Studio, ZBrush
+
 ## Table definition files
 
 `<MSK_ROOT>/client/table_<name>.json`:
@@ -128,6 +211,8 @@ def run(container, file_path):
 - Cell positions in `arrow_info` are `[column, row]`.
 - `cell_setters` derive one cell from several; `cell_expanders` copy the rule of one cell over the range up to `derivitive`.
 
+The client records each header, cell setter and cell expander as you apply it, and shows the list below the table as *Captured: Header → Cell Setter → …*. **Capture table to disk** writes the recorded steps and empties the list; **Clear All** and changing the field empty it too. Steps loaded with **Build table from file** are not recorded, so capturing under the same name saves only what you did since the last clear.
+
 ### Cell display
 
 - `item_display` is a Python expression applied to each value, available as `VAL`. Example: `VAL.upper()`.
@@ -146,6 +231,9 @@ Each folder in `<MSK_ROOT>/packages/` with an `sa_package.ini` is a package.
 | `[config] type` | `cli`, `cli_wgui`, `qt_standalone`, `webbased` or `sa_override` |
 | `[config] name`, `description` | Shown on the card |
 | `[config] icon` | Image file in the package folder |
+| `[config] virtualize` | `cli`, `cli_wgui`: `true` (default) runs in a container, `false` on the system. Only the exact text `false` turns it off. |
+| `[config] docker` | Container image, default `ubuntu:latest` |
+| `[config] mount` | Folder, relative to the package, mounted read-write as `/work`, which is also the working folder. Default: none |
 | `[entry] common` | Entry file for every system |
 | `[entry] windows`, `macos`, `linux` | Used when there is no `common` |
 
@@ -153,7 +241,7 @@ Each folder in `<MSK_ROOT>/packages/` with an `sa_package.ini` is a package.
 
 ### Entry files
 
-**`cli`**: a text file. Empty lines and lines starting with `#` are skipped; the rest are joined with `&&` and run in a new terminal (`cmd` on Windows, Terminal on macOS, `gnome-terminal` on Linux). The terminal does not start in the package folder.
+**`cli`**: a text file. Empty lines and lines starting with `#` are skipped; the rest are joined with `&&` and [run in a new terminal](#where-commands-run).
 
 **`cli_wgui`**: a JSON file.
 
@@ -173,13 +261,29 @@ Each folder in `<MSK_ROOT>/packages/` with an `sa_package.ini` is a package.
 | `dropdown` | List | `constrain` (choices separated by `/`), `default`, `help` |
 | `checkbox` | Flag, added when checked | `default` (`"true"` / `"false"`), `help` |
 
-A parameter name without a leading `-` gets `--` in front. Empty values are left out. The command is split like a shell command line but runs without a shell, in the package folder. The client waits for it to finish, so it is meant for short commands.
+A parameter name without a leading `-` gets `--` in front. Empty values are left out. The resulting command [runs in a new terminal](#where-commands-run); the client does not wait for it or read its output.
 
 **`qt_standalone`**: a Python file that defines `ShellArcPackageEntryWin`, a subclass of `QMainWindow`. It is constructed with `parent=None`.
 
 **`webbased`**: an HTML file. Files next to it can be loaded with relative paths.
 
 **`sa_override`**: not implemented.
+
+### Where commands run
+
+| | Container (default) | System (`virtualize = false`) |
+| --- | --- | --- |
+| Command | `podman run -it --rm [-v <mount>:/work:rw -w /work] <docker> <command>` | The command itself, after a confirmation |
+| Folder | `/work` with `mount`, otherwise the default of the image | The package folder |
+| Terminal on Windows / macOS | `cmd` / Terminal | `cmd` / Terminal |
+| Terminal on Linux | The first of `gnome-terminal`, `konsole`, `xfce4-terminal`, `xterm` | `gnome-terminal` |
+
+If Podman is missing or its machine is not running, a message says what to do.
+
+Current limitations in a container:
+
+- No shell is started, so `&&`, pipes and variables do not work in the container. A `cli` file must have a single command; write `sh -c "a && b"` to run several.
+- Paths of the host are passed unchanged, so a `file` parameter only works for paths that also exist in the container.
 
 ## Theme
 
@@ -195,7 +299,7 @@ Selectors understood by `style/modern.qss`:
 | --- | --- |
 | `setProperty("role", ...)` on a `QLabel` | `title`, `heading`, `muted` |
 | `setProperty("variant", ...)` on a `QPushButton` | `primary`, `danger` |
-| `setObjectName(...)` | `card` (file card), `tagButton`, `PackageChip` |
+| `setObjectName(...)` | `card` (file card), `tagButton`, `PackageChip`, `separator` |
 
 ## Store file formats
 
@@ -337,6 +441,8 @@ with LockRemote() as lock:
 | Name | Description |
 | --- | --- |
 | `read_config.ReadClientConfig` | `get_config_item(*keys)`, `write_config_item(value, *keys)`, `get_mounted_dir()` |
+| `dcc_spec` | `resolve_tools(config_path)` returns `name → DccInfo`; `launch_tool(launch_plan)`; `set_override_path(config_path, tool_name, exec_path)` |
+| `dcc_def.BUILTIN_TOOL_DEFINITIONS` | Where the built-in tools are searched |
 | `msk_root` | `default_msk_root`, `env_msk_root`, `usable_msk_root`, `apply_msk_root(path)`, `persist_msk_root(path)` |
 
 ### `shellarc_msk`
@@ -353,7 +459,7 @@ with LockRemote() as lock:
 | `MSK_ContainerCollection(field_name)` | `container_iter`, `entities_iter`, `filter_container`, `request_container`, `write_entity` |
 | `MSKDN_Metanode(prim_node=0, iterable=None)` | `container_to_metanode`, `get_prim_node`, `request_entity_from_str` |
 | `MSKDN_Hypergraph(field_name)` | `get_abstract_edge(upstream_metanodes, target_prop, max_count=1)` |
-| `MSKUT_PathSolver()` | `set_root(path)`; `mskfs_space`, `mskfs_client`, `mskfs_tmp`, `mskfs_backup`, `mskfs_packages` |
+| `MSKUT_PathSolver()` | `set_root(path)`; `mskfs_space`, `mskfs_client`, `mskfs_tmp`, `mskfs_backup`, `mskfs_packages`, `mskfs_dcc` |
 
 Object errors derive from `MSKObjectError` (`mskex/msk_objerror.py`), diff errors from `MSKDiffError` (`mskex/msk_differror.py`).
 

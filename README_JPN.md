@@ -9,6 +9,7 @@ ShellArc 2027 は、コンテンツ制作（カット、素材、担当者、状
 - **`shellarc_msk`**: MSK ストア本体（オブジェクト、バイナリ保存、キャッシュ、差分とマージ、グラフのノード）
 - **`shellarc_engine`**: MSK の上のアプリケーション機能（作成・読み取り・書き込み・マージ、テーブル、マウントしたファイルの追跡、リモート転送、ワークフロー）。ローカルのサーバープロセスとして動きます
 - **`shellarc_client`**: PySide6 のデスクトップクライアント。このサーバー経由でエンジンを使います
+- **`shellarc_cli`**: 同じサーバーを使うコマンドラインクライアント
 - **`cloudflare/`**: R2 の署名付き URL の発行と分散ロックを担う Cloudflare Worker
 - **`spec/`**: MSK の形式仕様書（LaTeX ソースと PDF）
 
@@ -16,20 +17,23 @@ ShellArc 2027 は、コンテンツ制作（カット、素材、担当者、状
 
 ## ドキュメント
 
-`doc/` の文書と仕様書は英語版と同じものです。
+英語版の文書は [doc/](doc/) にあります。仕様書は英語版と同じものです。
 
 | 文書 | 内容 |
 | --- | --- |
-| [doc/architecture.md](doc/architecture.md) | 層構成、クライアントとエンジンサーバーの分離、ストレージ、データの流れ（英語） |
-| [doc/reference.md](doc/reference.md) | コマンド、設定、ファイル形式、Python API、Worker API（英語） |
+| [docs_jpn/architecture.md](docs_jpn/architecture.md) | 層構成、クライアントとエンジンサーバーの分離、ストレージ、データの流れ |
+| [docs_jpn/reference.md](docs_jpn/reference.md) | コマンド、設定、ファイル形式、Python API、Worker API |
 | [spec/shellarc_msk_spec.pdf](spec/shellarc_msk_spec.pdf) | MSK の形式的な定義 |
 
 ## 必要なもの
 
 - Python **3.13 以上**
 - [uv](https://docs.astral.sh/uv/)
+- Git（`uv sync` がチャット用ライブラリを GitHub から取得するため）
 - Linux で `webbased` パッケージを使う場合: システムの GTK と WebKit2GTK
-- 任意: [direnv](https://direnv.net/)（`sa` コマンド用）
+- 任意: [Podman](https://podman.io/)（`cli` と `cli_wgui` のパッケージは、標準ではコンテナで動きます）
+- 任意: [direnv](https://direnv.net/)（`sser` と `sarc` コマンド用）
+- Chat タブ用: [matrix.org](https://matrix.org/) のアカウント
 - Worker 用: Node.js と Wrangler
 
 ## クイックスタート
@@ -44,13 +48,15 @@ uv sync
 uv run python -m shellarc_engine.shellarc_server
 ```
 
+macOS と Windows で Podman が入っている場合、サーバーは Podman マシンも起動します。**サーバーを終了すると Podman マシンも停止します。** 他のコンテナに使っている場合も同じです。
+
 **2. 別のターミナルでクライアントを起動します。**
 
 ```sh
 uv run python -m shellarc_client.main
 ```
 
-direnv を使う場合は、最初に一度 `direnv allow` を実行すれば、`sa` で上と同じことができます。
+direnv を使う場合は、最初に一度 `direnv allow` を実行すれば、リポジトリのフォルダで `sser` がサーバーを、`sarc` がクライアントを起動します。
 
 **3. データフォルダを選びます。** 環境変数 `MSK_ROOT` が実在するフォルダを指していないと、クライアントは「Initial Settings」ダイアログを開きます。ここで `MSK_ROOT` を次回以降のために保存することもできます。
 
@@ -66,7 +72,7 @@ direnv を使う場合は、最初に一度 `direnv allow` を実行すれば、
 }
 ```
 
-`Main` は、ファイルを紐付けるフィールドの名前に置き換えてください。各キーの説明は[設定のリファレンス](doc/reference.md#client_configjson)にあります。
+`Main` は、ファイルを紐付けるフィールドの名前に置き換えてください。Chat タブには専用のキーがあります（[後述](#チャット)）。各キーの説明は[設定のリファレンス](docs_jpn/reference.md#client_configjson)にあります。
 
 ### クライアントのオプション
 
@@ -82,11 +88,13 @@ direnv を使う場合は、最初に一度 `direnv allow` を実行すれば、
 | タブ | できること |
 | --- | --- |
 | **Data** | フィールド、型、プロパティを作り、新しいデータセットを用意する |
+| **Call** | 未実装 |
 | **Task** | `mounted_dir` のファイルを追跡し、コンテナに紐付ける。1つのファイルは *Tracking*・*Detected*・*Untracked* のどれか1つに入ります |
-| **Table** | MSK のデータから表を組み立て、組み立て方を保存する |
+| **Chat** | Matrix のチャット。チャンネルに対応するカットのグラフとファイルも表示する（[後述](#チャット)） |
+| **Table** | MSK のデータから表を組み立て、組み立て方を保存する。下部の「記録中: …」に、保存される手順が並びます |
 | **Graph** | フィールドのノードをキャンバスに配置する（右クリックで追加） |
 | **Package** | データフォルダに置いた小さなツールを実行する（[後述](#パッケージ)） |
-| **Call**, **Chat** | 未実装 |
+| **Launcher** | プロジェクトで使う制作ツールを探して起動する（[後述](#ランチャー)） |
 
 クライアントは標準でダークモードです。色は `src/shellarc_client/style/theme.py`、形は `style/modern.qss` にあります。
 
@@ -118,8 +126,8 @@ common = index.html
 
 | `type` | エントリファイル | **Run** の動作 |
 | --- | --- | --- |
-| `cli` | テキストファイル。1行に1コマンド（`#` はコメント） | 行を `&&` でつなぎ、新しいターミナルで実行（Linux は `gnome-terminal`） |
-| `cli_wgui` | JSON ファイル（下記） | 入力欄を表示し、コマンドを実行して出力を表示 |
+| `cli` | コマンドを書いたテキストファイル（`#` はコメント） | 新しいターミナルで実行（標準ではコンテナの中） |
+| `cli_wgui` | JSON ファイル（下記） | 入力欄を表示し、`cli` と同じようにコマンドを実行 |
 | `qt_standalone` | `ShellArcPackageEntryWin(QMainWindow)` を定義する Python ファイル | そのウィンドウをクライアント内で開く |
 | `webbased` | HTML ファイル | OS の Web エンジンのウィンドウで開く（[pywebview](https://pywebview.flowrl.com/)） |
 | `sa_override` | | 未実装 |
@@ -138,15 +146,77 @@ common = index.html
 }
 ```
 
-コマンドはシェルを介さず、パッケージのフォルダで実行されます。先頭に `-` がない名前には `--` が付き、空の値は渡されません。`constrain` は、`input` では正規表現、`dropdown` では選択肢です。
+先頭に `-` がない名前には `--` が付き、空の値は渡されません。`constrain` は、`input` では正規表現、`dropdown` では選択肢です。
+
+### コンテナで動かすか、システムで動かすか
+
+`cli` と `cli_wgui` のパッケージは、パッケージ側で無効にしない限り [Podman](https://podman.io/) のコンテナで動きます。`[config]` の次のキーで設定します。
+
+| キー | 既定値 | 意味 |
+| --- | --- | --- |
+| `virtualize` | `true` | `false` にすると、確認のあと、システム上で直接、パッケージのフォルダで実行します |
+| `docker` | `ubuntu:latest` | コンテナイメージ |
+| `mount` | なし | コンテナから `/work` として読み書きできるフォルダ（パッケージからの相対パス）。パッケージのフォルダ自体は `.` |
+
+上の `python check.py` の例では次のようになります。
+
+```ini
+[config]
+type = cli_wgui
+name = Frame Check
+docker = python:3.13
+mount = .
+```
+
+`mount` がないと、コンテナからパッケージのファイルは見えません。`file` パラメータで選んだファイルなど、`mount` の外にあるファイルも見えません。複数行の `cli` ファイルが使えるのは `virtualize = false` のときだけで、行は `&&` でつながれます。コンテナで動かす場合は、コマンドを1つだけ書いてください。
 
 `webbased` のページは、ウィンドウを開いている間だけ、そのフォルダから `127.0.0.1` のランダムなアドレスで配信されます。
 
-> **信頼できるパッケージだけを入れてください。** パッケージはあなたのユーザー権限で動き、`qt_standalone` はクライアントの中で動きます。`type` が不明な場合や `[entry]` がない場合は、Package タブの作成が止まります。
+> **信頼できるパッケージだけを入れてください。** `qt_standalone` はクライアントの中で、あなたのユーザー権限で動きます。`virtualize = false` のコマンドも同じ権限で動きます。`virtualize` と `mount` を決めるのはパッケージ自身なので、コンテナは悪意のあるパッケージへの防御にはなりません。`type` が不明な場合や `[entry]` がない場合は、Package タブの作成が止まります。
+
+## ランチャー
+
+Launcher タブは、`<MSK_ROOT>/dcc/dcc_config.json` に書かれた制作ツールを探して起動します。**Import DCC config** を押すと、選んだファイルがそこにコピーされます（今のファイルは置き換わります）。**Scan tools** で探し直します。
+
+```json
+{
+   "tools": {
+      "Blender": null,
+      "Maya": "2026",
+      "My Tool": {
+         "version": "1.2",
+         "strict": false,
+         "paths": { "Darwin": ["./tools/mytool-*"] },
+         "launch": {
+            "args": ["{exe}", "--script", "./scripts/startup.py"],
+            "env": { "MYTOOL_PATH": "./scripts{pathsep}{MYTOOL_PATH}" },
+            "cwd": "."
+         }
+      }
+   }
+}
+```
+
+- `null` は見つかった中の最後のバージョンを使い、`"2026"` のような文字列はそのバージョンを必須にします。
+- 約50のツール（Maya、Blender、Houdini、Nuke、Photoshop、Unreal Engine など）は名前だけで探せます。それ以外のツールには `paths` が必要です。
+- `launch` では、引数、環境変数、作業フォルダを設定します。`./` や `../` で始まるパスは `dcc` フォルダが基準なので、プロジェクト専用のスクリプトやプラグインをそこに置けます。
+
+見つからなかったツールは下の一覧に出ます。ダブルクリックすると実行ファイルを選べ、そのパスは使用中の OS 用として `dcc_config.json` に保存されます。すべてのキーは[リファレンス](docs_jpn/reference.md#dcc_configjson)にあります。
+
+> **信頼できる設定だけを取り込んでください。** **Launch** を押したときに動くプログラムは、この設定で決まります。
 
 ## チャット
 
-Chatタブは [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps)（matrix.org のクライアント）です。チャンネルごとにカットが対応し、`channel_pivot` にはカットの値（`c1` など）を入れます。右側にそのカットのグラフ、入力欄の下にそのカットの追跡中のファイルが表示されます。参加する Space と、使うプロパティは `client_config.json` の `chat_ops` で設定します（[doc/reference.md](doc/reference.md) を参照）。
+Chatタブは [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps)（matrix.org のクライアント）です。チャンネルごとにカットが対応し、`channel_pivot` にはカットの値（`c1` など）を入れます。右側にそのカットのグラフ、入力欄の下にそのカットの追跡中のファイルが表示されます。参加する Space と、使うプロパティは `client_config.json` で設定します。
+
+```json
+"chat_ops": {
+   "space": "#myteam:matrix.org",
+   "pivot_property": ["cut", "cut_no"]
+}
+```
+
+`pivot_property` はプロパティ名とその型名です。設定しないと、グラフとファイルは表示されません。`channel_pivot` は、チャンネルの作成時か、チャンネル一覧の右クリックで設定します（モデレーターのみ）。この値は Matrix サーバーに暗号化されずに保存されます。
 
 ログイン情報は `~/.config/chatops/session.json` に平文で保存されます。
 
@@ -213,17 +283,21 @@ src/
     tables/                2次元リスト上での表の構築と、表定義の保存
     mount/                 マウントしたディレクトリのファイルとタグの追跡
     transfer/              R2 のアップロード・ダウンロード、リモートロック、ワークフロー
-    config/                データフォルダ (MSK_ROOT) と client_config.json
+    config/                データフォルダ (MSK_ROOT)、client_config.json、DCC ツールの検出と起動
   shellarc_client/
     main.py                アプリケーションの入口
     engine_hook.py         engine / MSK の import をサーバーに向ける
     style/                 テーマの色、スタイルシート、共通ウィジェット
+    i18n/                  画面の翻訳
     ui/                    タブごとのフォルダ、初期設定ダイアログ、web_ops
                            （パッケージが使う Web ウィンドウ）
-bin/sa                     クライアント起動用のショートカット
+  shellarc_cli/            コマンドラインクライアント
+  shellarc_devkit/         今は空
+bin/sser, bin/sarc         サーバーとクライアントの起動用ショートカット
 cloudflare/                Worker のソース (src/index.ts)
 dev/debugger.py            MSK の1フィールドを編集する単体の Tk テーブルエディタ
-doc/                       アーキテクチャとリファレンス
+doc/                       アーキテクチャとリファレンス（英語）
+docs_jpn/                  アーキテクチャとリファレンス（日本語）
 spec/                      MSK 仕様書
 resources/                 スプラッシュ画像
 ```
@@ -253,7 +327,7 @@ npm install
 npx wrangler deploy
 ```
 
-ルートの一覧は[リファレンス](doc/reference.md#worker-api)にあります。
+ルートの一覧は[リファレンス](docs_jpn/reference.md#worker-api)にあります。
 
 ## 開発
 

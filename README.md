@@ -9,6 +9,7 @@ The project has these parts:
 - **`shellarc_msk`**: the MSK store itself (objects, binary storage, caching, diff and merge, graph nodes).
 - **`shellarc_engine`**: application services on top of MSK (create/read/write/merge, tables, mounted-file tracking, remote transfer, workflows). It runs as a local server process.
 - **`shellarc_client`**: the PySide6 desktop client, which uses the engine through that server.
+- **`shellarc_cli`**: a command line client of the same server.
 - **`cloudflare/`**: a Cloudflare Worker that hands out presigned R2 URLs and provides distributed locks.
 - **`spec/`**: the formal specification of MSK (LaTeX source and PDF).
 
@@ -26,8 +27,11 @@ The project has these parts:
 
 - Python **3.13+**
 - [uv](https://docs.astral.sh/uv/)
+- Git, because `uv sync` gets the chat library from GitHub
 - On Linux, for `webbased` packages: GTK and WebKit2GTK from the system
-- Optional: [direnv](https://direnv.net/), for the `sa` command
+- Optional: [Podman](https://podman.io/), for `cli` and `cli_wgui` packages, which run in a container by default
+- Optional: [direnv](https://direnv.net/), for the `sser` and `sarc` commands
+- For the Chat tab: a [matrix.org](https://matrix.org/) account
 - For the Worker: Node.js and Wrangler
 
 ## Quick start
@@ -42,13 +46,15 @@ uv sync
 uv run python -m shellarc_engine.shellarc_server
 ```
 
+On macOS and Windows, if Podman is installed, the server also starts the Podman machine, and **stops it when you quit the server**, even if you use it for other containers.
+
 **2. Start the client** in another terminal.
 
 ```sh
 uv run python -m shellarc_client.main
 ```
 
-With direnv, run `direnv allow` once; then `sa` does the same as the command above.
+With direnv, run `direnv allow` once; then, in the repository folder, `sser` starts the server and `sarc` starts the client.
 
 **3. Choose the data folder.** If the environment variable `MSK_ROOT` does not name an existing folder, the client opens an "Initial Settings" dialog. It can also save `MSK_ROOT` for later sessions.
 
@@ -64,7 +70,7 @@ With direnv, run `direnv allow` once; then `sa` does the same as the command abo
 }
 ```
 
-Replace `Main` with the name of the field that your files belong to. See [the settings reference](doc/reference.md#client_configjson) for each key.
+Replace `Main` with the name of the field that your files belong to. The Chat tab has its own keys ([see below](#chat)). See [the settings reference](doc/reference.md#client_configjson) for each key.
 
 ### Client options
 
@@ -80,11 +86,13 @@ Replace `Main` with the name of the field that your files belong to. See [the se
 | Tab | What it does |
 | --- | --- |
 | **Data** | Create fields, types and properties, and fill a new data set |
+| **Call** | Placeholder |
 | **Task** | Track the files in `mounted_dir` and link them to containers. A file is in one of *Tracking*, *Detected* or *Untracked*. |
-| **Table** | Build tables from MSK data and save how they were built |
+| **Chat** | Matrix chat with the graph and files of the cut of each channel ([see below](#chat)) |
+| **Table** | Build tables from MSK data and save how they were built. The line at the bottom (*Captured: …*) lists the steps that will be saved. |
 | **Graph** | Place nodes of a field on a canvas (right-click to add) |
 | **Package** | Run small tools kept in the data folder ([see below](#packages)) |
-| **Call**, **Chat** | Placeholders |
+| **Launcher** | Find and start the creative tools of the project ([see below](#launcher)) |
 
 The client is dark by default. Colors are in `src/shellarc_client/style/theme.py` and shapes in `style/modern.qss`.
 
@@ -116,8 +124,8 @@ Instead of `common`, `[entry]` can name a file for each system with the keys `wi
 
 | `type` | Entry file | **Run** does |
 | --- | --- | --- |
-| `cli` | Text file, one command per line (`#` starts a comment) | Joins the lines with `&&` and runs them in a new terminal (Linux: `gnome-terminal`) |
-| `cli_wgui` | JSON file, below | Shows a form, runs the command and shows its output |
+| `cli` | Text file with a command (`#` starts a comment) | Runs it in a new terminal, in a container by default |
+| `cli_wgui` | JSON file, below | Shows a form, then runs the command like `cli` |
 | `qt_standalone` | Python file that defines `ShellArcPackageEntryWin(QMainWindow)` | Opens that window inside the client |
 | `webbased` | HTML file | Opens it in a window of the OS web engine ([pywebview](https://pywebview.flowrl.com/)) |
 | `sa_override` | | Not implemented yet |
@@ -136,15 +144,77 @@ A `cli_wgui` entry gives the command and its options:
 }
 ```
 
-The command runs in the package folder, without a shell. A name without a leading `-` gets `--` in front, empty values are left out, and `constrain` is a regular expression for `input` and the choices for `dropdown`.
+A name without a leading `-` gets `--` in front, empty values are left out, and `constrain` is a regular expression for `input` and the choices for `dropdown`.
+
+### Container or system
+
+`cli` and `cli_wgui` packages run in a [Podman](https://podman.io/) container unless the package turns this off. These keys of `[config]` control it:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `virtualize` | `true` | `false` runs the command directly on your system, in the package folder, after a confirmation |
+| `docker` | `ubuntu:latest` | Container image |
+| `mount` | none | Folder, relative to the package, that the container can read and write as `/work`. Use `.` for the package folder. |
+
+For the `python check.py` example above:
+
+```ini
+[config]
+type = cli_wgui
+name = Frame Check
+docker = python:3.13
+mount = .
+```
+
+Without `mount` the container does not see the package's files. Files outside `mount`, such as one chosen with a `file` parameter, are not visible either. A `cli` file with several lines only works with `virtualize = false`, where the lines are joined with `&&`; in a container, use a single command.
 
 A `webbased` page is served from its folder on `127.0.0.1`, under a random address, while its window is open.
 
-> **Only install packages that you trust.** They run with your user rights, and a `qt_standalone` package runs inside the client. An unknown `type` or a missing `[entry]` stops the Package tab from being built.
+> **Only install packages that you trust.** `qt_standalone` packages run inside the client with your user rights, and so do commands with `virtualize = false`. The package itself chooses `virtualize` and `mount`, so the container is no protection against a malicious package. An unknown `type` or a missing `[entry]` stops the Package tab from being built.
+
+## Launcher
+
+The Launcher tab finds the creative tools listed in `<MSK_ROOT>/dcc/dcc_config.json` and starts them. Press **Import DCC config** to copy a file there (it replaces the current one), and **Scan tools** to search again.
+
+```json
+{
+   "tools": {
+      "Blender": null,
+      "Maya": "2026",
+      "My Tool": {
+         "version": "1.2",
+         "strict": false,
+         "paths": { "Darwin": ["./tools/mytool-*"] },
+         "launch": {
+            "args": ["{exe}", "--script", "./scripts/startup.py"],
+            "env": { "MYTOOL_PATH": "./scripts{pathsep}{MYTOOL_PATH}" },
+            "cwd": "."
+         }
+      }
+   }
+}
+```
+
+- `null` takes the last version found, and a string such as `"2026"` requires that version.
+- About 50 tools are known by name (Maya, Blender, Houdini, Nuke, Photoshop, Unreal Engine and others). Any other tool needs `paths`.
+- `launch` sets arguments, environment variables and the working folder. Paths starting with `./` or `../` are relative to the `dcc` folder, so a project can ship its own scripts and plug-ins there.
+
+Tools that were not found are listed at the bottom. Double-click one to choose its executable; the path is saved in `dcc_config.json` for your OS. All keys are in [the reference](doc/reference.md#dcc_configjson).
+
+> **Only import a config that you trust.** It decides which programs run when you press **Launch**.
 
 ## Chat
 
-The Chat tab is [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps), a Matrix client (matrix.org). Each channel belongs to a cut: its `channel_pivot` is the cut's value, e.g. `c1`. The panel on the right is the graph of that cut, and below the input are its tracking files. The Space and the property used are set with `chat_ops` in `client_config.json` (see [doc/reference.md](doc/reference.md)).
+The Chat tab is [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps), a Matrix client (matrix.org). Each channel belongs to a cut: its `channel_pivot` is the cut's value, e.g. `c1`. The panel on the right is the graph of that cut, and below the input are its tracking files. The Space and the property used are set in `client_config.json`:
+
+```json
+"chat_ops": {
+   "space": "#myteam:matrix.org",
+   "pivot_property": ["cut", "cut_no"]
+}
+```
+
+`pivot_property` is the property name and its type name; without it the graph and the files stay empty. Set the `channel_pivot` when you create a channel, or by right-clicking it in the channel list (moderators). It is stored unencrypted on the Matrix server.
 
 The login is saved as plain text in `~/.config/chatops/session.json`.
 
@@ -211,17 +281,21 @@ src/
     tables/                table building on a 2D list, saved table definitions
     mount/                 track files in the mounted directory and their tags
     transfer/              R2 upload/download, remote locks, workflows
-    config/                data folder (MSK_ROOT) and client_config.json
+    config/                data folder (MSK_ROOT), client_config.json, finding and starting DCC tools
   shellarc_client/
     main.py                application entry point
     engine_hook.py         redirects engine / MSK imports to the server
     style/                 theme colors, style sheet and shared widgets
+    i18n/                  translations of the UI
     ui/                    one folder per tab, the initial settings dialog, and web_ops
                            (the web window used by packages)
-bin/sa                     shortcut for starting the client
+  shellarc_cli/            command line client
+  shellarc_devkit/         empty for now
+bin/sser, bin/sarc         shortcuts for starting the server and the client
 cloudflare/                Worker source (src/index.ts)
 dev/debugger.py            standalone Tk table editor for one MSK field
 doc/                       architecture and reference
+docs_jpn/                  Japanese translation of doc/
 spec/                      MSK specification
 resources/                 splash image
 ```
