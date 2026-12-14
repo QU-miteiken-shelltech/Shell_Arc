@@ -67,6 +67,31 @@ uv run python -m shellarc_cli status
 - `src/shellarc_client/ui/launcher_ops/lancher_ops_ui.py`（`u` が抜けています）。
 - `MSK_Field._declear_field`、`FileHyperline`、`ConfigOpsUi._build_worlflow_configs_ui`。
 
+### Qt 非依存のエンジン（レイヤー構成）
+- `shellarc_engine` と `shellarc_msk` は、PySide6 やその他の Qt モジュールをインポートしてはいけません。Qt を使うコード（`QSettings`、ダイアログ、ウィジェット）は `shellarc_client` に置いてください。
+- エンジンに設定や補助機能が必要な場合は、素の Python（環境変数、JSON / テキストファイル）で実装し、Qt を使わない関数として公開してください。GUI のウィンドウは、その関数を呼び出します。
+
+### 命名
+- 定義されたクラス（またはそのサブクラス）の中でだけ呼ばれるメソッドには、`_` の接頭辞を付けます。他のモジュールや RPyC ブリッジから呼ばれるメソッドは公開メソッドです。
+- `InlineExpressionExecutorMixin.set_*` のメソッドは、`_` を付けずに残します。ユーザーが書くタグやグラフノードで使う式の言語を構成しているためです。
+- すべての `QDialog` の最上位のレイアウトは `self.dialog_lo` と名付けます。
+- 変数名には、何のためのものかが分かる名前を付けます。`installer` や `progress` のような曖昧な名前は避け、`xxx_installer`、`xxx_progress_dialog` のように名付けてください。
+- メソッド名には、何を操作するのかが分かる名前を付けます。`_backup` ではなく `_backup_existing_files` のようにします。
+
+### Qt レイアウトコードの構造
+- ウィジェットの設定は、上から下へ直線的に読める順序で書きます。
+  1. 項目を入れるレイアウト（`lo`）は、その最初の項目の直前で宣言します。
+  2. ウィジェットに対するすべての操作（`set_*`、`connect` など）が終わってから `addWidget` を呼びます。特別な理由がない限りこの順序にします。
+  3. 内側のレイアウトに項目を入れ終えたら、直後に `addLayout` を呼びます。
+- ボタンの並びは `QHBoxLayout` と `QPushButton` で作ります。`QDialogButtonBox` は使いません。
+- 小さなヘルパー関数（例: `_button`、`_button_row`）や、共通のシグナルを持つ汎用のページ基底クラスは追加しません。各ダイアログのページは、インラインで直線的に書き、ページごとに 1 クラスにします。
+- 無関係な変更の中で、変更していない GUI コードのスタイルや書式を整えないでください。
+
+### `MSK_ROOT` のテストとデバッグの安全性
+- 一部のモジュールは、インポート時にワークスペースのルート配下のファイルを読み書きします。対象は `shellarc_engine.config.read_config` と、それをインポートするモジュール（`shellarc_client.ui.main_ui`、`mount_file_manager` など）です。MSK オブジェクトも、アクセス時にストアのファイルを作ります。
+- コードを実行またはテストする前に、`MSKUT_PathSolver.set_root(<一時ディレクトリ>)` で一時的なルートを設定してください。テストで行うように、パスソルバーにパッチを当てても構いません。この設定は `read_config` をインポートする前に行ってください。継承された `MSK_ROOT` があると、実データを指してしまいます。
+- `persist_msk_root` やルートのダイアログをテストする場合は、先に `HOME`（と `SHELL`）を一時ディレクトリに向けてください。これらの関数はシェルの起動ファイル（`~/.zshenv`、`~/.bash_profile`、`~/.profile`）に書き込みます。
+
 ---
 
 ## 3. `shellarc_msk` と `shellarc_engine` を安全に扱うために

@@ -67,6 +67,31 @@ Several historical spellings are part of the live binary schema, JSON format, or
 - `src/shellarc_client/ui/launcher_ops/lancher_ops_ui.py` (missing `u`).
 - `MSK_Field._declear_field`, `FileHyperline`, `ConfigOpsUi._build_worlflow_configs_ui`.
 
+### Layering: Qt-Free Engine
+- `shellarc_engine` and `shellarc_msk` must not import PySide6 or any other Qt module. Keep Qt-based code (`QSettings`, dialogs, widgets) in `shellarc_client`.
+- When the engine needs configuration or a helper, use plain Python (environment variables, JSON/text files) and expose it as a Qt-free function. A GUI window then calls that function.
+
+### Naming
+- Methods that are only called inside their own class (or its subclasses) start with `_`. Public methods are those called from other modules or from the RPyC bridge.
+- Keep the `InlineExpressionExecutorMixin.set_*` methods unprefixed: they form the expression language used in user-written tags and graph nodes.
+- Every `QDialog`'s top-level layout is named `self.dialog_lo`.
+- Name variables by what they are for, and avoid bare generic names. Use `xxx_installer` and `xxx_progress_dialog`, not `installer` or `progress`.
+- Name methods after what they act on. Use `_backup_existing_files`, not `_backup`.
+
+### Qt Layout Code Structure
+- Write widget setup top to bottom, in a linear order that can be read straight down:
+  1. Declare a layout (`lo`) just before the first item that goes into it.
+  2. Call `addWidget` after all operations on that widget are finished (`set_*`, `connect`, and so on), unless there is a specific reason to do otherwise.
+  3. Call `addLayout` right after the inner layout is filled.
+- Build button rows with `QHBoxLayout` and `QPushButton`, not `QDialogButtonBox`.
+- Do not add small helper functions (for example `_button` or `_button_row`) or generic page base classes with shared signals. Write each dialog page inline, with one class per page.
+- Do not restyle or reformat untouched GUI code as part of an unrelated change.
+
+### Test and Debug Safety for `MSK_ROOT`
+- Importing some modules reads or creates files under the workspace root. These include `shellarc_engine.config.read_config`, and anything that imports it, such as `shellarc_client.ui.main_ui` and `mount_file_manager`. MSK objects also create store files when accessed.
+- Before running or testing code, set a temporary root with `MSKUT_PathSolver.set_root(<temp dir>)`, or patch the path solver as the tests do. Call this before importing `read_config`. An inherited `MSK_ROOT` otherwise points at real data.
+- When testing `persist_msk_root` or the root dialog, also point `HOME` (and `SHELL`) at a temporary directory first. Those functions write to the shell startup file (`~/.zshenv`, `~/.bash_profile`, or `~/.profile`).
+
 ---
 
 ## 3. Working Safely with `shellarc_msk` & `shellarc_engine`
