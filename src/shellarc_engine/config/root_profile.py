@@ -41,10 +41,11 @@ def data_dirs() -> list[str]:
     ``path`` and ``ref`` are also excluded.
 
     Returns:
-        List of data folder names derived by stripping the ``"mskfs_"`` prefix.
+        List of data folder names derived by stripping the ``"mskfs_"`` prefix
+        (``mskfs_stdpackages`` is the folder ``std_packages``).
     """
     return [
-        name.removeprefix("mskfs_") for name, member in vars(MSKUT_PathSolver).items()
+        name.removeprefix("mskfs_").replace("stdpackages", "std_packages") for name, member in vars(MSKUT_PathSolver).items()
         if name.startswith("mskfs_") and isinstance(member, property) and not name.endswith("_")
     ]
 
