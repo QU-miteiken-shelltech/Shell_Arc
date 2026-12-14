@@ -25,7 +25,7 @@ class HeaderEditDialog(QDialog):
         self.table = table
         self.logical_index = logical_index
         self.is_vertical = is_vertical
-        dialog_lo = QVBoxLayout()
+        self.dialog_lo = QVBoxLayout()
 
         iterator_lo = QGridLayout()
         field_label = QLabel(self.tr("Field : "))
@@ -63,18 +63,18 @@ class HeaderEditDialog(QDialog):
         self.repetition_input = QLineEdit("1")
         self.repetition_input.setValidator(QIntValidator(bottom=1, top=600))
         iterator_lo.addWidget(self.repetition_input, 5, 1)
-        dialog_lo.addLayout(iterator_lo)
+        self.dialog_lo.addLayout(iterator_lo)
 
         self.sort_by_num_checkbox = QCheckBox(self.tr("Sort by numbers if found"))
         self.sort_by_num_checkbox.setChecked(True)
-        dialog_lo.addWidget(self.sort_by_num_checkbox)
+        self.dialog_lo.addWidget(self.sort_by_num_checkbox)
 
         apply_btn = QPushButton(self.tr("Apply"))
         apply_btn.setAutoDefault(False)
         apply_btn.clicked.connect(self.apply_header)
-        dialog_lo.addWidget(apply_btn)
+        self.dialog_lo.addWidget(apply_btn)
 
-        self.setLayout(dialog_lo)
+        self.setLayout(self.dialog_lo)
 
     def apply_header(self):
         repetition = int(self.repetition_input.text())

@@ -146,8 +146,8 @@ class BuildAbstEdgeDialog(QDialog):
         super().__init__(parent)
         self.field_name = self.parentWidget().parentWidget().field_name
 
-        dialog_lo = QVBoxLayout()
-        dialog_lo.addWidget(QLabel(self.tr("Field : {0}").format(self.field_name)))
+        self.dialog_lo = QVBoxLayout()
+        self.dialog_lo.addWidget(QLabel(self.tr("Field : {0}").format(self.field_name)))
 
         property_lo = QHBoxLayout()
         property_lo.addWidget(QLabel(self.tr("Target property : "))) 
@@ -155,21 +155,21 @@ class BuildAbstEdgeDialog(QDialog):
         self.property_combo.clear()
         self.property_combo.addItems([x[0].prop_name for x in self.parentWidget().parentWidget().field_members])
         property_lo.addWidget(self.property_combo)
-        dialog_lo.addLayout(property_lo)
+        self.dialog_lo.addLayout(property_lo)
 
         max_length_lo = QHBoxLayout()
         max_length_lo.addWidget(QLabel(self.tr("Max length : ")))
         self.max_length_input = QLineEdit("10")
         self.max_length_input.setValidator(QIntValidator(bottom=1))
         max_length_lo.addWidget(self.max_length_input)
-        dialog_lo.addLayout(max_length_lo)
+        self.dialog_lo.addLayout(max_length_lo)
 
         apply_btn = QPushButton(self.tr("Apply abstract edge"))
         apply_btn.setAutoDefault(False)
         apply_btn.clicked.connect(self.accept)
-        dialog_lo.addWidget(apply_btn)
+        self.dialog_lo.addWidget(apply_btn)
 
-        self.setLayout(dialog_lo)
+        self.setLayout(self.dialog_lo)
 
     def get_derived_property(self) -> MSK_Property:
         target_property = self.parentWidget().parentWidget().field_members[self.property_combo.currentIndex()][0]

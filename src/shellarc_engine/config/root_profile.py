@@ -11,6 +11,8 @@ import stat
 import tempfile
 import threading
 import zipfile
+import json
+from typing import Optional
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
@@ -32,7 +34,7 @@ class _Cancelled(Exception):
     pass
 
 
-def _data_dirs() -> list[str]:
+def data_dirs() -> list[str]:
     """Folder names of the mskfs_xxx properties of MSKUT_PathSolver. A trailing "_"
     (mskfs_tmp_) marks a folder that is not data.
 
@@ -65,7 +67,7 @@ def _check_own_folder(root: Path) -> None:
 
 def clearable_dirs(root: str) -> list[str]:
     """The folders that clear_msk_root() deletes: the data folders of MSKUT_PathSolver."""
-    return [name for name in _data_dirs() if (Path(root) / name).is_dir()]
+    return [name for name in data_dirs() if (Path(root) / name).is_dir()]
 
 
 def clear_msk_root(root: str) -> None:
@@ -97,6 +99,27 @@ def is_profile_url(url: str) -> bool:
         return parts.scheme == "https" and bool(parts.hostname)
     except ValueError:
         return False
+
+def write_mount_dir(root: str | Path, 
+                    mount_dir: str | Path):
+    root = Path(root)
+    mount_dir = Path(mount_dir)
+    with open(root / "client/client_config.json", "r", encoding="utf-8") as f:
+        current_config = json.load(f)
+    current_config["mounted_dir"] = str(mount_dir)
+    with open(root / "client/client_config.json", "w", encoding="utf-8") as f:
+        json.dump(current_config, f, ensure_ascii=False, indent=3)
+
+def use_default_init_profile(root: str | Path, 
+                             mount_dir: str | Path):
+    root = Path(root)
+    mount_dir = Path(mount_dir)
+    moved_dir = shutil.copytree(
+        Path(__file__).resolve().parents[3] / "resources/init_config",
+        root,
+        dirs_exist_ok=True
+    )
+    write_mount_dir(root=moved_dir, mount_dir=mount_dir)
 
 
 class ProfileInstaller:
@@ -184,14 +207,14 @@ class ProfileInstaller:
     def _profile_top(extracted: Path) -> Path:
         """The folder that has client/ etc.: the top of the zip, or its only folder."""
         def is_top(folder: Path) -> bool:
-            return any((folder / name).is_dir() for name in _data_dirs())
+            return any((folder / name).is_dir() for name in data_dirs())
 
         if is_top(extracted):
             return extracted
         folders = [f for f in extracted.iterdir() if f.is_dir() and f.name != "__MACOSX"]
         if len(folders) == 1 and is_top(folders[0]):
             return folders[0]
-        raise ProfileError(f"Not a ShellArc profile: none of {', '.join(_data_dirs())} was found in it")
+        raise ProfileError(f"Not a ShellArc profile: none of {', '.join(data_dirs())} was found in it")
 
     def _move(self, top: Path) -> None:
         items = [i for i in _items(top) if i.name != "__MACOSX"]

@@ -162,8 +162,8 @@ class _FilePickerDialog(QDialog):
         for f in files:
             self._list.addItem(f.name)
         self._list.itemDoubleClicked.connect(self._on_double_clicked)
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._list)
+        self.dialog_lo = QVBoxLayout(self)
+        self.dialog_lo.addWidget(self._list)
         self._files = files
 
     def _on_double_clicked(self, _item) -> None:

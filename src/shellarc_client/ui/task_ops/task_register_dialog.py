@@ -116,7 +116,7 @@ class RegisterTaskDialog(QDialog):
             "untracked": [],
             "detected": []
         }
-        dialog_lo = QVBoxLayout()
+        self.dialog_lo = QVBoxLayout()
 
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
@@ -153,13 +153,13 @@ class RegisterTaskDialog(QDialog):
             scroll_lo.addWidget(item)
         scroll_lo.addStretch()
         scroll_area.setWidget(scroll_widget)
-        dialog_lo.addWidget(scroll_area)
+        self.dialog_lo.addWidget(scroll_area)
 
         close_btn = QPushButton(self.tr("Close"))
         close_btn.setAutoDefault(False)
         close_btn.clicked.connect(lambda: self.close_dialog(do_accept=True))
-        dialog_lo.addWidget(close_btn)
-        self.setLayout(dialog_lo)
+        self.dialog_lo.addWidget(close_btn)
+        self.setLayout(self.dialog_lo)
 
     def childEvent(self, event):
         super().childEvent(event)

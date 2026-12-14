@@ -55,7 +55,7 @@ class TagCreatorDialog(QDialog):
         self.expression = expression
         self.base_color = base_color
 
-        dialog_lo = QVBoxLayout()
+        self.dialog_lo = QVBoxLayout()
         self.expr_editor = InlineExpressionEditor(
             affiliated_container=self.affiliated_container,
             has_title=True,
@@ -64,21 +64,21 @@ class TagCreatorDialog(QDialog):
             base_color=self.base_color,
             parent=self
         )
-        dialog_lo.addWidget(self.expr_editor)
+        self.dialog_lo.addWidget(self.expr_editor)
 
-        dialog_lo.addSpacing(5)
+        self.dialog_lo.addSpacing(5)
         create_btn = QPushButton(self.tr("Create"))
         create_btn.setAutoDefault(False)
         create_btn.clicked.connect(self.create_tag)
-        dialog_lo.addWidget(create_btn)
+        self.dialog_lo.addWidget(create_btn)
 
         if self.title is not None:
             delete_btn = QPushButton(self.tr("Delete"))
             delete_btn.setAutoDefault(False)
             delete_btn.clicked.connect(self.delete_tag)
-            dialog_lo.addWidget(delete_btn)
+            self.dialog_lo.addWidget(delete_btn)
 
-        self.setLayout(dialog_lo)
+        self.setLayout(self.dialog_lo)
 
     def create_tag(self):
         if self.title is None:

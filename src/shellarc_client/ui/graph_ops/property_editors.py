@@ -41,7 +41,7 @@ class NodePropertyEditor(QDialog):
         self.setFixedWidth(700)
         self.metanode = node_widget.metanode
 
-        dialog_lo = QHBoxLayout()
+        self.dialog_lo = QHBoxLayout()
 
         metanode_view_lo = QVBoxLayout()
         metanode_view_lo.setContentsMargins(0, 0, 0, 0)
@@ -58,7 +58,7 @@ class NodePropertyEditor(QDialog):
             metanode_view_lo.addWidget(property_label)
             metanode_view_lo.addStretch()
 
-        dialog_lo.addLayout(metanode_view_lo)
+        self.dialog_lo.addLayout(metanode_view_lo)
 
         metanode_view = BlockLabelDropArea()
         metanode_view.label_dropped_signal.connect(self.label_dropped_to_editor)
@@ -75,9 +75,9 @@ class NodePropertyEditor(QDialog):
         confirm_btn.setAutoDefault(False)
         confirm_btn.clicked.connect(self.accept)
         expr_lo.addWidget(confirm_btn)
-        dialog_lo.addWidget(metanode_view)
+        self.dialog_lo.addWidget(metanode_view)
         
-        self.setLayout(dialog_lo)
+        self.setLayout(self.dialog_lo)
 
     def label_dropped_to_editor(self, label_info: dict):
         current_cursor = self.expr_widget.expression_editor.textCursor()
@@ -90,17 +90,17 @@ class WirePropertyEditor(QDialog):
         self.setFixedSize(500, 300)
         self.wire_widget = wire_widget
 
-        dialog_lo = QVBoxLayout()
+        self.dialog_lo = QVBoxLayout()
         self.expression_editor = QTextEdit("")
         self.expression_editor.setPlainText(
             "" if self.wire_widget.wire_expression is None else self.wire_widget.wire_expression
         )
-        dialog_lo.addWidget(self.expression_editor)
+        self.dialog_lo.addWidget(self.expression_editor)
         set_expression_btn = QPushButton(self.tr("Set"))
         set_expression_btn.setAutoDefault(False)
         set_expression_btn.clicked.connect(self.set_wire_expression)
-        dialog_lo.addWidget(set_expression_btn)
-        self.setLayout(dialog_lo)
+        self.dialog_lo.addWidget(set_expression_btn)
+        self.setLayout(self.dialog_lo)
 
     def set_wire_expression(self):
         self.wire_widget.wire_expression = self.expression_editor.toPlainText()

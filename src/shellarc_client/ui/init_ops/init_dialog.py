@@ -9,10 +9,13 @@ client_config.json as soon as they are imported):
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 from shellarc_engine.config import msk_root
 from shellarc_engine.config import root_profile
 from shellarc_client.ui.init_ops.init_pages import (
-    ExistingFilesPage, ProfilePage, RootPage
+    ExistingFilesPage, MountSettingPage, ProfilePage, 
+    RootPage
 )
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
@@ -24,29 +27,44 @@ def ensure_msk_root(force_set: bool = False) -> bool:
     if not force_set:
         if MSKUT_PathSolver.root is not None:
             return True
-        usable = msk_root.usable_msk_root()
-        if usable is not None:
-            msk_root.apply_msk_root(usable)
+        usable_root = msk_root.usable_msk_root()
+        if usable_root is not None:
+            msk_root.apply_msk_root(usable_root)
             return True
 
-    path = msk_root.env_msk_root() or str(msk_root.default_msk_root())
+    initial_root_path = msk_root.env_msk_root() or str(msk_root.default_msk_root())
     while True:
         # page 1: choose the root
-        root_page = RootPage(path)
-        if not root_page.exec():
+        root_page = RootPage(initial_root_path)
+        root_page_result = root_page.exec()
+        if not root_page_result:
             return False
-        path = root_page.path_text()
-        root = str(MSKUT_PathSolver().root_dir)
+        initial_root_path = root_page.path_edit.text().strip()
+        msk_root_dir = str(MSKUT_PathSolver().root_dir)
 
-        # page 2: files that are already there
-        if root_profile.existing_items(root):
-            files_page = ExistingFilesPage(root)
-            if not files_page.exec():
+        # page 2: set mount directory
+        mount_setting_page = MountSettingPage(root=msk_root_dir)
+        mount_setting_page_result = mount_setting_page.exec()
+        if not mount_setting_page_result:
+            return False
+        mount_dir = mount_setting_page.mount_dir
+
+        # page 3: files that are already there
+        if root_profile.existing_items(msk_root_dir):
+            existing_files_page = ExistingFilesPage(msk_root_dir)
+            existing_files_page_result = existing_files_page.exec()
+            if not existing_files_page_result:
                 return False
-            if files_page.choice == ExistingFilesPage.KEEP:
+            if existing_files_page.choice == ExistingFilesPage.KEEP:
                 return True
-            if files_page.choice == ExistingFilesPage.OTHER:
-                continue        # back to page 1
+            if existing_files_page.choice == ExistingFilesPage.OTHER:
+                continue        
 
-        # page 3: fill the empty root from a profile, or not
-        return bool(ProfilePage(root).exec())
+        # page 4: fill the empty root from a profile, or not
+        if not Path(mount_dir).exists():
+            Path(mount_dir).mkdir(parents=True)
+        profile_page_result = ProfilePage(
+            root=msk_root_dir,
+            mount_dir=mount_dir
+        ).exec()
+        return bool(profile_page_result)
