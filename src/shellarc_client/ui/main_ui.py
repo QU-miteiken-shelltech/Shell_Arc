@@ -27,11 +27,16 @@ class MainWindow(QMainWindow):
             self.tab_widget.addTab(inspect_ops_tab, self.tr("Inspect"))
             return
 
-        print("DATA")
         if self.is_clean_mode:
+            print("DATA")
             from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
             data_ops_tab = DataOpsUi()
             self.tab_widget.addTab(data_ops_tab, self.tr("Data"))
+
+            print("CONFIG")
+            from shellarc_client.ui.config_ops.config_ops_ui import ConfigOpsUi
+            config_ops_tab = ConfigOpsUi()
+            self.tab_widget.addTab(config_ops_tab, self.tr("Config"))
             return
 
         print("CALL")

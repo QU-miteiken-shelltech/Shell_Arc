@@ -116,6 +116,9 @@ class ConfigOpsUi(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
+        if not MSK_Field.field_names():
+            return
+
         self.lo = QVBoxLayout(self) 
         self._build_prop_configs_ui() 
         self._build_worlflow_configs_ui()
