@@ -57,6 +57,7 @@ uv run python -m shellarc_cli status
    - Prefix with `mskfs_`.
    - Omit a trailing `_` if it holds persistent user data that should be backed up/cleared on workspace reset (e.g., `mskfs_msk`, `mskfs_dcc`).
    - Add a trailing `_` if it is an ephemeral runtime folder that must survive resets (e.g., `mskfs_tmp_`, `mskfs_logs_`).
+   - `data_dirs()` in `root_profile.py` takes the folder name from the property name. If the two differ, add the mapping there (`mskfs_stdpackages` → `std_packages`).
 
 ### Preserved Spelling & API Quirks
 Several historical spellings are part of the live binary schema, JSON format, or cross-package API. **Do not rename them in isolation** without a coordinated migration across all packages and existing workspaces:

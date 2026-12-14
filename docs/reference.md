@@ -252,7 +252,7 @@ Parsed by `shellarc_engine.config.dcc_spec.resolve_tools()`:
 - **Built-in tool registry (`dcc_def.py`)**: 49 tools including Maya, 3ds Max, Blender, Houdini, ZBrush, Adobe CC apps, Substance 3D suite, Unreal Engine (reads Epic `LauncherInstalled.dat`), Unity (reads Unity Hub `secondaryInstallPath.json`), Nuke, Cinema 4D, KATANA, CLIP STUDIO PAINT, DaVinci Resolve, Toon Boom, TVPaint, OpenToonz, Live2D, Krita, GIMP, Godot, REAPER, Audacity, OBS Studio, etc.
 
 ### `<MSK_ROOT>/packages/<package_dir>/sa_package.ini`
-Parsed by `shellarc_client.ui.package_ops.package_chip.PackageChip`:
+Parsed by `shellarc_client.ui.package_ops.package_chip.PackageChip`. `<MSK_ROOT>/std_packages/<package_dir>/` has the same layout; it holds the official packages, which the button on the Package tab clones or updates with Git, so put your own packages in `packages/`:
 
 ```ini
 [config]
@@ -318,7 +318,7 @@ All integers are unsigned 64-bit little-endian (`<Q`, 8 bytes); all indices are 
 - `shellarc_msk.mskob.containercoll_obj.MSK_ContainerCollection(field_name)` — `.entities_iter()`, `.container_iter()`, `.filter_container(conditions, max_count=1, do_make=False)`, `.request_container(container_index)`, `.write_entity(container_index, prop, address=None, proceed_step=None, is_absolute_step=False, do_override=False)`
 - `shellarc_msk.mskob.container_obj.MSK_Container(field_name, container_index=None, container_offset_counts=None)` — `.request_address(prop)`, `.request_entity(prop)`, `.request_entity_from_str(prop_name, type_name)`, `.get_existing_properties(get_name=False)`, `.write_entity(...)`
 - `shellarc_msk.mskdn.hypergraph.MSKDN_Hypergraph(field_name)` — `.get_abstract_edge(upstream_metanodes, target_prop, max_count=1)`
-- `shellarc_msk.mskut.path_solver.MSKUT_PathSolver` — `.set_root(root)`, `.mskfs_msk`, `.mskfs_client`, `.mskfs_backup`, `.mskfs_packages`, `.mskfs_dcc`, `.mskfs_tmp_`, `.mskfs_logs_`
+- `shellarc_msk.mskut.path_solver.MSKUT_PathSolver` — `.set_root(root)`, `.mskfs_msk`, `.mskfs_client`, `.mskfs_backup`, `.mskfs_packages`, `.mskfs_stdpackages`, `.mskfs_dcc`, `.mskfs_tmp_`, `.mskfs_logs_`
 - `shellarc_msk.mskdf.diff_solver.MSKDF_DiffSolver(ours, theirs, previous_checked, chunk_size=None)` — `.identity_diff()`, `.parallel_diff(ignore_exceeding=None)`, `.excessive_diff(exceeding="ours", conflict_solver=None)`
 - `shellarc_msk.mskdf.msk_merge` — `pull_container_coll(...)`, `merge_container_coll(...)`
 - Exceptions (`shellarc_msk.mskex`): `MSKObjectError` (`MSKObject_NoneCreationError`, `MSKObject_FormatError`, `MSKObject_ValidationError`, `MSKObject_ExistenceError`, `MSKObject_CachingError`, `MSKObject_QueryLogicError`), `MSKDiffError` (`MSKDiff_NonComparableError`, `MSKDiff_SettingsContradictionError`, `MSKDiff_InsufficientConfigError`, `MSKDiff_DataCorruptionError`), and `MSKUT_RootNotSetError`.

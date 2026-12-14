@@ -68,7 +68,7 @@ flowchart LR
   - On shutdown, `server.json` is deleted only if its stored token still matches the stopping instance.
 - **Log Redirection (`capture_stdouts`)**: Duplicates (`os.dup2`) file descriptors onto `<MSK_ROOT>/logs/normal_output.log` and `<MSK_ROOT>/logs/error_output.log` (line-buffered, truncated per start), capturing output from both the server and spawned child processes.
 - **Tray & Podman Lifecycle (`ShellarcEngineBoot`)**:
-  - Runs `pystray.Icon` on the main thread (green circle when alive, red when dead; menu actions for `Restart` and `Quit`), monitored every 2 seconds by a watchdog thread. On macOS, UI callbacks dispatch via `PyObjCTools.AppHelper.callAfter` and `SIGINT` is handled via `MachSignals`.
+  - Runs `pystray.Icon` on the main thread (`resources/icon_tray_green.png` when alive, `icon_tray_red.png` when dead, or a plain circle of that color if the file is missing; menu actions for `Restart` and `Quit`), monitored every 2 seconds by a watchdog thread. On macOS, UI callbacks dispatch via `PyObjCTools.AppHelper.callAfter` and `SIGINT` is handled via `MachSignals`.
   - On non-Linux hosts where `podman` is on `PATH`, spawns a background thread to run `podman machine start` (180s timeout) and cleanly runs `podman machine stop` during shutdown (joining the start thread first to prevent races).
 
 ### Transparent Import Proxy (`src/shellarc_link/engine_hook.py`)
@@ -85,7 +85,7 @@ flowchart LR
 
 ### Data vs. Runtime Directory Convention
 `root_profile.py` dynamically classifies directories by inspecting `mskfs_*` properties on `MSKUT_PathSolver`:
-- **Data directories (no trailing `_`)**: `mskfs_msk` (`msk/`), `mskfs_client` (`client/`), `mskfs_backup` (`backup/`), `mskfs_packages` (`packages/`), `mskfs_dcc` (`dcc/`). These are backed up or deleted during workspace reset operations.
+- **Data directories (no trailing `_`)**: `mskfs_msk` (`msk/`), `mskfs_client` (`client/`), `mskfs_backup` (`backup/`), `mskfs_packages` (`packages/`), `mskfs_stdpackages` (`std_packages/`), `mskfs_dcc` (`dcc/`). These are backed up or deleted during workspace reset operations.
 - **Runtime directories (trailing `_`)**: `mskfs_tmp_` (`tmp/`), `mskfs_logs_` (`logs/`). These are preserved across workspace resets along with `.DS_Store` and timestamped `backup_YYYYMMDDHHMMSS/` directories.
 
 ### Root Initialization & Remote Profile Installation (`config/root_profile.py`, `ui/init_ops/`)
@@ -256,3 +256,6 @@ Key design invariants of this transaction:
   - Inspect (`-i`): Pure-Python binary decoder for `.msk_*` files plus an optional `"Interpret as MSK objects"` mode for containers.
 - **Embedded Web Host (`ui/web_ops/`)**: Because both Qt and `pywebview` require the OS main thread, `webbased` packages spawn `python -m shellarc_client.ui.web_ops.web_window` as a separate process. Inside that process, `LocalFolderServer` runs a `ThreadingHTTPServer` on `127.0.0.1:0` gated behind a random 16-byte URL path token (`/<token>/...`) so WebViews get a valid HTTP origin for relative assets and `fetch()`.
 - **Package Execution (`ui/package_ops/package_chip.py`)**: Reads `sa_package.ini` manifests and executes tools via host terminal, Podman container (`podman run -it --rm`), dynamically generated parameter dialog (`cli_wgui`), in-process `QMainWindow` (`qt_standalone`), or `web_window` subprocess (`webbased`).
+- **Official Packages (`ui/package_ops/package_ops_ui.py`)**: The Package tab lists `<MSK_ROOT>/std_packages/` and then `<MSK_ROOT>/packages/`. Its button manages `std_packages/` as a Git repository with `pygit2`: it clones [the official repository](https://github.com/QU-miteiken-shelltech/ShellArc_Official_Packages.git) while `std_packages/.git` is missing, and otherwise fetches `origin` and hard-resets to its default branch (local changes to tracked files are discarded).
+  - libgit2 has no timeout by default, so the method sets `pygit2.settings.server_connect_timeout` (10 s) and `server_timeout` (30 s per wait for data, not for the whole transfer). These settings are global to the process. A `pygit2.GitError` is shown in a warning dialog.
+  - The clone and fetch run on the Qt main thread, so the window does not respond until they finish or time out.

@@ -55,14 +55,14 @@ class PackageOpsUi(QWidget):
         std_package_dir = MSKUT_PathSolver().mskfs_stdpackages
         git_file = std_package_dir / ".git"
         if git_file.exists():
-            self.connect_git_btn.setText("Update official packages")
+            self.connect_git_btn.setText(self.tr("Update official packages"))
             self.connect_git_btn.setToolTip(
-                "Update official packages provided or varified by the ShellArc dev team"
+                self.tr("Update official packages provided or verified by the ShellArc dev team")
             )
         else:
-            self.connect_git_btn.setText("Introduce official packages")
+            self.connect_git_btn.setText(self.tr("Introduce official packages"))
             self.connect_git_btn.setToolTip(
-                "Introduce official packages provided or varified by the ShellArc dev team"
+                self.tr("Introduce official packages provided or verified by the ShellArc dev team")
             )
 
 

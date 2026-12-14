@@ -13,7 +13,7 @@
   - **Chat**: Embeds `shellarc-chatops` with synchronized per-channel node graphs and filtered task chips.
   - **Table**: Builds 2D spreadsheets driven by MSK property headers and hypergraph cell derivations, saved to JSON templates.
   - **Graph**: Interactive node/port/wire scene built from container metanodes.
-  - **Package**: Launches local plugins (`cli`, `cli_wgui`, `qt_standalone`, `webbased`) with optional Podman container virtualization and isolated `pywebview` windows.
+  - **Package**: Launches local plugins (`cli`, `cli_wgui`, `qt_standalone`, `webbased`) with optional Podman container virtualization and isolated `pywebview` windows. A button on the tab downloads and updates the official packages.
   - **Launcher**: Auto-discovers and launches 49 creative/DCC applications (Blender, Maya, Houdini, CLIP STUDIO PAINT, Unreal Engine, Unity, Adobe CC, Nuke, etc.) with version matching and custom launch plans.
   - **Clean (`-c`) & Inspector (`-i`) Modes**: Dedicated tabs for schema/config initialization and raw binary `.msk_*` inspection.
 - **Scriptable CLI (`shellarc_cli`)**: Full command-line interface (`python -m shellarc_cli`) with `--json` output for fields, types, properties, containers, and managed files.
@@ -101,6 +101,7 @@ ShellArc stores all workspace data under the directory pointed to by the `MSK_RO
 ├── client/       # client_config.json, table_<name>.json, workflows/
 ├── dcc/          # dcc_config.json (tool specs & executable overrides)
 ├── packages/     # Plugin packages (each subfolder contains sa_package.ini)
+├── std_packages/ # Official packages, fetched from the Package tab
 ├── backup/       # Automatic pre-merge binary backups
 ├── mount/        # Default local working directory tracked by TaskOps
 ├── tmp/          # Runtime server.json & temporary profile downloads

@@ -143,11 +143,12 @@ Resolved by `MSKUT_PathSolver` (`src/shellarc_msk/mskut/path_solver.py`): uses c
 | `mskfs_client` | `client/` | Data dir (`client_config.json`, `table_*.json`, `workflows/`) |
 | `mskfs_backup` | `backup/` | Data dir (pre-merge binary backups) |
 | `mskfs_packages` | `packages/` | Data dir (plugin subdirectories with `sa_package.ini`) |
+| `mskfs_stdpackages` | `std_packages/` | Data dir (standard packages, listed together with `packages/`) |
 | `mskfs_dcc` | `dcc/` | Data dir (`dcc_config.json`) |
 | `mskfs_tmp_` | `tmp/` | Runtime non-data dir (`server.json`, profile downloads) |
 | `mskfs_logs_` | `logs/` | Runtime non-data dir (`normal_output.log`, `error_output.log`) |
 
-**Semantic trailing-underscore convention:** `root_profile.py` introspects `vars(MSKUT_PathSolver)` properties starting with `mskfs_`. Properties **without** a trailing `_` are treated as user data directories (`data_dirs()`) that get cleared/backed up during root reset; properties **ending in `_`** (`mskfs_tmp_`, `mskfs_logs_`) are preserved. Accessing any `mskfs_*` property auto-creates the directory if missing.
+**Semantic trailing-underscore convention:** `root_profile.py` introspects `vars(MSKUT_PathSolver)` properties starting with `mskfs_`. Properties **without** a trailing `_` are treated as user data directories (`data_dirs()`) that get cleared/backed up during root reset; properties **ending in `_`** (`mskfs_tmp_`, `mskfs_logs_`) are preserved. Accessing any `mskfs_*` property auto-creates the directory if missing. `data_dirs()` derives folder names from property names, with one explicit mapping (`stdpackages` → `std_packages`).
 
 ---
 
@@ -240,11 +241,12 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 - **Chat integration (`ui/chat_ops/chat_ops_ui.py`)**: Wraps `shellarc_chatops.ChatOpsWidget`, synchronizing a side `GraphOpsUi` (`ChatGraphPanel`, per-pivot `MSKDN_NodeScene`) and bottom `ChatTaskChips` (`TaskOpsUi` subclass) when `channel_pivot_changed` fires.
 
 ### Package / Plugin System (`ui/package_ops/`, `resources/init_config/packages/`)
-Subdirectories of `<MSK_ROOT>/packages/` containing `sa_package.ini` are loaded as `PackageChip` cards:
+Subdirectories of `<MSK_ROOT>/std_packages/` and `<MSK_ROOT>/packages/` containing `sa_package.ini` are loaded as `PackageChip` cards:
 - `[config]`: `type` (`cli`, `cli_wgui`, `qt_standalone`, `sa_override`, `webbased`), `name`, `description`, `icon`, `mount` (mounted at `/work:rw` in Podman), `docker` (default `"ubuntu:latest"`), `virtualize` (**defaults to `True` / Podman unless explicitly set to `"false"`**).
 - `[entry]`: either `common = <relpath>` or OS-specific keys `windows` / `macos` / `linux`.
 - **`qt_standalone` contract**: Dynamically loads `entry.py` and expects a class named `ShellArcPackageEntryWin` inheriting `QMainWindow` with `parent=None`. Bundled packages (`ai_ops`, `paint`) are self-contained (no ShellArc imports).
 - **`sa_override`**: Currently an unimplemented stub (`...`).
+- **Official packages (`package_ops_ui.py`)**: The tab button clones (or fetches and hard-resets) `std_packages/` from the `ShellArc_Official_Packages` repository with `pygit2`, on the Qt main thread. It sets the process-wide `pygit2.settings` connect (10 s) and server (30 s) timeouts, and shows `pygit2.GitError` in a warning dialog.
 
 ---
 

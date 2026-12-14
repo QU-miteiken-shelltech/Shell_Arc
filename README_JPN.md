@@ -15,7 +15,7 @@
   - **Chat**: `shellarc-chatops` を組み込み、チャンネルごとに同期したノードグラフと、タスクのフィルタ付きチップを表示します。
   - **Table**: MSK のプロパティをヘッダーとし、ハイパーグラフのセル導出で埋まる 2 次元スプレッドシートを作ります。JSON テンプレートとして保存できます。
   - **Graph**: コンテナのメタノードから作る、ノード・ポート・ワイヤーのインタラクティブなシーンです。
-  - **Package**: ローカルのプラグイン（`cli`、`cli_wgui`、`qt_standalone`、`webbased`）を起動します。任意で Podman のコンテナ化に対応し、`pywebview` による独立したウィンドウを開けます。
+  - **Package**: ローカルのプラグイン（`cli`、`cli_wgui`、`qt_standalone`、`webbased`）を起動します。任意で Podman のコンテナ化に対応し、`pywebview` による独立したウィンドウを開けます。タブのボタンから公式パッケージの取得と更新ができます。
   - **Launcher**: 49 種類のクリエイティブ・DCC アプリケーション（Blender、Maya、Houdini、CLIP STUDIO PAINT、Unreal Engine、Unity、Adobe CC、Nuke など）を自動検出して起動します。バージョンの照合とカスタム起動プランに対応します。
   - **Clean（`-c`）と Inspector（`-i`）モード**: スキーマと設定を初期化するタブ、および生のバイナリ `.msk_*` を調べるタブを提供します。
 - **スクリプトから使える CLI（`shellarc_cli`）**: 完全なコマンドラインインターフェースです（`python -m shellarc_cli`）。フィールド、型、プロパティ、コンテナ、管理ファイルの出力に `--json` を使えます。
@@ -103,6 +103,7 @@ ShellArc は、すべてのワークスペースデータを環境変数 `MSK_RO
 ├── client/       # client_config.json、table_<name>.json、workflows/
 ├── dcc/          # dcc_config.json（ツールの定義と実行ファイルの上書き）
 ├── packages/     # プラグインパッケージ（各サブフォルダに sa_package.ini がある）
+├── std_packages/ # 公式パッケージ（Package タブから取得）
 ├── backup/       # マージ前の自動バイナリバックアップ
 ├── mount/        # TaskOps が追跡するローカル作業フォルダの既定値
 ├── tmp/          # 実行時の server.json と一時的なプロファイルのダウンロード

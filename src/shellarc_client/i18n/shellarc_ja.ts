@@ -22,22 +22,22 @@
 <context>
     <name>BuildAbstEdgeDialog</name>
     <message>
-        <location filename="../ui/table_ops/table_cells.py" line="150"/>
+        <location filename="../ui/table_ops/table_cells.py" line="155"/>
         <source>Field : {0}</source>
         <translation>フィールド: {0}</translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_cells.py" line="153"/>
+        <location filename="../ui/table_ops/table_cells.py" line="158"/>
         <source>Target property : </source>
         <translation>対象プロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_cells.py" line="161"/>
+        <location filename="../ui/table_ops/table_cells.py" line="166"/>
         <source>Max length : </source>
         <translation>最大の長さ: </translation>
     </message>
     <message>
-        <location filename="../ui/table_ops/table_cells.py" line="167"/>
+        <location filename="../ui/table_ops/table_cells.py" line="172"/>
         <source>Apply abstract edge</source>
         <translation>抽象エッジを適用</translation>
     </message>
@@ -127,17 +127,17 @@
 <context>
     <name>ChatGraphPanel</name>
     <message>
-        <location filename="../ui/chat_ops/chat_ops_ui.py" line="77"/>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="92"/>
         <source>Set chat_ops.pivot_property in client_config.json</source>
         <translation>client_config.json に chat_ops.pivot_property を設定してください</translation>
     </message>
     <message>
-        <location filename="../ui/chat_ops/chat_ops_ui.py" line="78"/>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="93"/>
         <source>{0} : {1} (not found in the data)</source>
         <translation>{0} : {1}（データにありません）</translation>
     </message>
     <message>
-        <location filename="../ui/chat_ops/chat_ops_ui.py" line="79"/>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="94"/>
         <source>{0} : not set for this channel</source>
         <translation>{0} : このチャンネルには未設定</translation>
     </message>
@@ -145,7 +145,7 @@
 <context>
     <name>ChatTaskChips</name>
     <message>
-        <location filename="../ui/chat_ops/chat_ops_ui.py" line="123"/>
+        <location filename="../ui/chat_ops/chat_ops_ui.py" line="151"/>
         <source>No files</source>
         <translation>ファイルはありません</translation>
     </message>
@@ -181,22 +181,22 @@
 <context>
     <name>ConfigEditDialog</name>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="87"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="115"/>
         <source>Confirm</source>
         <translation>確定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="91"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="119"/>
         <source>Dismiss</source>
         <translation>破棄</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="106"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="144"/>
         <source>The config must be a JSON object ({...}).</source>
         <translation>設定は JSON オブジェクト({...})にしてください。</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="111"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="149"/>
         <source>Invalid JSON</source>
         <translation>JSON が正しくありません</translation>
     </message>
@@ -204,139 +204,139 @@
 <context>
     <name>ConfigOpsUi</name>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="127"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="333"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="165"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="371"/>
         <source>Write to Config</source>
         <translation>設定に書き込む</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="135"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="173"/>
         <source>Linkage Settings</source>
         <translation>連携設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="151"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="189"/>
         <source>Filter property : </source>
         <translation>絞り込みプロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="152"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="190"/>
         <source>Drop the properties used to choose the container of a file</source>
         <translation>ファイルのコンテナを選ぶためのプロパティをドロップ</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="157"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="195"/>
         <source>Store property : </source>
         <translation>保存プロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="158"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="196"/>
         <source>Drop the properties to store</source>
         <translation>保存するプロパティをドロップ</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="163"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="201"/>
         <source>Indicators settings : </source>
         <translation>インジケーター設定: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="164"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="202"/>
         <source>Drop the properties to show as indicators</source>
         <translation>インジケーターとして表示するプロパティをドロップ</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="170"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="208"/>
         <source>Chat Settings</source>
         <translation>チャット設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="173"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="211"/>
         <source>Pivot property : </source>
         <translation>基準プロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="174"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="212"/>
         <source>Drop the one property that separates the chat channels</source>
         <translation>チャットのチャンネルを分けるプロパティをドロップ(1つ)</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="182"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="220"/>
         <source>Workflow Settings</source>
         <translation>ワークフロー設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="187"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="241"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="253"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="259"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="225"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="279"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="291"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="297"/>
         <source>Import workflow</source>
         <translation>ワークフローを取り込む</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="223"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="261"/>
         <source>Open script</source>
         <translation>スクリプトを開く</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="223"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="261"/>
         <source>Python Script (*.py)</source>
         <translation>Python スクリプト (*.py)</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="241"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="279"/>
         <source>Could not load the script.
 {0}</source>
         <translation>スクリプトを読み込めませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="254"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="292"/>
         <source>{0} is already imported. Overwrite it?</source>
         <translation>{0} は取り込み済みです。上書きしますか?</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="259"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="297"/>
         <source>Could not copy the script.
 {0}</source>
         <translation>スクリプトをコピーできませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="263"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="301"/>
         <source>Script name : </source>
         <translation>スクリプト名: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="271"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="309"/>
         <source>Set</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="281"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="288"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="293"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="319"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="326"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="331"/>
         <source>Rename workflow</source>
         <translation>ワークフロー名の変更</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="281"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="319"/>
         <source>Enter a file name.</source>
         <translation>ファイル名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="288"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="326"/>
         <source>{0} already exists.</source>
         <translation>{0} はすでにあります。</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="293"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="331"/>
         <source>Could not rename the file.
 {0}</source>
         <translation>ファイル名を変更できませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="333"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="371"/>
         <source>Could not write the config.
 {0}</source>
         <translation>設定を書き込めませんでした。
@@ -487,8 +487,8 @@
     </message>
     <message>
         <location filename="../ui/data_ops/data_ops_ui.py" line="162"/>
-        <location filename="../ui/data_ops/data_ops_ui.py" line="206"/>
-        <location filename="../ui/data_ops/data_ops_ui.py" line="335"/>
+        <location filename="../ui/data_ops/data_ops_ui.py" line="233"/>
+        <location filename="../ui/data_ops/data_ops_ui.py" line="365"/>
         <source>container id</source>
         <translation>コンテナID</translation>
     </message>
@@ -524,56 +524,56 @@
 <context>
     <name>ExistingFilesPage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="192"/>
+        <location filename="../ui/init_ops/init_pages.py" line="199"/>
         <source>Initial Settings</source>
         <translation>初期設定</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="196"/>
+        <location filename="../ui/init_ops/init_pages.py" line="203"/>
         <source>There are existing files in the designated MSK root:
 {0}</source>
         <translation>指定したMSKルートには、すでにファイルがあります：
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="224"/>
+        <location filename="../ui/init_ops/init_pages.py" line="231"/>
         <source>Use as they are</source>
         <translation>このまま使う</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="220"/>
+        <location filename="../ui/init_ops/init_pages.py" line="227"/>
         <source>Backup</source>
         <translation>バックアップ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="215"/>
+        <location filename="../ui/init_ops/init_pages.py" line="222"/>
         <source>Clear</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="207"/>
+        <location filename="../ui/init_ops/init_pages.py" line="214"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="211"/>
+        <location filename="../ui/init_ops/init_pages.py" line="218"/>
         <source>Choose another folder</source>
         <translation>別のフォルダを選ぶ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="246"/>
+        <location filename="../ui/init_ops/init_pages.py" line="253"/>
         <source>There is no ShellArc folder to delete in:
 {0}</source>
         <translation>削除できるShellArcのフォルダがありません：
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="250"/>
+        <location filename="../ui/init_ops/init_pages.py" line="257"/>
         <source>Confirmation</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="251"/>
+        <location filename="../ui/init_ops/init_pages.py" line="258"/>
         <source>Delete these folders? Other files are kept. This cannot be undone.
 
 {0}
@@ -665,47 +665,47 @@ in {1}</source>
 <context>
     <name>InlineExpressionEditor</name>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="148"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="187"/>
         <source>Base color : </source>
         <translation>基本色: </translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="151"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="190"/>
         <source>Select</source>
         <translation>選択</translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="163"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="202"/>
         <source>Usable properties : </source>
         <translation>使えるプロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="169"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="208"/>
         <source>Tag title : </source>
         <translation>タグ名: </translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="172"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="211"/>
         <source>Tag title ...</source>
         <translation>タグ名 ...</translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="175"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="214"/>
         <source>Tag title : {0}</source>
         <translation>タグ名: {0}</translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="180"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="219"/>
         <source>Tag expression ...</source>
         <translation>タグの式 ...</translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="205"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="244"/>
         <source>Color</source>
         <translation>色</translation>
     </message>
     <message>
-        <location filename="../ui/editor_ops/expr_editor.py" line="225"/>
+        <location filename="../ui/editor_ops/expr_editor.py" line="264"/>
         <source>Color picker</source>
         <translation>色の選択</translation>
     </message>
@@ -713,28 +713,28 @@ in {1}</source>
 <context>
     <name>InspectOpsUi</name>
     <message>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="124"/>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="143"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="138"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="167"/>
         <source>... ({0} more lines not shown)</source>
         <translation>...（残り {0} 行は表示していません）</translation>
     </message>
     <message>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="177"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="209"/>
         <source>MSK Inspect</source>
         <translation>MSKインスペクタ</translation>
     </message>
     <message>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="185"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="217"/>
         <source>Inspect...</source>
         <translation>調べる...</translation>
     </message>
     <message>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="189"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="221"/>
         <source>Interpret as MSK objects (unchecked: plain ASCII)</source>
         <translation>MSKオブジェクトとして解釈する（オフ: そのままのASCII）</translation>
     </message>
     <message>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="223"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="255"/>
         <source>MSK interpretation failed: {0}: {1}</source>
         <translation>MSKとして解釈できませんでした: {0}: {1}</translation>
     </message>
@@ -835,72 +835,72 @@ Change &quot;version&quot; or &quot;strict&quot; in dcc_config.json to use anoth
 <context>
     <name>MountSettingPage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="100"/>
+        <location filename="../ui/init_ops/init_pages.py" line="106"/>
         <source>Initial Settings</source>
         <translation>初期設定</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="104"/>
+        <location filename="../ui/init_ops/init_pages.py" line="110"/>
         <source>Set a mount directory :</source>
         <translation>マウントフォルダを設定してください:</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="112"/>
+        <location filename="../ui/init_ops/init_pages.py" line="118"/>
         <source>Browse…</source>
         <translation>参照…</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="125"/>
+        <location filename="../ui/init_ops/init_pages.py" line="131"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="129"/>
+        <location filename="../ui/init_ops/init_pages.py" line="135"/>
         <source>Next</source>
         <translation>次へ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="139"/>
+        <location filename="../ui/init_ops/init_pages.py" line="145"/>
         <source>Choose a mount folder</source>
         <translation>マウントフォルダを選択</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="152"/>
+        <location filename="../ui/init_ops/init_pages.py" line="158"/>
         <source>Enter a folder.</source>
         <translation>フォルダを入力してください。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="154"/>
+        <location filename="../ui/init_ops/init_pages.py" line="160"/>
         <source>Enter a full path.</source>
         <translation>フルパスで入力してください。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="161"/>
+        <location filename="../ui/init_ops/init_pages.py" line="167"/>
         <source>This is a file, or is inside a file.</source>
         <translation>ファイル、またはファイルの中のパスです。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="163"/>
+        <location filename="../ui/init_ops/init_pages.py" line="169"/>
         <source>Your home folder, or a folder that contains it, cannot be used.</source>
         <translation>ホームフォルダと、その上の階層は使えません。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="165"/>
+        <location filename="../ui/init_ops/init_pages.py" line="171"/>
         <source>The MSK root, or a folder that contains it, cannot be used.</source>
         <translation>MSK ルートと、その上の階層は使えません。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="167"/>
+        <location filename="../ui/init_ops/init_pages.py" line="173"/>
         <source>A folder that ShellArc keeps its data in cannot be used.</source>
         <translation>ShellArc がデータを保存するフォルダは使えません。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="169"/>
+        <location filename="../ui/init_ops/init_pages.py" line="175"/>
         <source>You do not have permission to write to this folder.</source>
         <translation>このフォルダに書き込む権限がありません。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="171"/>
+        <location filename="../ui/init_ops/init_pages.py" line="177"/>
         <source>This folder can be used.</source>
         <translation>このフォルダは使えます。</translation>
     </message>
@@ -908,7 +908,7 @@ Change &quot;version&quot; or &quot;strict&quot; in dcc_config.json to use anoth
 <context>
     <name>NodePropertyEditor</name>
     <message>
-        <location filename="../ui/graph_ops/property_editors.py" line="74"/>
+        <location filename="../ui/graph_ops/property_editors.py" line="84"/>
         <source>Confirm</source>
         <translation>確定</translation>
     </message>
@@ -916,24 +916,24 @@ Change &quot;version&quot; or &quot;strict&quot; in dcc_config.json to use anoth
 <context>
     <name>PackageChip</name>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="258"/>
+        <location filename="../ui/package_ops/package_chip.py" line="270"/>
         <source>Run</source>
         <translation>実行</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="314"/>
+        <location filename="../ui/package_ops/package_chip.py" line="326"/>
         <source>Confirmation</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="315"/>
+        <location filename="../ui/package_ops/package_chip.py" line="327"/>
         <source>This allows the package to execute random commands on your system.
 Proceed only if you completely trust the author and the source of the package.</source>
         <translation>このパッケージは、あなたのシステムで任意のコマンドを実行できるようになります。
 パッケージの作者と入手元を完全に信頼できる場合だけ続けてください。</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="383"/>
+        <location filename="../ui/package_ops/package_chip.py" line="395"/>
         <source>This package runs in a container, but Podman was not found.
 
 Install it from https://podman.io and press Run again.</source>
@@ -942,7 +942,7 @@ Install it from https://podman.io and press Run again.</source>
 https://podman.io からインストールして、もう一度「実行」を押してください。</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="386"/>
+        <location filename="../ui/package_ops/package_chip.py" line="398"/>
         <source>Podman is not working.
 
 Check that &quot;podman ps&quot; works in a terminal, then press Run again.</source>
@@ -951,7 +951,7 @@ Check that &quot;podman ps&quot; works in a terminal, then press Run again.</sou
 ターミナルで &quot;podman ps&quot; が成功することを確認してから、もう一度「実行」を押してください。</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="389"/>
+        <location filename="../ui/package_ops/package_chip.py" line="401"/>
         <source>The Podman machine is not running.
 
 Run &quot;podman machine start&quot; (first time: &quot;podman machine init&quot;), then press Run again.</source>
@@ -960,73 +960,108 @@ Run &quot;podman machine start&quot; (first time: &quot;podman machine init&quot
 &quot;podman machine start&quot; を実行してから（初回は &quot;podman machine init&quot;）、もう一度「実行」を押してください。</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="437"/>
+        <location filename="../ui/package_ops/package_chip.py" line="449"/>
         <source>Entry file not found:
 {0}</source>
         <translation>エントリファイルがありません:
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="440"/>
+        <location filename="../ui/package_ops/package_chip.py" line="452"/>
         <source>pywebview is not installed.</source>
         <translation>pywebview がインストールされていません。</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="443"/>
+        <location filename="../ui/package_ops/package_chip.py" line="455"/>
         <source>This package is already open.</source>
         <translation>このパッケージはすでに開いています。</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="473"/>
+        <location filename="../ui/package_ops/package_chip.py" line="485"/>
         <source>The web window stopped: {0}</source>
         <translation>Webウィンドウが停止しました: {0}</translation>
     </message>
     <message>
-        <location filename="../ui/package_ops/package_chip.py" line="474"/>
+        <location filename="../ui/package_ops/package_chip.py" line="486"/>
         <source>exit code {0}</source>
         <translation>終了コード {0}</translation>
     </message>
 </context>
 <context>
+    <name>PackageOpsUi</name>
+    <message>
+        <location filename="../ui/package_ops/package_ops_ui.py" line="58"/>
+        <source>Update official packages</source>
+        <translation>公式パッケージを更新</translation>
+    </message>
+    <message>
+        <location filename="../ui/package_ops/package_ops_ui.py" line="60"/>
+        <source>Update official packages provided or verified by the ShellArc dev team</source>
+        <translation>ShellArc開発チームが提供または検証した公式パッケージを更新します</translation>
+    </message>
+    <message>
+        <location filename="../ui/package_ops/package_ops_ui.py" line="63"/>
+        <source>Introduce official packages</source>
+        <translation>公式パッケージを導入</translation>
+    </message>
+    <message>
+        <location filename="../ui/package_ops/package_ops_ui.py" line="65"/>
+        <source>Introduce official packages provided or verified by the ShellArc dev team</source>
+        <translation>ShellArc開発チームが提供または検証した公式パッケージを導入します</translation>
+    </message>
+    <message>
+        <location filename="../ui/package_ops/package_ops_ui.py" line="106"/>
+        <source>Official packages</source>
+        <translation>公式パッケージ</translation>
+    </message>
+    <message>
+        <location filename="../ui/package_ops/package_ops_ui.py" line="107"/>
+        <source>Could not get the official packages. Check your network connection.
+{0}</source>
+        <translation>公式パッケージを取得できませんでした。ネットワーク接続を確認してください。
+{0}</translation>
+    </message>
+</context>
+<context>
     <name>ProfilePage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="279"/>
+        <location filename="../ui/init_ops/init_pages.py" line="286"/>
         <source>Client profile</source>
         <translation>クライアントプロファイル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="288"/>
+        <location filename="../ui/init_ops/init_pages.py" line="295"/>
         <source>A profile can contain packages and tools that run on your computer. Only use a URL that you trust.</source>
         <translation>プロファイルには、このコンピュータで動くパッケージやツールが含まれることがあります。信頼できるURLだけを使ってください。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="283"/>
+        <location filename="../ui/init_ops/init_pages.py" line="290"/>
         <source>Input a ShellArc Client profile URL :</source>
         <translation>ShellArcクライアントプロファイルのURLを入力：</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="294"/>
+        <location filename="../ui/init_ops/init_pages.py" line="301"/>
         <source>Leave it empty to build your own profile</source>
         <translation>自分でプロファイルを作る場合は、空のままにしてください</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="302"/>
+        <location filename="../ui/init_ops/init_pages.py" line="309"/>
         <source>Finish</source>
         <translation>完了</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="327"/>
+        <location filename="../ui/init_ops/init_pages.py" line="341"/>
         <source>Downloading the profile ...</source>
         <translation>プロファイルをダウンロードしています...</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="298"/>
-        <location filename="../ui/init_ops/init_pages.py" line="327"/>
+        <location filename="../ui/init_ops/init_pages.py" line="305"/>
+        <location filename="../ui/init_ops/init_pages.py" line="341"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="350"/>
+        <location filename="../ui/init_ops/init_pages.py" line="364"/>
         <source>The profile could not be installed.
 {0}</source>
         <translation>プロファイルをインストールできませんでした。
@@ -1114,14 +1149,14 @@ Are you sure that you want to overwrite it?</source>
         <translation>MSKデータフォルダを選択</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="79"/>
+        <location filename="../ui/init_ops/init_pages.py" line="85"/>
         <source>Could not create the folder.
 {0}</source>
         <translation>フォルダを作成できませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="90"/>
+        <location filename="../ui/init_ops/init_pages.py" line="96"/>
         <source>Could not save {0} (the folder is still used this time).
 {1}</source>
         <translation>{0} を保存できませんでした（今回はこのフォルダを使います）。
@@ -1131,7 +1166,7 @@ Are you sure that you want to overwrite it?</source>
 <context>
     <name>Splash</name>
     <message>
-        <location filename="../main.py" line="52"/>
+        <location filename="../main.py" line="61"/>
         <source>Resolving initial data ...</source>
         <translation>初期データを読み込んでいます ...</translation>
     </message>
@@ -1249,12 +1284,12 @@ Are you sure that you want to overwrite it?</source>
 <context>
     <name>TagCreatorDialog</name>
     <message>
-        <location filename="../ui/task_ops/tag_creator.py" line="70"/>
+        <location filename="../ui/task_ops/tag_creator.py" line="75"/>
         <source>Create</source>
         <translation>作成</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/tag_creator.py" line="76"/>
+        <location filename="../ui/task_ops/tag_creator.py" line="81"/>
         <source>Delete</source>
         <translation>削除</translation>
     </message>
@@ -1270,46 +1305,46 @@ Are you sure that you want to overwrite it?</source>
 <context>
     <name>TaskDisplayChip</name>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="70"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="75"/>
         <source>+ Tag</source>
         <translation>+ タグ</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="122"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="127"/>
         <source>{0}
 Double-click to open</source>
         <translation>{0}
 ダブルクリックで開く</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="133"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="138"/>
         <source>Call</source>
         <translation>呼び出し</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="138"/>
-        <location filename="../ui/task_ops/task_display_chip.py" line="155"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="143"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="160"/>
         <source>Untrack</source>
         <translation>追跡しない</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="150"/>
-        <location filename="../ui/task_ops/task_display_chip.py" line="167"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="155"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="172"/>
         <source>Track</source>
         <translation>追跡</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="172"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="177"/>
         <source>Remove</source>
         <translation>除外</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="202"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="208"/>
         <source>Open</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_display_chip.py" line="202"/>
+        <location filename="../ui/task_ops/task_display_chip.py" line="208"/>
         <source>All files (*)</source>
         <translation>すべてのファイル (*)</translation>
     </message>
@@ -1317,69 +1352,69 @@ Double-click to open</source>
 <context>
     <name>TaskOpsUi</name>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="32"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="33"/>
         <source>Reload</source>
         <translation>再読み込み</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="36"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="37"/>
         <source>Scan</source>
         <translation>スキャン</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="41"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="42"/>
         <source>Import</source>
         <translation>取り込み</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="50"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="51"/>
         <source>Tracking ({0})</source>
         <translation>追跡中 ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="72"/>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="94"/>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="116"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="73"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="95"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="117"/>
         <source>No files</source>
         <translation>ファイルはありません</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="76"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="77"/>
         <source>Detected ({0})</source>
         <translation>検出 ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="98"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="99"/>
         <source>Untracked ({0})</source>
         <translation>対象外 ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="139"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="140"/>
         <source>Missing files</source>
         <translation>見つからないファイル</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="140"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="141"/>
         <source>The following tracking files no longer exist :</source>
         <translation>追跡中の次のファイルがなくなっています:</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="149"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="150"/>
         <source>Up to date</source>
         <translation>最新の状態</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="150"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="151"/>
         <source>No edited or new items detected in the mount directory</source>
         <translation>マウントディレクトリに、変更されたファイルや新しいファイルはありません</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="154"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="155"/>
         <source>Select a file</source>
         <translation>ファイルを選択</translation>
     </message>
     <message>
-        <location filename="../ui/task_ops/task_ops_ui.py" line="154"/>
+        <location filename="../ui/task_ops/task_ops_ui.py" line="155"/>
         <source>Any file (*)</source>
         <translation>すべてのファイル (*)</translation>
     </message>
@@ -1387,7 +1422,7 @@ Double-click to open</source>
 <context>
     <name>WirePropertyEditor</name>
     <message>
-        <location filename="../ui/graph_ops/property_editors.py" line="99"/>
+        <location filename="../ui/graph_ops/property_editors.py" line="109"/>
         <source>Set</source>
         <translation>設定</translation>
     </message>
@@ -1395,7 +1430,7 @@ Double-click to open</source>
 <context>
     <name>_FilePickerDialog</name>
     <message>
-        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="159"/>
+        <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="191"/>
         <source>Select an MSK binary file</source>
         <translation>MSKのバイナリファイルを選択</translation>
     </message>

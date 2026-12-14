@@ -252,7 +252,7 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
 - **組み込みのツール登録（`dcc_def.py`）**: 49 種類のツールがあります。Maya、3ds Max、Blender、Houdini、ZBrush、Adobe CC の各アプリ、Substance 3D のスイート、Unreal Engine（Epic の `LauncherInstalled.dat` を読みます）、Unity（Unity Hub の `secondaryInstallPath.json` を読みます）、Nuke、Cinema 4D、KATANA、CLIP STUDIO PAINT、DaVinci Resolve、Toon Boom、TVPaint、OpenToonz、Live2D、Krita、GIMP、Godot、REAPER、Audacity、OBS Studio など。
 
 ### `<MSK_ROOT>/packages/<package_dir>/sa_package.ini`
-`shellarc_client.ui.package_ops.package_chip.PackageChip` が解析します。
+`shellarc_client.ui.package_ops.package_chip.PackageChip` が解析します。`<MSK_ROOT>/std_packages/<package_dir>/` も同じ構成です。こちらは公式パッケージ用で、Package タブのボタンが Git でクローン・更新するため、自分のパッケージは `packages/` に置いてください。
 
 ```ini
 [config]
@@ -318,7 +318,7 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 - `shellarc_msk.mskob.containercoll_obj.MSK_ContainerCollection(field_name)` — `.entities_iter()`、`.container_iter()`、`.filter_container(conditions, max_count=1, do_make=False)`、`.request_container(container_index)`、`.write_entity(container_index, prop, address=None, proceed_step=None, is_absolute_step=False, do_override=False)`
 - `shellarc_msk.mskob.container_obj.MSK_Container(field_name, container_index=None, container_offset_counts=None)` — `.request_address(prop)`、`.request_entity(prop)`、`.request_entity_from_str(prop_name, type_name)`、`.get_existing_properties(get_name=False)`、`.write_entity(...)`
 - `shellarc_msk.mskdn.hypergraph.MSKDN_Hypergraph(field_name)` — `.get_abstract_edge(upstream_metanodes, target_prop, max_count=1)`
-- `shellarc_msk.mskut.path_solver.MSKUT_PathSolver` — `.set_root(root)`、`.mskfs_msk`、`.mskfs_client`、`.mskfs_backup`、`.mskfs_packages`、`.mskfs_dcc`、`.mskfs_tmp_`、`.mskfs_logs_`
+- `shellarc_msk.mskut.path_solver.MSKUT_PathSolver` — `.set_root(root)`、`.mskfs_msk`、`.mskfs_client`、`.mskfs_backup`、`.mskfs_packages`、`.mskfs_stdpackages`、`.mskfs_dcc`、`.mskfs_tmp_`、`.mskfs_logs_`
 - `shellarc_msk.mskdf.diff_solver.MSKDF_DiffSolver(ours, theirs, previous_checked, chunk_size=None)` — `.identity_diff()`、`.parallel_diff(ignore_exceeding=None)`、`.excessive_diff(exceeding="ours", conflict_solver=None)`
 - `shellarc_msk.mskdf.msk_merge` — `pull_container_coll(...)`、`merge_container_coll(...)`
 - 例外（`shellarc_msk.mskex`）: `MSKObjectError`（`MSKObject_NoneCreationError`、`MSKObject_FormatError`、`MSKObject_ValidationError`、`MSKObject_ExistenceError`、`MSKObject_CachingError`、`MSKObject_QueryLogicError`）、`MSKDiffError`（`MSKDiff_NonComparableError`、`MSKDiff_SettingsContradictionError`、`MSKDiff_InsufficientConfigError`、`MSKDiff_DataCorruptionError`）、および `MSKUT_RootNotSetError`。

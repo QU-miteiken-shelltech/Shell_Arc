@@ -68,7 +68,7 @@ flowchart LR
   - 終了時には、保存されているトークンが停止するインスタンスのものと一致する場合にのみ `server.json` を削除します。
 - **ログのリダイレクト（`capture_stdouts`）**: ファイルディスクリプタを `os.dup2` で `<MSK_ROOT>/logs/normal_output.log` と `<MSK_ROOT>/logs/error_output.log` に複製します。どちらも行バッファリングで、起動のたびに切り詰められます。サーバー本体と、起動された子プロセスの両方の出力を取り込みます。
 - **トレイと Podman のライフサイクル（`ShellarcEngineBoot`）**:
-  - `pystray.Icon` をメインスレッドで動かします。生きている間は緑の円、停止していると赤になります。メニューには `Restart` と `Quit` があります。2 秒ごとにウォッチドッグスレッドが監視します。macOS では、UI のコールバックは `PyObjCTools.AppHelper.callAfter` 経由で実行され、`SIGINT` は `MachSignals` で処理されます。
+  - `pystray.Icon` をメインスレッドで動かします。生きている間は `resources/icon_tray_green.png`、停止していると `icon_tray_red.png` を表示します（ファイルがなければ、その色の円になります）。メニューには `Restart` と `Quit` があります。2 秒ごとにウォッチドッグスレッドが監視します。macOS では、UI のコールバックは `PyObjCTools.AppHelper.callAfter` 経由で実行され、`SIGINT` は `MachSignals` で処理されます。
   - Linux 以外のホストで `podman` が `PATH` にある場合、バックグラウンドスレッドで `podman machine start`（タイムアウト 180 秒）を実行します。終了時には `podman machine stop` を実行します。競合を防ぐため、停止の前に開始スレッドの終了を待ちます。
 
 ### 透過的なインポートプロキシ（`src/shellarc_link/engine_hook.py`）
@@ -85,7 +85,7 @@ flowchart LR
 
 ### データディレクトリと実行時ディレクトリの規約
 `root_profile.py` は、`MSKUT_PathSolver` の `mskfs_*` プロパティを調べて、ディレクトリを動的に分類します。
-- **データディレクトリ（末尾に `_` がない）**: `mskfs_msk`（`msk/`）、`mskfs_client`（`client/`）、`mskfs_backup`（`backup/`）、`mskfs_packages`（`packages/`）、`mskfs_dcc`（`dcc/`）。ワークスペースのリセット時にバックアップされるか、削除されます。
+- **データディレクトリ（末尾に `_` がない）**: `mskfs_msk`（`msk/`）、`mskfs_client`（`client/`）、`mskfs_backup`（`backup/`）、`mskfs_packages`（`packages/`）、`mskfs_stdpackages`（`std_packages/`）、`mskfs_dcc`（`dcc/`）。ワークスペースのリセット時にバックアップされるか、削除されます。
 - **実行時ディレクトリ（末尾に `_` がある）**: `mskfs_tmp_`（`tmp/`）、`mskfs_logs_`（`logs/`）。`.DS_Store` や、タイムスタンプ付きの `backup_YYYYMMDDHHMMSS/` ディレクトリと一緒に、リセットをまたいで残ります。
 
 ### ルートの初期化とリモートプロファイルのインストール（`config/root_profile.py`、`ui/init_ops/`）
@@ -257,3 +257,6 @@ sequenceDiagram
   - Inspect（`-i`）: `.msk_*` ファイルを解析する純粋な Python のデコーダーです。コンテナ向けに、任意で `"Interpret as MSK objects"` モードがあります。
 - **埋め込み Web ホスト（`ui/web_ops/`）**: Qt と `pywebview` はどちらも OS のメインスレッドを必要とするため、`webbased` パッケージは `python -m shellarc_client.ui.web_ops.web_window` を別プロセスとして起動します。そのプロセス内では、`LocalFolderServer` が `127.0.0.1:0` で `ThreadingHTTPServer` を動かします。URL のパスにはランダムな 16 バイトのトークン（`/<token>/...`）が必要です。これにより、WebView は相対パスのアセットや `fetch()` のために、有効な HTTP のオリジンを得られます。
 - **パッケージの実行（`ui/package_ops/package_chip.py`）**: `sa_package.ini` のマニフェストを読み、次のいずれかの方法でツールを実行します。ホストのターミナル、Podman のコンテナ（`podman run -it --rm`）、動的に生成されるパラメータダイアログ（`cli_wgui`）、インプロセスの `QMainWindow`（`qt_standalone`）、または `web_window` のサブプロセス（`webbased`）です。
+- **公式パッケージ（`ui/package_ops/package_ops_ui.py`）**: Package タブは `<MSK_ROOT>/std_packages/`、`<MSK_ROOT>/packages/` の順に一覧を表示します。タブのボタンは、`std_packages/` を `pygit2` で Git リポジトリとして管理します。`std_packages/.git` がなければ[公式リポジトリ](https://github.com/QU-miteiken-shelltech/ShellArc_Official_Packages.git)をクローンし、あれば `origin` を fetch して、デフォルトブランチにハードリセットします（追跡されているファイルへのローカルの変更は破棄されます）。
+  - libgit2 は標準ではタイムアウトしないため、このメソッドで `pygit2.settings.server_connect_timeout`（10 秒）と `server_timeout`（30 秒。転送全体ではなく、データを待つ 1 回ごとの時間）を設定します。この設定はプロセス全体に適用されます。`pygit2.GitError` は警告ダイアログに表示します。
+  - クローンと fetch は Qt のメインスレッドで実行するため、完了するかタイムアウトするまでウィンドウは応答しません。
