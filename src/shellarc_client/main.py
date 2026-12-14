@@ -2,7 +2,7 @@ import sys
 import argparse
 from pathlib import Path
 
-from shellarc_client.engine_hook import install_shellarc_engine
+from shellarc_link.engine_hook import install_shellarc_engine
 install_shellarc_engine()
 
 from PySide6.QtWidgets import QApplication, QSplashScreen

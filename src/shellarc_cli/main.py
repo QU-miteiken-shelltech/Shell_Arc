@@ -1,7 +1,7 @@
 """Command line client of the MSK engine server.
 
 Like the GUI it runs no engine code itself: shellarc_engine / shellarc_msk are used
-through the running server (shellarc_client.engine_hook).
+through the running server (shellarc_link.engine_hook).
 
     uv run python -m shellarc_cli <command> ...
 """
@@ -11,7 +11,7 @@ import argparse
 import json
 import sys
 
-from shellarc_client.engine_hook import install_shellarc_engine
+from shellarc_link.engine_hook import install_shellarc_engine
 
 
 class CliError(Exception):
