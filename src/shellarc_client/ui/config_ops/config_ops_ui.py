@@ -160,7 +160,7 @@ class ConfigOpsUi(QWidget):
 
         self.lo = QVBoxLayout(self) 
         self._build_prop_configs_ui() 
-        self._build_worlflow_configs_ui()
+        self._build_workflow_configs_ui()
 
         write_btn = QPushButton(self.tr("Write to Config"))
         write_btn.setAutoDefault(False)
@@ -216,7 +216,7 @@ class ConfigOpsUi(QWidget):
 
         self._reset_prop_cards()  
 
-    def _build_worlflow_configs_ui(self):
+    def _build_workflow_configs_ui(self):
         workflow_settings_gp = QGroupBox(self.tr("Workflow Settings"))
         workflow_settings_lo = QVBoxLayout(workflow_settings_gp)
 

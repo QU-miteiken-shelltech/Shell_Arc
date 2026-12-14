@@ -60,13 +60,9 @@ uv run python -m shellarc_cli status
    - `data_dirs()` in `root_profile.py` takes the folder name from the property name. If the two differ, add the mapping there (`mskfs_stdpackages` → `std_packages`).
 
 ### Preserved Spelling & API Quirks
-Several historical spellings are part of the live binary schema, JSON format, or cross-package API. **Do not rename them in isolation** without a coordinated migration across all packages and existing workspaces:
+Some old spellings remain only so that existing workspaces keep working. Keep these fallbacks:
 - Address table filenames are `.msk_address` and `.msk_address_offset`. Workspaces written before the rename use `.msk_adress` and `.msk_adress_offset`. Read paths accept both through `resolve_address_files` in `address_obj.py`. Keep that legacy fallback. Python identifiers use `address`.
-- `derivitive`: `MSKDN_AbstEdge.derivitive`, `arrow_info["derivitive"]` in `tables/` and `table_view.py`.
-- `eluminate_duplication` / `eluminate_none` in `read_msk.get_entities_by_property`.
-- `arror_info` in `table_capture.set_cell_setters`.
-- `src/shellarc_client/ui/launcher_ops/lancher_ops_ui.py` (missing `u`).
-- `MSK_Field._declear_field`, `FileHyperline`, `ConfigOpsUi._build_worlflow_configs_ui`.
+- The `arrow_info` key is `derivative`. Table files written before the rename use `derivitive`, which `TableBuilder._set_cell` still accepts.
 
 ### Layering: Qt-Free Engine
 - `shellarc_engine` and `shellarc_msk` must not import PySide6 or any other Qt module. Keep Qt-based code (`QSettings`, dialogs, widgets) in `shellarc_client`.

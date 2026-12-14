@@ -19,7 +19,7 @@ from shellarc_engine.config.read_config import ReadClientConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_client.ui.task_ops.tag_creator import TagCreatorDialog, CustomTag
 
-class FileHyperline(QLabel):
+class FileHyperlink(QLabel):
     file_hyperlink_clicked = Signal(str)
 
     def __init__(self, text: str, file_path: str, parent=None):
@@ -122,7 +122,7 @@ class TaskDisplayChip(QWidget):
     def _build_file_label(self, title: str, subtitle: str) -> QVBoxLayout:
         label_lo = QVBoxLayout()
         label_lo.setSpacing(2)
-        file_hyperlink = FileHyperline(text=title, file_path=self.file_path)
+        file_hyperlink = FileHyperlink(text=title, file_path=self.file_path)
         file_hyperlink.setProperty("role", "heading")
         file_hyperlink.setToolTip(self.tr("{0}\nDouble-click to open").format(self.file_path))
         file_hyperlink.file_hyperlink_clicked.connect(self._file_hyperlink_clicked_callback)

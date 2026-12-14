@@ -133,7 +133,7 @@ class RegisterTaskDialog(QDialog):
                     prop_type=MSK_Type(type_name=filter_type_name),
                     prop_name=filter_property_name
                 ),
-                eluminate_duplication=True
+                eliminate_duplication=True
             )
             def extract_number(x: str) -> str:
                 numbers = re.findall(r"\d+", x)

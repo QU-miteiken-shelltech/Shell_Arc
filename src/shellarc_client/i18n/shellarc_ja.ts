@@ -346,42 +346,42 @@
 <context>
     <name>CustomExecPathDialog</name>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="22"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="22"/>
         <source>Executable of {0}</source>
         <translation>{0} の実行ファイル</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="25"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="25"/>
         <source>Executable path : </source>
         <translation>実行ファイルのパス: </translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="29"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="29"/>
         <source>Custom executable path ... </source>
         <translation>実行ファイルのパスを指定 ... </translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="31"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="31"/>
         <source>Browse</source>
         <translation>参照</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="38"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="38"/>
         <source>Set</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="46"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="46"/>
         <source>Open</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="46"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="46"/>
         <source>Any file (*)</source>
         <translation>すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="58"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="58"/>
         <source>No such file:
 {0}</source>
         <translation>ファイルがありません:
@@ -742,37 +742,37 @@ in {1}</source>
 <context>
     <name>LauncherOpsUi</name>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="71"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="71"/>
         <source>Scan tools</source>
         <translation>ツールを検索</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="75"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="75"/>
         <source>Import DCC config</source>
         <translation>DCC設定を読み込む</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="125"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="125"/>
         <source>{0} (ver. {1})</source>
         <translation>{0} (ver. {1})</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="127"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="127"/>
         <source>{0} (version not specified)</source>
         <translation>{0}（バージョン指定なし）</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="133"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="133"/>
         <source>Open</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="133"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="133"/>
         <source>JSON config (*.json)</source>
         <translation>JSON設定 (*.json)</translation>
     </message>
     <message>
-        <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="157"/>
+        <location filename="../ui/launcher_ops/launcher_ops_ui.py" line="157"/>
         <source>The path was saved, but {0} is still not usable ({1}).
 Change &quot;version&quot; or &quot;strict&quot; in dcc_config.json to use another version.</source>
         <translation>パスは保存しましたが、{0} はまだ使えません ({1})。

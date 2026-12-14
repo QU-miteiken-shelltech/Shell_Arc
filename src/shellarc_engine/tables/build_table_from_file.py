@@ -74,6 +74,9 @@ class TableBuilder:
                  target_prop_name=None,
                  max_metanode_num=1
                  ) -> None:
+        # For backward compatibility: table files written before the rename use "derivitive"
+        if "derivitive" in arrow_info:
+            arrow_info["derivative"] = arrow_info.pop("derivitive")
         if len(arrow_info["upstreams"]) <= 0:
             return
         cells_setter = SetCells(

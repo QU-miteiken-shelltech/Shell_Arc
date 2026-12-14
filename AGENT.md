@@ -132,7 +132,7 @@ It consists of six Python packages under `src/` plus a TypeScript Cloudflare Wor
   - Discovers `server.json` (verifying POSIX `st_uid == os.getuid()`), sends the raw 64-byte token, connects via `rpyc.classic.connect_stream`, and exposes remote modules through a module-level `__getattr__` proxy.
   - **Ordering rule:** `install_shellarc_engine()` **must** execute before any `shellarc_engine` or `shellarc_msk` import. Both `shellarc_client/main.py` (at import time) and `shellarc_cli/main.py` (before deferred imports) rely on this.
   - **Proxy conversion rule:** Values returned from `shellarc_engine` / `shellarc_msk` in client/CLI code are RPyC netref proxies. Convert them with `str()`, `list()`, `dict()`, `Path(str(...))` before JSON serialization, Qt widget storage, or local filesystem operations.
-  - **Shared-filesystem assumption:** Several client UI modules (`init_pages.py`, `config_ops_ui.py`, `lancher_ops_ui.py`, `task_ops_ui.py`, `inspect_ops_ui.py`) read/write files locally using paths returned from the remote `MSKUT_PathSolver`. Client and server are assumed to run on the same machine.
+  - **Shared-filesystem assumption:** Several client UI modules (`init_pages.py`, `config_ops_ui.py`, `launcher_ops_ui.py`, `task_ops_ui.py`, `inspect_ops_ui.py`) read/write files locally using paths returned from the remote `MSKUT_PathSolver`. Client and server are assumed to run on the same machine.
 
 ### Workspace Root (`MSK_ROOT`) & Directory Convention
 Resolved by `MSKUT_PathSolver` (`src/shellarc_msk/mskut/path_solver.py`): uses class attribute `MSKUT_PathSolver.root` if set, else `os.environ["MSK_ROOT"]`, else raises `MSKUT_RootNotSetError`.
@@ -181,7 +181,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 | `.msk_container_<field>` | Headerless flat stream of **48-byte** `MSK_Entity` chunks: `container_idx(16B) \| prop_idx(16B) \| addr_idx(16B)`. Memory-mapped via `MSKUT_OnRamMmap`; existing entity updates overwrite in-place, new entities append and re-mmap. |
 
 ### Hypergraph (`mskdn/`), Caching (`mskcc/`), RAM State (`mskut/`), and Diff/Merge (`mskdf/`)
-- **`mskdn`**: `MSKDN_VNode` wraps an `MSK_Entity`; `MSKDN_Metanode(UserList[MSKDN_VNode])` tracks a primary node index `prim_node = 0`; `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` filters containers matching every upstream metanode's primary `(prop, address)` and returns an `MSKDN_AbstEdge(upstream, derivitive, deriving_property)`.
+- **`mskdn`**: `MSKDN_VNode` wraps an `MSK_Entity`; `MSKDN_Metanode(UserList[MSKDN_VNode])` tracks a primary node index `prim_node = 0`; `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` filters containers matching every upstream metanode's primary `(prop, address)` and returns an `MSKDN_AbstEdge(upstream, derivative, deriving_property)`.
 - **`mskcc`**: `MSKCC_CACHE` caches decorated lookup methods keyed by `(func, *_index)` and invalidated by `xxhash.xxh3_64_hexdigest(source_bin)`. Decorated methods **must** receive `allow_make` and a `*_index` parameter as **keyword arguments**.
 - **`mskut`**:
   - `MSKUT_OnRamData` holds process-global binary tables and `container_index_table: dict[MSK_HexIndex, list[int]]`.
@@ -213,7 +213,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 
 ### `tables/`
 - Qt-free 2D table builder backed by `TableGrid` (`grid[row][col]`), `TableCell` (holding an `MSKDN_Metanode`, `item_display` expression with `VAL`, and `nodes_display` `<n>` template), `BuildHeader`, `SetCells`, `table_capture` (global capture buffers serialized to `<MSK_ROOT>/client/table_<name>.json`), and `TableBuilder`.
-- **Coordinate convention:** `arrow_info` dictionaries (`upstreams`, `derivitive`) use **`(col, row)`** tuples, while `TableGrid` indexes **`(row, col)`**; `SetCells` transposes `(p[1], p[0])`. `start_pos` in JSON/UI is 1-based.
+- **Coordinate convention:** `arrow_info` dictionaries (`upstreams`, `derivative`) use **`(col, row)`** tuples, while `TableGrid` indexes **`(row, col)`**; `SetCells` transposes `(p[1], p[0])`. `start_pos` in JSON/UI is 1-based.
 - **Header orientation convention:** `is_vertical=True` writes across a **row** (`header_pos["rows"]`, column headers); `is_vertical=False` writes down a **column** (`header_pos["cols"]`, row headers).
 
 ### `transfer/`, `cloudflare/src/index.ts`, & `workflows/`
@@ -255,11 +255,8 @@ Subdirectories of `<MSK_ROOT>/std_packages/` and `<MSK_ROOT>/packages/` containi
 Do **not** rename these identifiers/filenames casually without updating every cross-package caller and on-disk schema:
 
 - **Address table filenames**: the current names are `.msk_address` / `.msk_address_offset`. Workspaces written before the rename still use `.msk_adress` / `.msk_adress_offset`. Read paths accept both through `resolve_address_files` in `address_obj.py`, which keeps the legacy fallback for backward compatibility. Do **not** remove that fallback. All Python identifiers use the standard `address` spelling.
-- **`derivitive`** (not `derivative`): `MSKDN_AbstEdge.derivitive`, `arrow_info["derivitive"]` in `tables/` and `table_view.py`.
-- **`eluminate_duplication` / `eluminate_none`**: kwargs on `read_msk.get_entities_by_property`.
-- **`arror_info`**: parameter name on `table_capture.set_cell_setters` (whereas `set_cell_expanders` uses `arrow_info`).
-- **UI filenames/symbols**: `src/shellarc_client/ui/launcher_ops/lancher_ops_ui.py` (missing `u`), `ConfigOpsUi._build_worlflow_configs_ui`, `FileHyperline` in `task_display_chip.py`.
-- **Internal MSK methods**: `MSK_Field._declear_field`, `MSK_Property._make_new_type`.
+- **`derivative` key**: table files written before the rename use `arrow_info["derivitive"]`, which `TableBuilder._set_cell` still accepts. Do **not** remove that fallback.
+- **Internal MSK methods**: `MSK_Field._declare_field`, `MSK_Property._make_new_type`.
 
 ---
 

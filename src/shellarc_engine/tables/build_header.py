@@ -38,8 +38,8 @@ class BuildHeader:
         iterator = read_msk.get_entities_by_property(
             target_field_name=self.field_name,
             requested_property=key_property,
-            eluminate_duplication=True,
-            eluminate_none=True,
+            eliminate_duplication=True,
+            eliminate_none=True,
             sort_flag=2 if do_sort_by_num else 1
         )
         if max_count is not None:

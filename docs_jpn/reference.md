@@ -198,7 +198,7 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
     {
       "arrow_info": {
         "upstreams": [[1, 0], [0, 1]],
-        "derivitive": [[1, 1]]
+        "derivative": [[1, 1]]
       },
       "target_prop": ["status", "Status"],
       "max_metanode_num": "10",
@@ -210,7 +210,7 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
     {
       "arrow_info": {
         "upstreams": [[1, 1]],
-        "derivitive": [[5, 10]]
+        "derivative": [[5, 10]]
       }
     }
   ]
@@ -325,7 +325,7 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 
 ### `shellarc_engine`
 - `mskio.create_msk`: `create_field`、`add_field_def`、`create_type`、`create_property`、`create_entity`、`create_by_filter`
-- `mskio.read_msk`: `get_entities_by_property(target_field_name, requested_property, eluminate_duplication=True, eluminate_none=True, sort_flag=1)`、`filter_container_by_entity`、`solve_abst_edge`、`filter_container`
+- `mskio.read_msk`: `get_entities_by_property(target_field_name, requested_property, eliminate_duplication=True, eliminate_none=True, sort_flag=1)`、`filter_container_by_entity`、`solve_abst_edge`、`filter_container`
 - `mskio.write_msk`: `update_info`、`proceed_info`
 - `mskio.merge_msk`: `resolve_previous_checked`、`pull_container_coll`、`merge_container_coll`
 - `config.msk_root`: `default_msk_root`、`env_msk_root`、`usable_msk_root`、`apply_msk_root`、`persist_msk_root`、`forget_msk_root`

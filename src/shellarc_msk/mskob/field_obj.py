@@ -104,14 +104,14 @@ class MSK_Field:
 
         self.pos_index = num_chunks
         if self.allow_make:
-            self._declear_field(field_name=target_field_name)
+            self._declare_field(field_name=target_field_name)
         else:
             raise MSKObject_ExistenceError(
                 f"Requested MSK_Field with name {target_field_name} not exist"
             )
         return []
 
-    def _declear_field(self, 
+    def _declare_field(self, 
                   field_name: str
                   ) -> None:
         field_name_bin = field_name.encode("utf-8")

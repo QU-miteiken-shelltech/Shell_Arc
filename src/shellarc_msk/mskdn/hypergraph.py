@@ -42,7 +42,7 @@ class MSKDN_Hypergraph(MSK_ContainerCollection):
         )
         abst_edge = MSKDN_AbstEdge(
             upstream=upstream_metanodes,
-            derivitive=derived_metanode,
+            derivative=derived_metanode,
             deriving_property=target_prop
         )
         return abst_edge

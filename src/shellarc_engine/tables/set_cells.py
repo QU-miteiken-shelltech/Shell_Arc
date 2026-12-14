@@ -20,7 +20,7 @@ class SetCells:
                   field_name: str,
                   target_prop: MSK_Property, 
                   upstream_cells: list[tuple[int, int]],
-                  derivitive_cell: tuple[int, int],
+                  derivative_cell: tuple[int, int],
                   max_metanode_num: int,
                   item_display: Optional[str]=None,
                   nodes_display: Optional[str]=None
@@ -35,11 +35,11 @@ class SetCells:
             max_count=10
         )
         self.table.set_item(
-            derivitive_cell[1],
-            derivitive_cell[0],
+            derivative_cell[1],
+            derivative_cell[0],
             TableCell(
                 field_name=field_name, 
-                metanode=abst_edge.derivitive,
+                metanode=abst_edge.derivative,
                 upstream_cells=upstream_cells,
                 derived_property=target_prop,
                 max_metanode_num=max_metanode_num,
@@ -63,7 +63,7 @@ class SetCells:
             field_name= field_name,
             target_prop=target_prop, 
             upstream_cells=self.arrow_info["upstreams"],
-            derivitive_cell=self.arrow_info["derivitive"][0],
+            derivative_cell=self.arrow_info["derivative"][0],
             max_metanode_num=max_metanode_num
         )
 
@@ -72,7 +72,7 @@ class SetCells:
 
         Copies the derivation settings from ``self.arrow_info["upstreams"][0]``
         and applies them to every cell between ``upstreams[0]`` and
-        ``derivitive[0]``, shifting upstream coordinates relative to row and
+        ``derivative[0]``, shifting upstream coordinates relative to row and
         column headers. Individual cell linking failures are logged and skipped.
 
         Raises:
@@ -93,8 +93,8 @@ class SetCells:
         item_display = original_item.item_display
         if target_prop is None or upstream_cells is None:
             return
-        c1, c2 = self.arrow_info["upstreams"][0][0], self.arrow_info["derivitive"][0][0]
-        r1, r2 = self.arrow_info["upstreams"][0][1], self.arrow_info["derivitive"][0][1]
+        c1, c2 = self.arrow_info["upstreams"][0][0], self.arrow_info["derivative"][0][0]
+        r1, r2 = self.arrow_info["upstreams"][0][1], self.arrow_info["derivative"][0][1]
 
         for col in range(min(c1, c2), max(c1, c2) + 1):
             for row in range(min(r1, r2), max(r1, r2) + 1):
@@ -117,7 +117,7 @@ class SetCells:
                         field_name=field_name,
                         target_prop=target_prop, 
                         upstream_cells=my_upstream_cells,
-                        derivitive_cell=(col, row),
+                        derivative_cell=(col, row),
                         max_metanode_num=max_metanode_num,
                         item_display=item_display,
                         nodes_display=nodes_display

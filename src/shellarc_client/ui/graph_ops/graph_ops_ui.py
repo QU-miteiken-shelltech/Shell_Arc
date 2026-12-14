@@ -98,7 +98,7 @@ class GraphOpsUi(QWidget):
         entities = read_msk.get_entities_by_property(
             target_field_name=self.field_name,
             requested_property=pivot_property,
-            eluminate_duplication=True
+            eliminate_duplication=True
         )
         entities.sort(
             key=lambda x : x.address.value

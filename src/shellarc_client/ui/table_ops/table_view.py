@@ -109,11 +109,11 @@ class MSK_TableView(QTableWidget):
                     target_prop=target_prop,
                     max_metanode_num=max_metanode_num
                 )
-                col, row = arrow_info["derivitive"][0][0], arrow_info["derivitive"][0][1]
+                col, row = arrow_info["derivative"][0][0], arrow_info["derivative"][0][1]
                 derived_cell = self.cells.get_item(row, col)
                 self.build_from_list()
                 table_capture.set_cell_setters(
-                    arror_info=arrow_info,
+                    arrow_info=arrow_info,
                     max_metanode_num=max_metanode_num,
                     target_property=target_prop.prop_name,
                     item_display=derived_cell.item_display,
@@ -184,11 +184,11 @@ class MSK_TableView(QTableWidget):
         if event.key() == Qt.Key.Key_Return and self._arrow_info:
             arrow_info = {
                 "upstreams" : [], # list[tuple[int, int]]
-                "derivitive" : [] # list[tuple[int, int]]
+                "derivative" : [] # list[tuple[int, int]]
             } # order: (col, row)
             for arrow in self._arrow_info:
                 arrow_info["upstreams"].append(arrow[2])
-            arrow_info["derivitive"].append(self._cell_at(self._arrow_info[-1][1]))
+            arrow_info["derivative"].append(self._cell_at(self._arrow_info[-1][1]))
             try:
                 self._link_table_cells(arrow_info=arrow_info)
             except Exception as e:

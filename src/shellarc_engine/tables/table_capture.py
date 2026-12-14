@@ -49,7 +49,7 @@ def set_header(is_vertical: bool,
         "do_sort_by_num": do_sort_by_num
     }
 
-def set_cell_setters(arror_info: dict,
+def set_cell_setters(arrow_info: dict,
                      max_metanode_num: int,
                      target_property: str,
                      item_display: str,
@@ -58,15 +58,15 @@ def set_cell_setters(arror_info: dict,
     """Append a cell-setter definition to the module capture buffer.
 
     Args:
-        arror_info: Arrow coordinate mapping containing ``"upstreams"`` and
-            ``"derivitive"`` cell coordinates.
+        arrow_info: Arrow coordinate mapping containing ``"upstreams"`` and
+            ``"derivative"`` cell coordinates.
         max_metanode_num: Maximum number of metanodes for the target cell.
         target_property: Target property name derived for the cell.
         item_display: Python expression string formatting each node value.
         nodes_display: Template string formatting metanode indices.
     """
     cell_setter = {
-        "arrow_info": arror_info,
+        "arrow_info": arrow_info,
         "max_metanode_num": str(max_metanode_num),
         "target_property": target_property,
         "item_display": item_display,

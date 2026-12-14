@@ -75,7 +75,7 @@ flowchart LR
 - Calling `install_shellarc_engine()` locates `server.json` (checking POSIX `st_uid == os.getuid()`), sends the 64-byte token, connects via `rpyc.classic.connect_stream`, and inserts `_RemotePackagesFinder` at `sys.meta_path[0]`.
 - Any import rooted in `shellarc_engine` or `shellarc_msk` resolves to a synthetic module whose `__getattr__` forwards attribute lookups to `connection.modules[fullname]`.
 - **Single synchronous connection**: Clients share one RPyC connection with no connection pooling; remote calls from Qt slots run synchronously on the Qt main thread. Long-running server tasks (such as `ProfileInstaller`) therefore run on server-side daemon threads and expose polling state (`done`, `percent`, `error`).
-- **Shared-filesystem assumption**: Some UI modules (e.g., `init_pages.py`, `config_ops_ui.py`, `lancher_ops_ui.py`, `task_ops_ui.py`, `inspect_ops_ui.py`) perform local filesystem I/O using paths retrieved from the remote `MSKUT_PathSolver`, assuming client and server share the same host filesystem.
+- **Shared-filesystem assumption**: Some UI modules (e.g., `init_pages.py`, `config_ops_ui.py`, `launcher_ops_ui.py`, `task_ops_ui.py`, `inspect_ops_ui.py`) perform local filesystem I/O using paths retrieved from the remote `MSKUT_PathSolver`, assuming client and server share the same host filesystem.
 
 ---
 
@@ -186,7 +186,7 @@ All integer offsets and lengths are little-endian unsigned 64-bit (`<Q`, 8 bytes
 - **Hypergraph (`mskdn/`)**:
   - `MSKDN_VNode` wraps an `MSK_Entity`.
   - `MSKDN_Metanode` is a typed list of `MSKDN_VNode`s with a designated primary index `prim_node` (default `0`).
-  - `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` AND-filters containers matching each upstream metanode's primary `(prop, address)`, extracts `target_prop` from each matched container, and returns an `MSKDN_AbstEdge(upstream, derivitive, deriving_property)`.
+  - `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` AND-filters containers matching each upstream metanode's primary `(prop, address)`, extracts `target_prop` from each matched container, and returns an `MSKDN_AbstEdge(upstream, derivative, deriving_property)`.
 
 ### Binary Diffing & Atomic Container Pull (`mskdf/`)
 - `MSKDF_DiffSolver` performs:

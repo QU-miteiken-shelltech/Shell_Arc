@@ -60,13 +60,9 @@ uv run python -m shellarc_cli status
    - `root_profile.py` の `data_dirs()` は、プロパティ名からフォルダ名を作ります。両者が異なる場合は、そこに対応を追加してください（`mskfs_stdpackages` → `std_packages`）。
 
 ### 残してある綴りと API の癖
-歴史的な綴りのいくつかは、現在のバイナリスキーマ、JSON 形式、パッケージをまたぐ API の一部になっています。すべてのパッケージと既存のワークスペースを横断する計画的な移行なしに、単独で名前を変えないでください。
+いくつかの古い綴りは、既存のワークスペースを動かし続けるためだけに残しています。次の後方互換の処理は残してください。
 - アドレスのファイル名は `.msk_address` と `.msk_address_offset` です。改名前のワークスペースは `.msk_adress` と `.msk_adress_offset` を使っています。読み込みは `address_obj.py` の `resolve_address_files` で両方を受け付けます。この後方互換の処理は残してください。Python の識別子はすべて `address` を使います。
-- `derivitive`: `MSKDN_AbstEdge.derivitive`、および `tables/` と `table_view.py` にある `arrow_info["derivitive"]`。
-- `read_msk.get_entities_by_property` の `eluminate_duplication` と `eluminate_none`。
-- `table_capture.set_cell_setters` の `arror_info`。
-- `src/shellarc_client/ui/launcher_ops/lancher_ops_ui.py`（`u` が抜けています）。
-- `MSK_Field._declear_field`、`FileHyperline`、`ConfigOpsUi._build_worlflow_configs_ui`。
+- `arrow_info` のキーは `derivative` です。改名前のテーブルファイルは `derivitive` を使っていて、`TableBuilder._set_cell` はこれも受け付けます。
 
 ### Qt 非依存のエンジン（レイヤー構成）
 - `shellarc_engine` と `shellarc_msk` は、PySide6 やその他の Qt モジュールをインポートしてはいけません。Qt を使うコード（`QSettings`、ダイアログ、ウィジェット）は `shellarc_client` に置いてください。

@@ -75,7 +75,7 @@ flowchart LR
 - `install_shellarc_engine()` を呼ぶと、`server.json` を探します（POSIX では `st_uid == os.getuid()` を確認します）。その後、64 バイトのトークンを送り、`rpyc.classic.connect_stream` で接続します。最後に `_RemotePackagesFinder` を `sys.meta_path[0]` に挿入します。
 - `shellarc_engine` または `shellarc_msk` を起点とするインポートは、合成モジュールに解決されます。その `__getattr__` は、属性の参照を `connection.modules[fullname]` に転送します。
 - **単一の同期接続**: クライアントは 1 本の RPyC 接続を共有し、接続プールは使いません。Qt のスロットから出るリモート呼び出しは、Qt のメインスレッドで同期的に実行されます。そのため、長時間かかるサーバー側の処理（`ProfileInstaller` など）は、サーバー側のデーモンスレッドで動き、進捗を示す属性（`done`、`percent`、`error`）を公開します。
-- **共有ファイルシステムの前提**: 一部の UI モジュール（`init_pages.py`、`config_ops_ui.py`、`lancher_ops_ui.py`、`task_ops_ui.py`、`inspect_ops_ui.py`）は、リモートの `MSKUT_PathSolver` から取得したパスを使ってローカルのファイル I/O を行います。クライアントとサーバーが同じホストのファイルシステムを共有していることを前提としています。
+- **共有ファイルシステムの前提**: 一部の UI モジュール（`init_pages.py`、`config_ops_ui.py`、`launcher_ops_ui.py`、`task_ops_ui.py`、`inspect_ops_ui.py`）は、リモートの `MSKUT_PathSolver` から取得したパスを使ってローカルのファイル I/O を行います。クライアントとサーバーが同じホストのファイルシステムを共有していることを前提としています。
 
 ---
 
@@ -186,7 +186,7 @@ classDiagram
 - **ハイパーグラフ（`mskdn/`）**:
   - `MSKDN_VNode` は `MSK_Entity` をラップします。
   - `MSKDN_Metanode` は、型付きの `MSKDN_VNode` のリストです。主要なインデックス `prim_node`（既定値は `0`）を持ちます。
-  - `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` は、上流の各メタノードの主要な `(prop, address)` に一致するコンテナを AND 条件で絞り込みます。一致した各コンテナから `target_prop` を取り出し、`MSKDN_AbstEdge(upstream, derivitive, deriving_property)` を返します。
+  - `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` は、上流の各メタノードの主要な `(prop, address)` に一致するコンテナを AND 条件で絞り込みます。一致した各コンテナから `target_prop` を取り出し、`MSKDN_AbstEdge(upstream, derivative, deriving_property)` を返します。
 
 ### バイナリの差分と原子的なコンテナ pull（`mskdf/`）
 - `MSKDF_DiffSolver` は次の処理を行います。

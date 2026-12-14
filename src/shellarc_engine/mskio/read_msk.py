@@ -14,8 +14,8 @@ COUNTER = 0
 def get_entities_by_property(
         target_field_name: str,
         requested_property: MSK_Property,
-        eluminate_duplication: bool=True,
-        eluminate_none: bool=True,
+        eliminate_duplication: bool=True,
+        eliminate_none: bool=True,
         sort_flag: int=1 #0: no-sort 1: sort-by-str 2: sort-by-num
         ) -> list[MSK_Entity]:
     """Collect entities for a property across all containers in a field.
@@ -23,9 +23,9 @@ def get_entities_by_property(
     Args:
         target_field_name: Name of the MSK field to scan.
         requested_property: Property to read from each container.
-        eluminate_duplication: Whether to drop entities with duplicate address
+        eliminate_duplication: Whether to drop entities with duplicate address
             values.
-        eluminate_none: Whether to drop entities whose address value is
+        eliminate_none: Whether to drop entities whose address value is
             ``None``.
         sort_flag: Ordering mode: ``0`` for unsorted, ``1`` to sort by string
             value, or ``2`` to sort numerically when a single integer appears in
@@ -47,9 +47,9 @@ def get_entities_by_property(
         #     COUNTER += 1; print(f"loop : {COUNTER}")
         entity = container.request_entity(requesting_prop=requested_property)
         entity_value = entity.address.value
-        if eluminate_duplication and entity_value in appeared:
+        if eliminate_duplication and entity_value in appeared:
             continue
-        if eluminate_none and entity.address.value is None:
+        if eliminate_none and entity.address.value is None:
             continue
         entities.append(entity)
         appeared.append(entity_value)
