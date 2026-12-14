@@ -83,7 +83,7 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
         )
         self.title = QGraphicsSimpleTextItem(self)
         self._reset_title()
-        self.relayout()
+        self._relayout()
 
     def _reset_title(self):
         font = QFont()
@@ -127,10 +127,10 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
     def set_port_counts(self, input_num: int, output_num: int):
         self.input_num = input_num
         self.output_num = output_num
-        self.on_ports_changed()
+        self._on_ports_changed()
 
-    def on_ports_changed(self):
-        self.relayout()
+    def _on_ports_changed(self):
+        self._relayout()
 
     def _sync_ports(self, ports: list[MSKDN_PortWidget], count: int, is_output: bool):
         while len(ports) < count:
@@ -144,7 +144,7 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
             else:
                 port.setParentItem(None)
 
-    def relayout(self):
+    def _relayout(self):
         self._sync_ports(self.inputs, self.input_num, is_output=False)
         self._sync_ports(self.outputs, self.output_num, is_output=True)
         self.setRect(0, 0, self.WIDTH, self.HEIGHT)
@@ -165,7 +165,7 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
                 self.expression = dialog.expr_widget.expression_editor.toPlainText()
                 self.base_color = dialog.expr_widget.base_color
                 self.set_base()
-                self.eval_expressions()
+                self._eval_expressions()
         super().mouseDoubleClickEvent(event)
 
     def itemChange(self, change, value):
@@ -240,13 +240,13 @@ class MSKDN_WireWidget(QGraphicsLineItem):
             if port is not None and self not in port.wires:
                 port.wires.append(self)
 
-    def detach(self):
+    def _detach(self):
         for port in (self.start_port, self.end_port):
             if port is not None and self in port.wires:
                 port.wires.remove(self)
 
     def remove(self):
-        self.detach()
+        self._detach()
         if self.scene() is not None:
             self.scene().removeItem(self)
 
@@ -281,7 +281,7 @@ class MSKDN_NodeScene(QGraphicsScene):
         self.addItem(node)
         return node
 
-    def connect_ports(self, a: MSKDN_PortWidget, b: MSKDN_PortWidget):
+    def _connect_ports(self, a: MSKDN_PortWidget, b: MSKDN_PortWidget):
         if not a.can_connect(b):
             return None
         out, inp = (a, b) if a.is_output else (b, a)
@@ -318,6 +318,6 @@ class MSKDN_NodeScene(QGraphicsScene):
             pos = event.scenePos()
             for item in self.items(QRectF(pos.x() - 8, pos.y() - 8, 16, 16)):
                 if isinstance(item, MSKDN_PortWidget) and wire.start_port.can_connect(item):
-                    self.connect_ports(wire.start_port, item)
+                    self._connect_ports(wire.start_port, item)
                     break
         super().mouseReleaseEvent(event)

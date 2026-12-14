@@ -7,7 +7,7 @@ class DurableLock(TransferBase):
         super().__init__()
 
     def acquire_lock(self, metadata: Optional[dict]=None) -> str | None:
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/lock/acquire",
             body={
                 "name": "MSK_submission",
@@ -21,7 +21,7 @@ class DurableLock(TransferBase):
         return resp.json().get("token", None)
 
     def query_lock_info(self) -> dict:
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/lock/info",
             body={"name": "MSK_submission"}
         )
@@ -29,7 +29,7 @@ class DurableLock(TransferBase):
         return resp.json()
 
     def is_locked(self) -> bool:
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/lock/status",
             body={"name": "MSK_submission"}
         )
@@ -37,7 +37,7 @@ class DurableLock(TransferBase):
         return resp.json().get("locked")
 
     def match_token(self, token: str) -> bool:
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/lock/token_match",
             body={
                 "name": "MSK_submission",
@@ -48,7 +48,7 @@ class DurableLock(TransferBase):
         return resp.json().get("matched")
 
     def release_lock(self, token: str) -> dict:
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/lock/release",
             body={
                 "name": "MSK_submission",

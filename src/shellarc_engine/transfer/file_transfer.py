@@ -21,7 +21,7 @@ class FileTransfer(TransferBase):
         r2_filename = r2_filename.lstrip("/")
         r2_key = f"{r2_key_prefix}{r2_filename}"
 
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/upload/presign",
             body={
                 "contentType": content_type,
@@ -41,7 +41,7 @@ class FileTransfer(TransferBase):
             )
         put.raise_for_status()
 
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/upload/complete",
             body={"key": info["key"]}
         )
@@ -62,7 +62,7 @@ class FileTransfer(TransferBase):
         r2_key = f"{r2_key_prefix}{r2_filename}"
         print(r2_key)
 
-        resp = self.msk_post(
+        resp = self._msk_post(
             url_path="/download/presign",
             body={
                 "key": r2_key,

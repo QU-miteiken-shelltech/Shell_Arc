@@ -428,7 +428,7 @@ class SimplePaintWidget(QWidget):
         self.zoom = 1.0
         self.setFixedSize(self.image.size())
 
-    def save_undo_state(self):
+    def _save_undo_state(self):
         self.undo_stack.append(self.image.copy())
         # 20回まで。大きいキャンバスでは合計約1GBに収まる回数にする
         while len(self.undo_stack) > 1 and (
@@ -437,9 +437,9 @@ class SimplePaintWidget(QWidget):
 
     def undo(self):
         if self.undo_stack:
-            self.set_image(self.undo_stack.pop())
+            self._set_image(self.undo_stack.pop())
 
-    def set_image(self, image: QImage):
+    def _set_image(self, image: QImage):
         self.image = image
         self._fit_widget()
 
@@ -459,12 +459,12 @@ class SimplePaintWidget(QWidget):
         """.clip を読み込んでキャンバスを置き換え、警告の一覧を返す。"""
         reader = ClipReader(path)
         image = reader.compose()
-        self.save_undo_state()
-        self.set_image(image)
+        self._save_undo_state()
+        self._set_image(image)
         return reader.warnings
 
     def clear_canvas(self):
-        self.save_undo_state()
+        self._save_undo_state()
         self.image.fill(Qt.GlobalColor.white)
         self.update()
 
@@ -506,26 +506,26 @@ class SimplePaintWidget(QWidget):
         if not self.image.rect().contains(pos):
             return
 
-        self.save_undo_state()
+        self._save_undo_state()
 
         if self.tool == Tool.FILL:
-            self.flood_fill(pos, self.pen_color)
+            self._flood_fill(pos, self.pen_color)
             self.update()
         else:
             self.last_point = pos
             self.drawing = True
-            self.draw_line_to(pos)
+            self._draw_line_to(pos)
 
     def mouseMoveEvent(self, event):
         if (event.buttons() & Qt.MouseButton.LeftButton) and self.drawing:  # PyQt5: Qt.LeftButton
-            self.draw_line_to(self._to_image(event.position()))
+            self._draw_line_to(self._to_image(event.position()))
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.drawing:
-            self.draw_line_to(self._to_image(event.position()))
+            self._draw_line_to(self._to_image(event.position()))
             self.drawing = False
 
-    def draw_line_to(self, end_point: QPoint):
+    def _draw_line_to(self, end_point: QPoint):
         painter = QPainter(self.image)
         # バケツ塗りで境界に隙間が出ないようアンチエイリアスはOFF（滑らかにしたい場合はTrueに）
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
@@ -548,7 +548,7 @@ class SimplePaintWidget(QWidget):
                     .toAlignedRect().adjusted(-1, -1, 1, 1))
         self.last_point = end_point
 
-    def flood_fill(self, start_pos: QPoint, fill_color: QColor):
+    def _flood_fill(self, start_pos: QPoint, fill_color: QColor):
         """開始点と同じ色の連結領域を塗りつぶす"""
         target_color = self.image.pixelColor(start_pos)
         if target_color == fill_color:
@@ -622,7 +622,7 @@ class MainWindow(QMainWindow):
         btn_fill.clicked.connect(lambda: setattr(self.canvas, "tool", Tool.FILL))
 
         btn_color = QPushButton("色選択")
-        btn_color.clicked.connect(self.choose_color)
+        btn_color.clicked.connect(self._choose_color)
 
         spin_width = QSpinBox()
         spin_width.setRange(1, 50)
@@ -631,13 +631,13 @@ class MainWindow(QMainWindow):
         spin_width.valueChanged.connect(lambda v: setattr(self.canvas, "pen_width", v))
 
         btn_undo = QPushButton("元に戻す")
-        btn_undo.clicked.connect(self.undo)
+        btn_undo.clicked.connect(self._undo)
 
         btn_clear = QPushButton("全消去")
         btn_clear.clicked.connect(self.canvas.clear_canvas)
 
         btn_open = QPushButton("開く")
-        btn_open.clicked.connect(self.choose_clip)
+        btn_open.clicked.connect(self._choose_clip)
 
         for w in (btn_open, btn_pen, btn_eraser, btn_fill, btn_color, spin_width, btn_undo, btn_clear):
             toolbar.addWidget(w)
@@ -654,25 +654,25 @@ class MainWindow(QMainWindow):
         zoom_bar = QHBoxLayout()
         self.zoom_label = QLabel("100%")
         zoom_bar.addStretch()
-        for text, slot in (("－", lambda: self.zoom_by(1 / ZOOM_STEP)), ("＋", lambda: self.zoom_by(ZOOM_STEP)),
-                           ("等倍", self.actual_size), ("全体表示", self.fit_view)):
+        for text, slot in (("－", lambda: self._zoom_by(1 / ZOOM_STEP)), ("＋", lambda: self._zoom_by(ZOOM_STEP)),
+                           ("等倍", self._actual_size), ("全体表示", self._fit_view)):
             button = QPushButton(text)
             button.clicked.connect(slot)
             zoom_bar.addWidget(button)
         zoom_bar.addWidget(self.zoom_label)
         layout.addLayout(zoom_bar)
 
-        self.canvas.zoom_requested.connect(self.zoom_by)
+        self.canvas.zoom_requested.connect(self._zoom_by)
         self.canvas.zoom_changed.connect(lambda z: self.zoom_label.setText(f"{z:.0%}"))
-        for keys, slot in ((QKeySequence.StandardKey.ZoomIn, lambda: self.zoom_by(ZOOM_STEP)),
-                           (QKeySequence.StandardKey.ZoomOut, lambda: self.zoom_by(1 / ZOOM_STEP)),
-                           (QKeySequence("Ctrl+="), lambda: self.zoom_by(ZOOM_STEP)),
-                           (QKeySequence("Ctrl+1"), self.actual_size),
-                           (QKeySequence("Ctrl+0"), self.fit_view)):
+        for keys, slot in ((QKeySequence.StandardKey.ZoomIn, lambda: self._zoom_by(ZOOM_STEP)),
+                           (QKeySequence.StandardKey.ZoomOut, lambda: self._zoom_by(1 / ZOOM_STEP)),
+                           (QKeySequence("Ctrl+="), lambda: self._zoom_by(ZOOM_STEP)),
+                           (QKeySequence("Ctrl+1"), self._actual_size),
+                           (QKeySequence("Ctrl+0"), self._fit_view)):
             QShortcut(QKeySequence(keys), self, slot)
         self.setCentralWidget(container)
 
-    def zoom_by(self, factor: float, anchor: QPointF | None = None):
+    def _zoom_by(self, factor: float, anchor: QPointF | None = None):
         """anchor(キャンバスのウィジェット座標、省略時は表示の中央)を動かさずに拡大縮小する。"""
         viewport = self.scroll.viewport()
         if anchor is None:
@@ -684,27 +684,27 @@ class MainWindow(QMainWindow):
         self.scroll.horizontalScrollBar().setValue(round(anchor.x() * ratio - on_view.x()))
         self.scroll.verticalScrollBar().setValue(round(anchor.y() * ratio - on_view.y()))
 
-    def actual_size(self):
-        self.zoom_by(1.0 / self.canvas.zoom)
+    def _actual_size(self):
+        self._zoom_by(1.0 / self.canvas.zoom)
 
     def _fit_zoom(self) -> float:
         area, image = self.scroll.maximumViewportSize(), self.canvas.image
         return min(area.width() / image.width(), area.height() / image.height())
 
-    def fit_view(self):
+    def _fit_view(self):
         self.canvas.set_zoom(self._fit_zoom())
 
-    def show_whole(self):
+    def _show_whole(self):
         """画像が入れ替わったとき用。全体が見える倍率にする(等倍より大きくはしない)。"""
         self.canvas.set_zoom(min(self._fit_zoom(), 1.0))
 
-    def undo(self):
+    def _undo(self):
         size = self.canvas.image.size()
         self.canvas.undo()
         if self.canvas.image.size() != size:
-            self.show_whole()
+            self._show_whole()
 
-    def choose_clip(self):
+    def _choose_clip(self):
         path, _ = QFileDialog.getOpenFileName(self, "clipファイルを開く", "", "CLIP STUDIO (*.clip)")
         if path:
             self.open_clip(path)
@@ -718,13 +718,13 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "読み込みエラー", f"{path}\n{type(e).__name__}: {e}")
             return
         QApplication.restoreOverrideCursor()
-        self.show_whole()
+        self._show_whole()
         if warnings:
             box = QMessageBox(QMessageBox.Icon.Warning, "読み込み", "一部は元の表示と異なる可能性があります。", parent=self)
             box.setDetailedText("\n".join(warnings))
             box.exec()
 
-    def choose_color(self):
+    def _choose_color(self):
         color = QColorDialog.getColor(self.canvas.pen_color, self)
         if color.isValid():
             self.canvas.pen_color = color

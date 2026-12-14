@@ -61,20 +61,20 @@ class CellEditDialog(QDialog):
 
         self.mutable_checkbox = QCheckBox(self.tr("Mutable"))
         self.mutable_checkbox.setChecked(False)
-        self.mutable_checkbox.stateChanged.connect(self.init_items_view)
+        self.mutable_checkbox.stateChanged.connect(self._init_items_view)
         self.dialog_lo.addWidget(self.mutable_checkbox)
 
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
         scroll_widget = QWidget()
         self.scroll_lo = QVBoxLayout(scroll_widget)
-        self.init_items_view()
+        self._init_items_view()
         scroll_area.setWidget(scroll_widget)
         self.dialog_lo.addWidget(scroll_area)
 
         self.setLayout(self.dialog_lo)
 
-    def init_items_view(self):
+    def _init_items_view(self):
         while self.scroll_lo.count():
             widget = self.scroll_lo.takeAt(0).widget()
             if widget is not None:
@@ -99,7 +99,7 @@ class CellEditDialog(QDialog):
                 value_apply_btn.setMaximumWidth(65)
                 value_apply_btn.clicked.connect(
                     partial(
-                        self.edit_value,
+                        self._edit_value,
                         container_index=node.container_index,
                         prop=node.prop,
                         cell_index_in_metanode=i
@@ -109,7 +109,7 @@ class CellEditDialog(QDialog):
                 self.scroll_lo.addLayout(value_edit_lo)
 
 
-    def edit_value(self,
+    def _edit_value(self,
                    container_index: MSK_HexIndex,
                    prop: MSK_Property,
                    cell_index_in_metanode: int
@@ -127,7 +127,7 @@ class CellEditDialog(QDialog):
             do_override=True
         )
         self.cell.metanode[cell_index_in_metanode].entity = new_entity
-        self.init_items_view()
+        self._init_items_view()
 
 
     def set_nodes_display(self) -> None:

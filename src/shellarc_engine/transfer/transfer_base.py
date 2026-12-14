@@ -20,7 +20,7 @@ class TransferBase:
         self.AUTH = {"Authorization" : f"Bearer {TOKEN}"}
         self.API_URL = os.environ["API_ENTRY_URL"]
 
-    def msk_post(self, url_path: str, body: dict, timeout: int=20) -> requests.Response:
+    def _msk_post(self, url_path: str, body: dict, timeout: int=20) -> requests.Response:
         if not url_path.startswith("/"):
             url_path = f"/{url_path}"
         resp = requests.post(

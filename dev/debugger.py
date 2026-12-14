@@ -115,7 +115,7 @@ class MskTableModel:
                     extra[k] = Column(e.prop, e.prop.prop_type.type_name, True)
         self.columns.extend(extra.values())
 
-    def refresh_row(self, cid):
+    def _refresh_row(self, cid):
         from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
         c = self.coll.request_container(MSK_HexIndex(value=cid))
         self.rows[cid] = self._cells_of(c)
@@ -143,7 +143,7 @@ class MskTableModel:
         self.coll.write_entity(
             MSK_HexIndex(value=cid), column.prop, address, do_override=column.is_override
         )
-        return self.refresh_row(cid)[column.key]
+        return self._refresh_row(cid)[column.key]
 
     # -- versions (Ref cells)
     def _versioned(self, cid, column):
@@ -187,19 +187,19 @@ def run_ui(field_name):
             self.field_box = ttk.Combobox(top, textvariable=self.field_var, state="readonly",
                                           values=MSK_Field.field_names(), width=14)
             self.field_box.pack(side="left", padx=4)
-            self.field_box.bind("<<ComboboxSelected>>", lambda e: self.load_field(self.field_var.get()))
-            ttk.Button(top, text="Reload", command=lambda: self.load_field(self.field_var.get())).pack(side="left")
+            self.field_box.bind("<<ComboboxSelected>>", lambda e: self._load_field(self.field_var.get()))
+            ttk.Button(top, text="Reload", command=lambda: self._load_field(self.field_var.get())).pack(side="left")
             self.hex_var = tk.BooleanVar(value=False)
-            ttk.Checkbutton(top, text="Show hex", variable=self.hex_var, command=self.rebuild).pack(side="left", padx=8)
+            ttk.Checkbutton(top, text="Show hex", variable=self.hex_var, command=self._rebuild).pack(side="left", padx=8)
             ttk.Label(top, text="Filter").pack(side="left", padx=(12, 2))
             self.fcol_var = tk.StringVar(value="(all)")
             self.fcol_box = ttk.Combobox(top, textvariable=self.fcol_var, state="readonly", width=22)
             self.fcol_box.pack(side="left")
-            self.fcol_box.bind("<<ComboboxSelected>>", lambda e: self.rebuild())
+            self.fcol_box.bind("<<ComboboxSelected>>", lambda e: self._rebuild())
             self.ftext_var = tk.StringVar()
-            self.ftext_var.trace_add("write", lambda *a: self.rebuild())
+            self.ftext_var.trace_add("write", lambda *a: self._rebuild())
             ttk.Entry(top, textvariable=self.ftext_var, width=22).pack(side="left", padx=4)
-            ttk.Button(top, text="Version +1", command=self.bump).pack(side="right")
+            ttk.Button(top, text="Version +1", command=self._bump).pack(side="right")
 
             mid = ttk.Frame(self)
             mid.pack(fill="both", expand=True, padx=6)
@@ -210,8 +210,8 @@ def run_ui(field_name):
             ys.pack(side="right", fill="y")
             xs.pack(side="bottom", fill="x")
             self.tree.pack(fill="both", expand=True)
-            self.tree.bind("<Button-1>", self.on_click, add="+")
-            self.tree.bind("<Double-1>", self.on_double)
+            self.tree.bind("<Button-1>", self._on_click, add="+")
+            self.tree.bind("<Double-1>", self._on_double)
 
             self.status = tk.StringVar(value="")
             ttk.Label(self, textvariable=self.status, anchor="w").pack(fill="x", padx=6)
@@ -219,21 +219,21 @@ def run_ui(field_name):
             self.log_text.pack(fill="x", padx=6, pady=(2, 6))
 
             self.field_var.set(first_field)
-            self.load_field(first_field)
+            self._load_field(first_field)
 
         # -- helpers
-        def log(self, msg):
+        def _log(self, msg):
             self.log_text.insert("end", time.strftime("%H:%M:%S ") + msg + "\n")
             self.log_text.see("end")
 
-        def show_text(self, cell):
+        def _show_text(self, cell):
             value, hexidx = cell
             if not self.hex_var.get():
                 return value
             return "" if hexidx == self.model.NULL else hexidx[:10] + "…"
 
-        def load_field(self, name):
-            self.cancel_edit()
+        def _load_field(self, name):
+            self._cancel_edit()
             self.status.set(f"loading {name} ...")
             self.update_idletasks()
             try:
@@ -243,24 +243,24 @@ def run_ui(field_name):
             except Exception as e:  # keep the UI alive: this is a debugging tool
                 self.model = None
                 messagebox.showerror("load failed", repr(e))
-                self.log(f"load {name} FAILED: {e!r}")
+                self._log(f"load {name} FAILED: {e!r}")
                 return
             self.columns = self.model.columns
             ids = ["id"] + [f"c{i}" for i in range(len(self.columns))]
             self.tree.configure(columns=ids)
-            self.tree.heading("id", text="container id", command=lambda: self.sort_by(-1))
+            self.tree.heading("id", text="container id", command=lambda: self._sort_by(-1))
             self.tree.column("id", width=270, stretch=False)
             for i, col in enumerate(self.columns):
-                self.tree.heading(f"c{i}", text=col.label, command=lambda i=i: self.sort_by(i))
+                self.tree.heading(f"c{i}", text=col.label, command=lambda i=i: self._sort_by(i))
                 self.tree.column(f"c{i}", width=170, stretch=False)
             self.fcol_box.configure(values=["(all)"] + [c.label for c in self.columns])
             self.fcol_var.set("(all)")
             self.sort_state = (None, False)
-            self.rebuild()
-            self.log(f"loaded {name}: {len(self.model.order)} containers, {len(self.columns)} columns, "
+            self._rebuild()
+            self._log(f"loaded {name}: {len(self.model.order)} containers, {len(self.columns)} columns, "
                      f"{time.time() - t0:.1f}s")
 
-        def visible_ids(self):
+        def _visible_ids(self):
             ids = list(self.model.order)
             text = self.ftext_var.get().strip().lower()
             if text:
@@ -276,35 +276,35 @@ def run_ui(field_name):
                     ids.sort(key=lambda cid: natural_key(self.model.cell(cid, self.columns[col])[0]), reverse=rev)
             return ids
 
-        def row_values(self, cid):
-            return [cid] + [self.show_text(self.model.cell(cid, c)) for c in self.columns]
+        def _row_values(self, cid):
+            return [cid] + [self._show_text(self.model.cell(cid, c)) for c in self.columns]
 
-        def rebuild(self):
+        def _rebuild(self):
             if self.model is None:
                 return
-            self.cancel_edit()
+            self._cancel_edit()
             self.tree.delete(*self.tree.get_children())
-            ids = self.visible_ids()
+            ids = self._visible_ids()
             for cid in ids:
-                self.tree.insert("", "end", iid=cid, values=self.row_values(cid))
+                self.tree.insert("", "end", iid=cid, values=self._row_values(cid))
             self.status.set(f"{self.model.field_name}: showing {len(ids)} / {len(self.model.order)} containers")
 
-        def sort_by(self, col):
+        def _sort_by(self, col):
             prev, rev = self.sort_state
             self.sort_state = (col, (not rev) if prev == col else False)
-            self.rebuild()
+            self._rebuild()
 
         # -- selection
-        def cell_at(self, event):
+        def _cell_at(self, event):
             row = self.tree.identify_row(event.y)
             colid = self.tree.identify_column(event.x)   # "#1" = id column
             if not row or not colid:
                 return None, None
             return row, int(colid[1:]) - 2               # -1 = id column, 0.. = property columns
 
-        def on_click(self, event):
-            self.cancel_edit()
-            row, ci = self.cell_at(event)
+        def _on_click(self, event):
+            self._cancel_edit()
+            row, ci = self._cell_at(event)
             self.sel = (row, ci)
             if row is None:
                 return
@@ -322,16 +322,16 @@ def run_ui(field_name):
             self.status.set(msg)
 
         # -- editing
-        def cancel_edit(self):
+        def _cancel_edit(self):
             if self.editor is not None:
                 self.editor.destroy()
                 self.editor = None
 
-        def on_double(self, event):
-            row, ci = self.cell_at(event)
+        def _on_double(self, event):
+            row, ci = self._cell_at(event)
             if row is None or ci is None or ci < 0:
                 return
-            self.cancel_edit()
+            self._cancel_edit()
             col = self.columns[ci]
             bbox = self.tree.bbox(row, f"#{ci + 2}")
             if not bbox:
@@ -342,25 +342,25 @@ def run_ui(field_name):
             entry.select_range(0, "end")
             entry.place(x=x, y=y, width=w, height=h)
             entry.focus_set()
-            entry.bind("<Return>", lambda e: self.commit(row, ci, entry.get()))
-            entry.bind("<Escape>", lambda e: self.cancel_edit())
+            entry.bind("<Return>", lambda e: self._commit(row, ci, entry.get()))
+            entry.bind("<Escape>", lambda e: self._cancel_edit())
             self.editor = entry
 
-        def commit(self, row, ci, text):
+        def _commit(self, row, ci, text):
             col = self.columns[ci]
-            self.cancel_edit()
+            self._cancel_edit()
             try:
                 new = self.model.write(row, col, text)
             except Exception as e:
                 messagebox.showerror("write failed", str(e))
-                self.log(f"write {row} {col.label} <- {text!r} FAILED: {e!r}")
+                self._log(f"write {row} {col.label} <- {text!r} FAILED: {e!r}")
                 return
             if new is None:
                 return
-            self.tree.item(row, values=self.row_values(row))
-            self.log(f"write_entity {row} {col.label} <- {text!r}  address={new[1]}")
+            self.tree.item(row, values=self._row_values(row))
+            self._log(f"write_entity {row} {col.label} <- {text!r}  address={new[1]}")
 
-        def bump(self):
+        def _bump(self):
             row, ci = self.sel
             if row is None or ci is None or ci < 0:
                 messagebox.showinfo("Version +1", "select a Ref-typed cell first")
@@ -370,9 +370,9 @@ def run_ui(field_name):
                 v = self.model.bump_version(row, col)
             except Exception as e:
                 messagebox.showerror("version failed", str(e))
-                self.log(f"update_version {row} {col.label} FAILED: {e!r}")
+                self._log(f"update_version {row} {col.label} FAILED: {e!r}")
                 return
-            self.log(f"update_version {row} {col.label} -> {v}")
+            self._log(f"update_version {row} {col.label} -> {v}")
             self.status.set(f"{col.label} | version={v}")
 
     app = App(field_name)

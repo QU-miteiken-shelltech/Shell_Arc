@@ -23,7 +23,7 @@ class TableBuilder:
             self.table_solutions = json.load(f)
         self.field_name = self.table_solutions.get("field", None)
 
-    def set_header(self, header_pos: int, info: dict, is_vertical: bool):
+    def _set_header(self, header_pos: int, info: dict, is_vertical: bool):
         repetition = int(info.get("repetition", "1"))
         start_pos = int(info.get("start_pos", "2")) - 1
         max_count = int(info.get("max_count", None)) if info.get("max_count", None) else None
@@ -58,18 +58,18 @@ class TableBuilder:
             start_pos = next_start_pos
 
     @overload
-    def set_cell(self, arrow_info: dict[str, list]) -> None:
+    def _set_cell(self, arrow_info: dict[str, list]) -> None:
         ...
         
     @overload
-    def set_cell(self, 
+    def _set_cell(self, 
                  arrow_info: dict[str, list],
                  target_prop_name: Optional[str]=None,
                  max_metanode_num: int=1
                  ) -> None:
         ...
 
-    def set_cell(self, 
+    def _set_cell(self, 
                  arrow_info,
                  target_prop_name=None,
                  max_metanode_num=1
@@ -100,19 +100,19 @@ class TableBuilder:
     def build_table_from_file(self) -> TableGrid:
 
         for pos, info in self.table_solutions.get("headers", {}).get("vertical", {}).items():
-            self.set_header(header_pos=int(pos), info=info, is_vertical=True)
+            self._set_header(header_pos=int(pos), info=info, is_vertical=True)
         for pos, info in self.table_solutions.get("headers", {}).get("horizontal", {}).items():
-            self.set_header(header_pos=int(pos), info=info, is_vertical=False)
+            self._set_header(header_pos=int(pos), info=info, is_vertical=False)
         for cell_setter in self.table_solutions.get("cell_setters", []):
             arrow_info = cell_setter.get("arrow_info")
-            self.set_cell(
+            self._set_cell(
                 arrow_info=arrow_info,
                 target_prop_name=cell_setter.get("target_property", None),
                 max_metanode_num=cell_setter.get("max_metanode_num", 1)
             )
         for cell_expander in self.table_solutions.get("cell_expanders", []):
             arrow_info = cell_expander.get("arrow_info")
-            self.set_cell(arrow_info=arrow_info)
+            self._set_cell(arrow_info=arrow_info)
         return self.table
 
 class TableArchiver:

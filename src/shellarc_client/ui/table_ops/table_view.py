@@ -24,9 +24,9 @@ class MSK_TableView(QTableWidget):
         super().__init__(parent)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        self.itemDoubleClicked.connect(self.item_double_clicked)
-        self.horizontalHeader().sectionDoubleClicked.connect(self.hor_header_double_clicked)
-        self.verticalHeader().sectionDoubleClicked.connect(self.vert_header_double_clicked)
+        self.itemDoubleClicked.connect(self._item_double_clicked)
+        self.horizontalHeader().sectionDoubleClicked.connect(self._hor_header_double_clicked)
+        self.verticalHeader().sectionDoubleClicked.connect(self._vert_header_double_clicked)
 
         self.cells = TableGrid()
         self.header_pos = {"rows": [], "cols": []}
@@ -44,14 +44,14 @@ class MSK_TableView(QTableWidget):
                 else:
                     self.setItem(row, col, TableCellItem(cell))
 
-    def item_double_clicked(self, clicked_item):
+    def _item_double_clicked(self, clicked_item):
         print(clicked_item)
         cell_edit_dialog = CellEditDialog(cell=clicked_item.cell)
         cell_edit_dialog.exec()
         cell_edit_dialog.set_nodes_display()
         clicked_item.setText(clicked_item.cell.text)
 
-    def vert_header_double_clicked(self, logical_index):
+    def _vert_header_double_clicked(self, logical_index):
         HeaderEditDialog(
             logical_index=logical_index,
             is_vertical=True,
@@ -59,7 +59,7 @@ class MSK_TableView(QTableWidget):
             parent=self
         ).exec()
 
-    def hor_header_double_clicked(self, logical_index):
+    def _hor_header_double_clicked(self, logical_index):
         HeaderEditDialog(
             logical_index=logical_index,
             is_vertical=False,
@@ -83,7 +83,7 @@ class MSK_TableView(QTableWidget):
                 )
         super().mousePressEvent(event)  
 
-    def link_table_cells(self,
+    def _link_table_cells(self,
                          arrow_info: dict[str, list]
                          ) -> None:
         if len(arrow_info["upstreams"]) <= 0:
@@ -163,7 +163,7 @@ class MSK_TableView(QTableWidget):
                 arrow_info["upstreams"].append(arrow[2])
             arrow_info["derivitive"].append(self._cell_at(self._arrow_info[-1][1]))
             try:
-                self.link_table_cells(arrow_info=arrow_info)
+                self._link_table_cells(arrow_info=arrow_info)
             except Exception as e:
                 print(e)
             finally:

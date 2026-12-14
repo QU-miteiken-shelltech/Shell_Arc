@@ -36,11 +36,11 @@ class TaskOpsUi(QWidget):
         scan_btn = QPushButton(self.tr("Scan"))
         scan_btn.setAutoDefault(False)
         scan_btn.setProperty("variant", "primary")
-        scan_btn.clicked.connect(self.scan_mount_dir)
+        scan_btn.clicked.connect(self._scan_mount_dir)
         scan_lo.addWidget(scan_btn)
         import_btn = QPushButton(self.tr("Import"))
         import_btn.setAutoDefault(False)
-        import_btn.clicked.connect(self.import_to_mount)
+        import_btn.clicked.connect(self._import_to_mount)
         scan_lo.addWidget(import_btn)
         self.lo.addLayout(scan_lo)
 
@@ -67,7 +67,7 @@ class TaskOpsUi(QWidget):
                 master_ui_widget=self
             )
             tracking_gp_lo.addWidget(task_display_item)
-            task_display_item.mount_status_changed_sig.connect(self.mount_status_changed)
+            task_display_item.mount_status_changed_sig.connect(self._mount_status_changed)
         if not mount_file_info.get("tracking", {}):
             tracking_gp_lo.addWidget(muted_label(self.tr("No files")))
         tracking_gp_lo.addStretch()
@@ -88,7 +88,7 @@ class TaskOpsUi(QWidget):
                 display_type=TaskDisplayChip.TaskDisplayType.DETECTED_ZONE,
                 allow_custom_tag=True
             )
-            task_display_item.mount_status_changed_sig.connect(self.mount_status_changed)
+            task_display_item.mount_status_changed_sig.connect(self._mount_status_changed)
             detected_gp_lo.addWidget(task_display_item)
         if not mount_file_info.get("detected", []):
             detected_gp_lo.addWidget(muted_label(self.tr("No files")))
@@ -111,7 +111,7 @@ class TaskOpsUi(QWidget):
                 allow_custom_tag=True
             )
             untracked_gp_lo.addWidget(task_display_item)
-            task_display_item.mount_status_changed_sig.connect(self.mount_status_changed)
+            task_display_item.mount_status_changed_sig.connect(self._mount_status_changed)
         if not mount_file_info.get("untracked", []):
             untracked_gp_lo.addWidget(muted_label(self.tr("No files")))
         untracked_gp_lo.addStretch()
@@ -130,7 +130,7 @@ class TaskOpsUi(QWidget):
                 self._clear_layout(item.layout())
                 item.layout().deleteLater()
 
-    def scan_mount_dir(self):
+    def _scan_mount_dir(self):
         mount_info = mount_file_manager.scan_mounted_dir()
         self.build_ui()
         if mount_info["missing"]:
@@ -150,15 +150,15 @@ class TaskOpsUi(QWidget):
                 self.tr("No edited or new items detected in the mount directory")
             )
 
-    def import_to_mount(self):
+    def _import_to_mount(self):
         filename, _ = QFileDialog.getOpenFileName(self, self.tr("Select a file"), "", self.tr("Any file (*)"))
         if not filename:
             return
         mount_file_manager.copy_to_mount(src_filepath=filename)
-        self.scan_mount_dir()
+        self._scan_mount_dir()
 
     @Slot(str, str, object)
-    def mount_status_changed(self, 
+    def _mount_status_changed(self, 
                              operation_type: str, 
                              file_path: str, 
                              affiliation: MSK_Container | None
@@ -168,7 +168,7 @@ class TaskOpsUi(QWidget):
                 mount_file_manager.write_file_status(
                     info={"detected": [file_path]}
                 ) 
-                self.scan_mount_dir()
+                self._scan_mount_dir()
             elif operation_type == "UNTRACK":
                 mount_file_manager.write_file_status(
                     info={"untracked": [file_path]}

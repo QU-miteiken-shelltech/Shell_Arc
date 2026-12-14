@@ -57,12 +57,12 @@ class GraphOpsUi(QWidget):
         lo.addLayout(settings_lo)
         lo.addWidget(muted_label(self.tr("Right-click the canvas to add a node.")))
 
-        self.field_combo.currentIndexChanged.connect(self.switch_field)
+        self.field_combo.currentIndexChanged.connect(self._switch_field)
         self.pivot_property_combo.currentIndexChanged.connect(self.switch_pivot_property)
         self.pivot_value_combo.currentIndexChanged.connect(self.switch_pivot_value)
         self.display_property_combo.currentIndexChanged.connect(self.switch_display_property)
 
-        self.switch_field()
+        self._switch_field()
         self.switch_display_property()
 
         self.view = QGraphicsView(self.scene, self)
@@ -73,9 +73,9 @@ class GraphOpsUi(QWidget):
 
         self.resize(800, 500)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.customContextMenuRequested.connect(self.build_context_menu)
+        self.customContextMenuRequested.connect(self._build_context_menu)
 
-    def switch_field(self):
+    def _switch_field(self):
         new_field_name = self.field_combo.currentText()
         current_field = MSK_Field(field_name=new_field_name)
         self.field_members = [p for p in current_field.field_ls]
@@ -132,7 +132,7 @@ class GraphOpsUi(QWidget):
                     metanode.prim_node = i
                     break
 
-    def build_context_menu(self, position: QPoint):
+    def _build_context_menu(self, position: QPoint):
         menu = QMenu(self)
         menu.clear()
 
@@ -143,11 +143,11 @@ class GraphOpsUi(QWidget):
         for available_metanode in self.available_metanodes:
             action = menu.addAction(available_metanode.get_prim_node().address.value)
             action.setData(available_metanode)
-            action.triggered.connect(lambda checked=False, a=action, p=scene_pos: self.spawn_node(a, p))
+            action.triggered.connect(lambda checked=False, a=action, p=scene_pos: self._spawn_node(a, p))
 
         menu.exec(glob_pos)
 
-    def spawn_node(self, action: QAction, spawn_pos: QPointF):
+    def _spawn_node(self, action: QAction, spawn_pos: QPointF):
         if isinstance(action, QAction):
             metanode : MSKDN_Metanode = action.data()  
             self.scene.add_node(

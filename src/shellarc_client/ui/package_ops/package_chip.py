@@ -64,7 +64,7 @@ class CliGuiToolDialog(QDialog):
         self.dialog_lo = QVBoxLayout()
         self.setLayout(self.dialog_lo)
 
-        self.build_cli_gui(exposed_params=exposed_params)
+        self._build_cli_gui(exposed_params=exposed_params)
 
         self.dialog_lo.addSpacing(10)
         execute_btn = QPushButton(self.tr("Execute"))
@@ -72,7 +72,7 @@ class CliGuiToolDialog(QDialog):
         execute_btn.clicked.connect(self.accept)
         self.dialog_lo.addWidget(execute_btn)
 
-    def build_cli_gui(self, exposed_params):
+    def _build_cli_gui(self, exposed_params):
         for param_name, param_ui in exposed_params.items():
             param_lo = QHBoxLayout()
             param_lo.addWidget(QLabel(param_name))
@@ -143,7 +143,7 @@ class CliGuiToolDialog(QDialog):
         if filename:
             target_line_edit.setText(filename)
 
-    def build_command_args(self) -> list[str]:
+    def _build_command_args(self) -> list[str]:
         cmd_args = shlex.split(self.root_command)
 
         for param_name, (p_type, widget) in self.param_widgets.items():
@@ -163,7 +163,7 @@ class CliGuiToolDialog(QDialog):
         return cmd_args
 
     def composed_cmd(self):
-        cmd_args = self.build_command_args()
+        cmd_args = self._build_command_args()
         return cmd_args
           
 
@@ -257,12 +257,12 @@ class PackageChip(QWidget):
         self.chip_lo.addStretch()
         run_pkg_btn = QPushButton(self.tr("Run"))
         run_pkg_btn.setAutoDefault(False)
-        run_pkg_btn.clicked.connect(getattr(self, f"run_{pkg_type}"))
+        run_pkg_btn.clicked.connect(getattr(self, f"_run_{pkg_type}"))
         self.chip_lo.addWidget(run_pkg_btn)
 
         self.setLayout(self.chip_lo)
 
-    def run_cli(self):
+    def _run_cli(self):
         entry_cmd_file = self.pkg_root / self.pkg_entry
         if not entry_cmd_file.exists():
            raise ValueError(f"Entry script {str(entry_cmd_file)} not found")
@@ -282,7 +282,7 @@ class PackageChip(QWidget):
         else:
             self._run_cli_on_sys(joined_cmd=joined_cmd)
 
-    def run_cli_wgui(self):
+    def _run_cli_wgui(self):
         gui_config_file = self.pkg_root / self.pkg_entry
         if not gui_config_file.exists():
             return
@@ -391,7 +391,7 @@ class PackageChip(QWidget):
                               "then press Run again.")
         QMessageBox.warning(self, self.pkg_name, message)
 
-    def run_qt_standalone(self):
+    def _run_qt_standalone(self):
         entry_file_path = self.pkg_root / self.pkg_entry
         if not entry_file_path.exists():
             raise ValueError(f"Non existing entry file {entry_file_path}")
@@ -424,10 +424,10 @@ class PackageChip(QWidget):
         self.opened_windows.append(entry_window)
         entry_window.show()
 
-    def run_sa_override(self):
+    def _run_sa_override(self):
        ...
 
-    def run_webbased(self):
+    def _run_webbased(self):
         """Show the entry HTML in a window of the OS web engine (pywebview).
 
         The window runs in its own process (ui/web_ops/web_window.py): pywebview and Qt
@@ -455,7 +455,7 @@ class PackageChip(QWidget):
             self.web_timer = QTimer(self)
             self.web_timer.setInterval(500)
             self.web_timer.timeout.connect(self._watch_web_window)
-            QApplication.instance().aboutToQuit.connect(self.close_web_window)
+            QApplication.instance().aboutToQuit.connect(self._close_web_window)
         self.web_timer.start()
 
     def _watch_web_window(self):
@@ -474,7 +474,7 @@ class PackageChip(QWidget):
                     errors[-1] if errors else self.tr("exit code {0}").format(code))
             )
 
-    def close_web_window(self):
+    def _close_web_window(self):
         if self.web_process is None or self.web_process.poll() is not None:
             return
         self.web_process.terminate()

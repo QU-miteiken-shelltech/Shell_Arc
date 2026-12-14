@@ -71,12 +71,12 @@ class HeaderEditDialog(QDialog):
 
         apply_btn = QPushButton(self.tr("Apply"))
         apply_btn.setAutoDefault(False)
-        apply_btn.clicked.connect(self.apply_header)
+        apply_btn.clicked.connect(self._apply_header)
         self.dialog_lo.addWidget(apply_btn)
 
         self.setLayout(self.dialog_lo)
 
-    def apply_header(self):
+    def _apply_header(self):
         repetition = int(self.repetition_input.text())
         start_pos = int(self.start_pos_input.text()) - 1 if self.start_pos_input.text() else 0
         max_count = int(self.max_count_input.text()) if self.max_count_input.text() else None

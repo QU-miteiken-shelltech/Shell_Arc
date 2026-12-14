@@ -16,7 +16,7 @@ class SetCells:
         self.field_name = field_name
         self.arrow_info = arrow_info
 
-    def link_cell(self,
+    def _link_cell(self,
                   field_name: str,
                   target_prop: MSK_Property, 
                   upstream_cells: list[tuple[int, int]],
@@ -52,7 +52,7 @@ class SetCells:
                      target_prop: MSK_Property,
                      max_metanode_num: int=1):
         field_name = self.field_name
-        self.link_cell(
+        self._link_cell(
             field_name= field_name,
             target_prop=target_prop, 
             upstream_cells=self.arrow_info["upstreams"],
@@ -95,7 +95,7 @@ class SetCells:
                         my_upstream_col = col + col_offset
                     my_upstream_cells.append((my_upstream_col, my_upstream_row))
                 try:
-                    self.link_cell(
+                    self._link_cell(
                         field_name=field_name,
                         target_prop=target_prop, 
                         upstream_cells=my_upstream_cells,

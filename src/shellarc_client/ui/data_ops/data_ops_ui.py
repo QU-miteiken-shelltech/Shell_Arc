@@ -43,7 +43,7 @@ class DataOpsUi(QWidget):
         # --- where the new data set lives: folder path + Browse + Initialize
         init_btn = QPushButton(self.tr("Initialize"))
         init_btn.setAutoDefault(False)
-        init_btn.clicked.connect(self.check_folder)
+        init_btn.clicked.connect(self._check_folder)
         init_btn.setProperty("variant", "primary")
         self.empty_state = EmptyState(self.tr("New data set"), self.tr("Set up fields, types and properties."), init_btn)
         self.lo.addWidget(self.empty_state)
@@ -51,7 +51,7 @@ class DataOpsUi(QWidget):
         self.setLayout(self.lo)
 
     # ------------------------------------------------------------------ build
-    def build_ui(self):
+    def _build_ui(self):
         if self._is_built:          # "Initialize" pressed twice must not duplicate the sections
             return
         self._is_built = True
@@ -69,7 +69,7 @@ class DataOpsUi(QWidget):
         create_field_lo.addWidget(self.create_field_input)
         create_field_btn = QPushButton(self.tr("Create"))
         create_field_btn.setAutoDefault(False)
-        create_field_btn.clicked.connect(self.create_field)
+        create_field_btn.clicked.connect(self._create_field)
         create_field_lo.addWidget(create_field_btn)
         self.lo.addLayout(create_field_lo)
         self.lo.addItem(
@@ -90,7 +90,7 @@ class DataOpsUi(QWidget):
         type_creator_lo.addWidget(self.type_literal_input)
         type_creator_btn = QPushButton(self.tr("Create"))
         type_creator_btn.setAutoDefault(False)
-        type_creator_btn.clicked.connect(self.create_type)
+        type_creator_btn.clicked.connect(self._create_type)
         type_creator_lo.addWidget(type_creator_btn)
         type_creator_lo.addStretch(1)
         element_editing_lo.addWidget(type_box)
@@ -105,11 +105,11 @@ class DataOpsUi(QWidget):
         property_creator_lo.addWidget(self.property_type_combo)
         property_creator_btn = QPushButton(self.tr("Create"))
         property_creator_btn.setAutoDefault(False)
-        property_creator_btn.clicked.connect(self.create_property)
+        property_creator_btn.clicked.connect(self._create_property)
         property_creator_lo.addWidget(property_creator_btn)
         add_prop_to_field_btn = QPushButton(self.tr("Add to Field"))
         add_prop_to_field_btn.setAutoDefault(False)
-        add_prop_to_field_btn.clicked.connect(self.add_prop_to_field)
+        add_prop_to_field_btn.clicked.connect(self._add_prop_to_field)
         property_creator_lo.addWidget(add_prop_to_field_btn)
         property_creator_lo.addStretch(1)
         element_editing_lo.addWidget(property_box)
@@ -130,7 +130,7 @@ class DataOpsUi(QWidget):
         def_lo.addWidget(self.field_def_table)
         apply_init_btn = QPushButton(self.tr("Apply Initialization"))
         apply_init_btn.setAutoDefault(False)
-        apply_init_btn.clicked.connect(self.apply_init)
+        apply_init_btn.clicked.connect(self._apply_init)
         def_lo.addWidget(apply_init_btn)
         element_editing_lo.addWidget(def_box, 1)
 
@@ -144,16 +144,16 @@ class DataOpsUi(QWidget):
         bar_lo.addWidget(QLabel(self.tr("Field : ")))
         self.field_combo = QComboBox()
         self.field_combo.setMinimumWidth(160)
-        self.field_combo.currentTextChanged.connect(self.on_field_changed)
+        self.field_combo.currentTextChanged.connect(self._on_field_changed)
         bar_lo.addWidget(self.field_combo)
         reload_btn = QPushButton(self.tr("Reload"))
         reload_btn.setAutoDefault(False)
-        reload_btn.clicked.connect(self.reload_table)
+        reload_btn.clicked.connect(self._reload_table)
         bar_lo.addWidget(reload_btn)
         bar_lo.addStretch(1)
         add_container_btn = QPushButton(self.tr("Add Container"))
         add_container_btn.setAutoDefault(False)
-        add_container_btn.clicked.connect(self.add_container)
+        add_container_btn.clicked.connect(self._add_container)
         bar_lo.addWidget(add_container_btn)
         table_lo.addLayout(bar_lo)
 
@@ -167,7 +167,7 @@ class DataOpsUi(QWidget):
             | QAbstractItemView.EditTrigger.EditKeyPressed
             | QAbstractItemView.EditTrigger.AnyKeyPressed
         )
-        self.container_table.cellChanged.connect(self.on_cell_changed)
+        self.container_table.cellChanged.connect(self._on_cell_changed)
         table_lo.addWidget(self.container_table, 1)
 
         self.lo.addWidget(table_box, 1)
@@ -218,7 +218,7 @@ class DataOpsUi(QWidget):
     def browse_folder(self):
         print("browse_folder")
 
-    def check_folder(self):
+    def _check_folder(self):
         # if not os.listdir('/your/path'):
         #     print("Not empty")
         #     return
@@ -228,9 +228,9 @@ class DataOpsUi(QWidget):
         if has_msk:
             print("Not empty" + str(msk_root))
             return
-        self.build_ui()
+        self._build_ui()
 
-    def create_field(self):
+    def _create_field(self):
         new_field_name = self.create_field_input.text()
         if not new_field_name:
             return
@@ -242,7 +242,7 @@ class DataOpsUi(QWidget):
         self.field_combo.addItems(MSK_Field.field_names())
         self.field_combo.setCurrentText(new_field_name)
 
-    def create_type(self) -> MSK_Type:
+    def _create_type(self) -> MSK_Type:
         new_type_name = self.type_input.text()
         if not new_type_name:
             return
@@ -265,7 +265,7 @@ class DataOpsUi(QWidget):
         self.property_type_combo.addItems([t.type_name for t in MSK_Type.list_types()])
         return new_type
 
-    def create_property(self) -> MSK_Property:
+    def _create_property(self) -> MSK_Property:
         new_property_name = self.property_input.text()
         new_property_type_name = self.property_type_combo.currentText()
         if not new_property_name or not new_property_type_name:
@@ -276,8 +276,8 @@ class DataOpsUi(QWidget):
         )
         return new_property
 
-    def add_prop_to_field(self):
-        new_property = self.create_property()
+    def _add_prop_to_field(self):
+        new_property = self._create_property()
         create_msk.add_field_def(
             field_name=self.context_field_name,
             new_type=new_property.prop_type,
@@ -287,7 +287,7 @@ class DataOpsUi(QWidget):
         self.field_def_table.setRowCount(row_count)
         self._set_field_def_row(row_count - 1, new_property.prop_name, new_property.prop_type.type_name)
 
-    def apply_init(self):
+    def _apply_init(self):
         # {(prop_name, type_name): python list compiled from the "Initialization list" cell}
         init_lists = {}
         for r in range(self.field_def_table.rowCount()):
@@ -324,12 +324,12 @@ class DataOpsUi(QWidget):
                 is_override=False
             )
 
-    def on_field_changed(self, text=None):
+    def _on_field_changed(self, text=None):
         if text is None:
             return
         self.context_field_name = text
 
-    def reload_table(self):
+    def _reload_table(self):
         context_field = MSK_Field(field_name=self.context_field_name)
         self.container_table.clear()
         self.container_table.setRowCount(0)
@@ -347,8 +347,8 @@ class DataOpsUi(QWidget):
                 self.container_table.setItem(k, prop_col_num[entity.prop.prop_name], QTableWidgetItem(str(container.container_index)))
             k += 1
 
-    def add_container(self):
+    def _add_container(self):
         print("add_container")
 
-    def on_cell_changed(self, row=None, column=None):
+    def _on_cell_changed(self, row=None, column=None):
         print("on_cell_changed")

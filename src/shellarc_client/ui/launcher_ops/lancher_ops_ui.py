@@ -31,23 +31,23 @@ class CustomExecPathDialog(QDialog):
         browse_file_btn = QPushButton(self.tr("Browse"))
         browse_file_btn.setAutoDefault(False)
         browse_file_btn.setFixedWidth(100)
-        browse_file_btn.clicked.connect(self.browse_exec_file)
+        browse_file_btn.clicked.connect(self._browse_exec_file)
         exec_path_lo.addWidget(browse_file_btn)
         self.dialog_lo.addLayout(exec_path_lo)
 
         set_btn = QPushButton(self.tr("Set"))
         set_btn.setAutoDefault(False)
-        set_btn.clicked.connect(self.set_custom_exec_path)
+        set_btn.clicked.connect(self._set_custom_exec_path)
         self.dialog_lo.addWidget(set_btn)
 
         self.setLayout(self.dialog_lo)
 
-    def browse_exec_file(self):
+    def _browse_exec_file(self):
         filename, _ = QFileDialog.getOpenFileName(self, self.tr("Open"), "", self.tr("Any file (*)"))
         if filename:
             self.exec_path_input.setText(filename.strip())
 
-    def set_custom_exec_path(self):
+    def _set_custom_exec_path(self):
         """Write the path to dcc_config.json and close; Launcher Ops redraws itself."""
         dcc_dir = MSKUT_PathSolver().mskfs_dcc
         text = self.exec_path_input.text().strip()
@@ -70,11 +70,11 @@ class LauncherOpsUi(QWidget):
         btn_lo.addStretch()
         scan_sys_btn = QPushButton(self.tr("Scan tools"))
         scan_sys_btn.setAutoDefault(False)
-        scan_sys_btn.clicked.connect(self.scan_sys_tools)
+        scan_sys_btn.clicked.connect(self._scan_sys_tools)
         btn_lo.addWidget(scan_sys_btn)
         import_dcc_config_btn = QPushButton(self.tr("Import DCC config"))
         import_dcc_config_btn.setAutoDefault(False)
-        import_dcc_config_btn.clicked.connect(self.load_dcc_config)
+        import_dcc_config_btn.clicked.connect(self._load_dcc_config)
         btn_lo.addWidget(import_dcc_config_btn)
         self.lo.addLayout(btn_lo)
 
@@ -89,13 +89,13 @@ class LauncherOpsUi(QWidget):
         self.lo.addSpacing(100)
         self.unfound_list_widget = QListWidget()
         self.unfound_list_widget.setMaximumHeight(200)
-        self.unfound_list_widget.itemDoubleClicked.connect(self.set_custom_exec_path)
+        self.unfound_list_widget.itemDoubleClicked.connect(self._set_custom_exec_path)
         self.lo.addWidget(self.unfound_list_widget)
-        self.scan_sys_tools()
+        self._scan_sys_tools()
 
         self.setLayout(self.lo)
 
-    def scan_sys_tools(self):
+    def _scan_sys_tools(self):
         while self.cards_lo.count():
             widget = self.cards_lo.takeAt(0).widget()
             if widget is not None:
@@ -129,14 +129,14 @@ class LauncherOpsUi(QWidget):
             dcc_item.setData(Qt.ItemDataRole.UserRole, unfound_dcc_info)
             self.unfound_list_widget.addItem(dcc_item)
 
-    def load_dcc_config(self):
+    def _load_dcc_config(self):
         filename, _ = QFileDialog.getOpenFileName(self, self.tr("Open"), "", self.tr("JSON config (*.json)"))
         if filename:
             dcc_config_path = MSKUT_PathSolver().mskfs_dcc / "dcc_config.json"
             shutil.copy2(filename, dcc_config_path)
-            self.scan_sys_tools()
+            self._scan_sys_tools()
 
-    def set_custom_exec_path(self, clicked_item: QListWidgetItem):
+    def _set_custom_exec_path(self, clicked_item: QListWidgetItem):
         dcc_info = clicked_item.data(Qt.ItemDataRole.UserRole)
         dcc_name = dcc_info.name     
         custom_exec_path_dialog = CustomExecPathDialog(
@@ -145,7 +145,7 @@ class LauncherOpsUi(QWidget):
         )
         result = custom_exec_path_dialog.exec()
         if result == QDialog.DialogCode.Accepted:
-            self.scan_sys_tools()
+            self._scan_sys_tools()
             self._warn_if_still_unfound(dcc_name)
 
     def _warn_if_still_unfound(self, dcc_name: str):

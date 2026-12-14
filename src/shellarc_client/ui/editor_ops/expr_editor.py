@@ -33,9 +33,9 @@ class InlineExpressionExecutorMixin(_MixinBase):
         self.base_color = base_color
         self.set_base()
         if self.expression is not None:
-            self.eval_expressions()
+            self._eval_expressions()
 
-    def eval_expressions(self):
+    def _eval_expressions(self):
         working_expression = self.expression
         try:
             existing_properties = self.affiliated_container.get_existing_properties()
@@ -153,7 +153,7 @@ class InlineExpressionEditor(QWidget):
         if base_color is not None:
             self._show_color_on(self.base_color_btn, QColor(base_color))
         self.base_color_btn.clicked.connect(
-            lambda: self.open_color_dialog(target_object=self.base_color_btn)
+            lambda: self._open_color_dialog(target_object=self.base_color_btn)
         )
         base_color_lo.addWidget(self.base_color_btn)
         editor_lo.addLayout(base_color_lo)
@@ -204,21 +204,21 @@ class InlineExpressionEditor(QWidget):
         color_pick_lo.addStretch()
         color_pick_btn = QPushButton(self.tr("Color"))
         color_pick_btn.setAutoDefault(False)
-        color_pick_btn.clicked.connect(self.color_code_input)
+        color_pick_btn.clicked.connect(self._color_code_input)
         color_pick_lo.addWidget(color_pick_btn)
         editor_lo.addLayout(color_pick_lo)
 
         self.setLayout(editor_lo)
 
     @overload
-    def open_color_dialog(self, target_object: Any) -> None:
+    def _open_color_dialog(self, target_object: Any) -> None:
         ...
 
     @overload
-    def open_color_dialog(self) -> str:
+    def _open_color_dialog(self) -> str:
         ...
 
-    def open_color_dialog(self, target_object: Optional[Any] = None):
+    def _open_color_dialog(self, target_object: Optional[Any] = None):
         color: QColor = QColorDialog.getColor(
             QColor("#16a085"),
             self,
@@ -241,8 +241,8 @@ class InlineExpressionEditor(QWidget):
             f"background-color: {rgba}; color: white;"
         )
 
-    def color_code_input(self) -> None:
-        color = self.open_color_dialog()
+    def _color_code_input(self) -> None:
+        color = self._open_color_dialog()
         if color is None:
             return
         cursor = self.expression_editor.textCursor()

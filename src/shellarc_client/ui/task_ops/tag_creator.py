@@ -69,18 +69,18 @@ class TagCreatorDialog(QDialog):
         self.dialog_lo.addSpacing(5)
         create_btn = QPushButton(self.tr("Create"))
         create_btn.setAutoDefault(False)
-        create_btn.clicked.connect(self.create_tag)
+        create_btn.clicked.connect(self._create_tag)
         self.dialog_lo.addWidget(create_btn)
 
         if self.title is not None:
             delete_btn = QPushButton(self.tr("Delete"))
             delete_btn.setAutoDefault(False)
-            delete_btn.clicked.connect(self.delete_tag)
+            delete_btn.clicked.connect(self._delete_tag)
             self.dialog_lo.addWidget(delete_btn)
 
         self.setLayout(self.dialog_lo)
 
-    def create_tag(self):
+    def _create_tag(self):
         if self.title is None:
             self.title=self.expr_editor.title_input.text() if self.expr_editor.title_input.text() else "MyTag"
         self.expression = self.expr_editor.expression_editor.toPlainText()
@@ -93,7 +93,7 @@ class TagCreatorDialog(QDialog):
         )
         self.accept()
 
-    def delete_tag(self):
+    def _delete_tag(self):
         if self.title is None:
             return
         mount_file_manager.delete_tag_info(

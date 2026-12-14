@@ -139,7 +139,7 @@ class ConfigOpsUi(QWidget):
         self.field_select_combo.setMaximumWidth(150)
         self.field_select_combo.clear()
         self.field_select_combo.addItems(MSK_Field.field_names())
-        self.field_select_combo.currentTextChanged.connect(self.reset_prop_cards)
+        self.field_select_combo.currentTextChanged.connect(self._reset_prop_cards)
         self.selected_field_name = self.field_select_combo.currentText()
         property_cards_row_lo.addWidget(self.field_select_combo)
         self.property_cards_lo = QHBoxLayout()
@@ -176,7 +176,7 @@ class ConfigOpsUi(QWidget):
         chat_settings_lo.addLayout(pivot_property_lo)
         self.lo.addWidget(chat_settings_gp)
 
-        self.reset_prop_cards()  
+        self._reset_prop_cards()  
 
     def _build_worlflow_configs_ui(self):
         workflow_settings_gp = QGroupBox(self.tr("Workflow Settings"))
@@ -186,7 +186,7 @@ class ConfigOpsUi(QWidget):
         import_workflow_btn_lo.addStretch()
         import_workflow_btn = QPushButton(self.tr("Import workflow"))
         import_workflow_btn.setAutoDefault(False)
-        import_workflow_btn.clicked.connect(self.import_workflow)
+        import_workflow_btn.clicked.connect(self._import_workflow)
         import_workflow_btn_lo.addWidget(import_workflow_btn)
         workflow_settings_lo.addLayout(import_workflow_btn_lo)
 
@@ -200,7 +200,7 @@ class ConfigOpsUi(QWidget):
 
         self.lo.addWidget(workflow_settings_gp)
 
-    def reset_prop_cards(self):
+    def _reset_prop_cards(self):
         self.selected_field_name = self.field_select_combo.currentText()
         while self.property_cards_lo.count():
             widget = self.property_cards_lo.takeAt(0).widget()
@@ -218,7 +218,7 @@ class ConfigOpsUi(QWidget):
                 parent=self
             ))
 
-    def import_workflow(self):
+    def _import_workflow(self):
         filename, _ = QFileDialog.getOpenFileName(
             self, self.tr("Open script"), "", self.tr("Python Script (*.py)")
         )

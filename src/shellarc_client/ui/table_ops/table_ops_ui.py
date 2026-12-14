@@ -29,7 +29,7 @@ class TableOpsUi(QWidget):
         self.field_combo = QComboBox()
         self.field_combo.clear()
         self.field_combo.addItems(MSK_Field.field_names())
-        self.field_combo.currentIndexChanged.connect(self.switch_field)
+        self.field_combo.currentIndexChanged.connect(self._switch_field)
         self.field_combo.setFixedWidth(150)
         field_lo.addWidget(self.field_combo)
         field_lo.addSpacing(16)
@@ -50,11 +50,11 @@ class TableOpsUi(QWidget):
         if table_list:
             build_table_btn = QPushButton(self.tr("Build table from file"))
             build_table_btn.setAutoDefault(False)
-            build_table_btn.clicked.connect(self.build_table_from_file)
+            build_table_btn.clicked.connect(self._build_table_from_file)
             build_table_lo.addWidget(build_table_btn)
         capture_table_btn = QPushButton(self.tr("Capture table to disk"))
         capture_table_btn.setAutoDefault(False)
-        capture_table_btn.clicked.connect(self.capture_table_to_disk)
+        capture_table_btn.clicked.connect(self._capture_table_to_disk)
         build_table_lo.addWidget(capture_table_btn)
         build_table_lo.addStretch()
         self.lo.addLayout(build_table_lo)
@@ -65,39 +65,39 @@ class TableOpsUi(QWidget):
         btn_lo = QHBoxLayout()
         fit_vert_btn = QPushButton(self.tr("Fit Vertical"))
         fit_vert_btn.setAutoDefault(False)
-        fit_vert_btn.clicked.connect(self.fit_table_vert)
+        fit_vert_btn.clicked.connect(self._fit_table_vert)
         btn_lo.addWidget(fit_vert_btn)
         fit_hor_btn = QPushButton(self.tr("Fit Horizontal"))
         fit_hor_btn.setAutoDefault(False)
-        fit_hor_btn.clicked.connect(self.fit_table_hor)
+        fit_hor_btn.clicked.connect(self._fit_table_hor)
         btn_lo.addWidget(fit_hor_btn)
         fix_width_btn = QPushButton(self.tr("Fix Width"))
         fix_width_btn.setAutoDefault(False)
-        fix_width_btn.clicked.connect(self.fix_cell_width)
+        fix_width_btn.clicked.connect(self._fix_cell_width)
         btn_lo.addWidget(fix_width_btn)
         fix_height_btn = QPushButton(self.tr("Fix Height"))
         fix_height_btn.setAutoDefault(False)
-        fix_height_btn.clicked.connect(self.fix_cell_height)
+        fix_height_btn.clicked.connect(self._fix_cell_height)
         btn_lo.addWidget(fix_height_btn)
         btn_lo.addStretch()
         clear_all_btn = QPushButton(self.tr("Clear All"))
         clear_all_btn.setAutoDefault(False)
         clear_all_btn.setProperty("variant", "danger")
-        clear_all_btn.clicked.connect(self.clear_all_cells)
+        clear_all_btn.clicked.connect(self._clear_all_cells)
         btn_lo.addWidget(clear_all_btn)
         self.lo.addLayout(btn_lo)
 
         self.table_capture_status_label = QLabel(self.tr("Captured: None"))
-        capture_signal.capture_buffer_updated_signal.connect(self.update_capture_status)
+        capture_signal.capture_buffer_updated_signal.connect(self._update_capture_status)
         self.lo.addWidget(self.table_capture_status_label)
 
-        self.switch_field()
+        self._switch_field()
 
         self.setLayout(self.lo)
 
-    def switch_field(self):
+    def _switch_field(self):
         if hasattr(self, "msk_table_view"):
-            do_clear = self.clear_all_cells()
+            do_clear = self._clear_all_cells()
             if not do_clear:
                 raise ValueError("Switch rejected")
         new_field_name = self.field_combo.currentText()
@@ -105,7 +105,7 @@ class TableOpsUi(QWidget):
         self.field_members = [p for p in current_field.field_ls]
         self.field_name = new_field_name
 
-    def build_table_from_file(self):
+    def _build_table_from_file(self):
         table_builder = TableBuilder(
             table_name=self.build_table_combo.currentText(),
             table=self.msk_table_view.cells,
@@ -117,7 +117,7 @@ class TableOpsUi(QWidget):
         finally:
             self.msk_table_view.build_from_list()
 
-    def capture_table_to_disk(self):
+    def _capture_table_to_disk(self):
         table_name=self.build_table_combo.currentText()
         if table_name in ReadClientConfig.get_config_item("tables"):
             reply = QMessageBox.question(
@@ -139,27 +139,27 @@ class TableOpsUi(QWidget):
             self, self.tr("Success"), self.tr("Table file saved.")
         )
 
-    def fit_table_vert(self):
+    def _fit_table_vert(self):
         for row in range(self.msk_table_view.rowCount()):
             fitted_row_height = self.msk_table_view.sizeHintForRow(row)
             self.msk_table_view.setRowHeight(row, fitted_row_height)
 
-    def fit_table_hor(self):
+    def _fit_table_hor(self):
         for col in range(self.msk_table_view.columnCount()):
             fitted_col_width = self.msk_table_view.sizeHintForColumn(col)
             self.msk_table_view.setColumnWidth(col, fitted_col_width)
 
-    def fix_cell_width(self):
+    def _fix_cell_width(self):
         standard_width = self.msk_table_view.columnWidth(0)
         for col in range(1, self.msk_table_view.columnCount()):
             self.msk_table_view.setColumnWidth(col, standard_width)
 
-    def fix_cell_height(self):
+    def _fix_cell_height(self):
         standard_height = self.msk_table_view.rowHeight(0)
         for row in range(1, self.msk_table_view.rowCount()):
             self.msk_table_view.setRowHeight(row, standard_height)
 
-    def clear_all_cells(self) -> bool:
+    def _clear_all_cells(self) -> bool:
         cells = self.msk_table_view.cells
         if cells.row_count() > 1 or cells.column_count() > 1:
             confirmation = QMessageBox.question(
@@ -177,7 +177,7 @@ class TableOpsUi(QWidget):
         capture_signal.capture_buffer_updated_signal.emit("Clear")
         return True
 
-    def update_capture_status(self, added_status: str):
+    def _update_capture_status(self, added_status: str):
         if added_status == "Clear":
             self.table_capture_status_label.setText(self.tr("Captured: None"))
         else:

@@ -34,7 +34,7 @@ class MSK_ContainerCollection:
             )
         self.container_bin = MSKUT_OnRamMmap.container_bins[field_name]
 
-    def chunks_iter(self):
+    def _chunks_iter(self):
         entity_count = len(self.container_bin) // 48
         for i in range(entity_count):
             start = i * 48
@@ -42,7 +42,7 @@ class MSK_ContainerCollection:
             yield chunk
 
     def entities_iter(self):
-        for chunk in self.chunks_iter():
+        for chunk in self._chunks_iter():
             yield MSK_Entity(entity_chunk=chunk)
 
     def container_iter(self):
@@ -63,7 +63,7 @@ class MSK_ContainerCollection:
 
         return _generate()
 
-    def masking_comparison(self,
+    def _masking_comparison(self,
                            unit_comparer: bytes,
                            compare_range: tuple[int, int]
                            ) -> list[int]:
@@ -104,7 +104,7 @@ class MSK_ContainerCollection:
                    for r in rows):
                 return rows
 
-        rows = self.masking_comparison(
+        rows = self._masking_comparison(
             unit_comparer=id_bytes + (b'\x00' * 32),
             compare_range=(0, 16)
         )
@@ -137,7 +137,7 @@ class MSK_ContainerCollection:
                 condition[0].prop_index.to_bytes() +
                 condition[1].adress_index.to_bytes()
             )
-            rows = self.masking_comparison(
+            rows = self._masking_comparison(
                 unit_comparer=unit_comparer,
                 compare_range=(16, 48)
             )
@@ -176,7 +176,7 @@ class MSK_ContainerCollection:
             container_index=container_index
         )
 
-    def request_position(self,
+    def _request_position(self,
                          container_index: MSK_HexIndex,
                          requesting_prop: MSK_Property
                          ) -> int:
@@ -264,7 +264,7 @@ class MSK_ContainerCollection:
                 raise MSKObject_FormatError(
                     msg="An entiny of a container must be of length 48 bytes"
                 )
-        pos = self.request_position(
+        pos = self._request_position(
             container_index=container_index,
             requesting_prop=prop
         ) if not force_append else -1

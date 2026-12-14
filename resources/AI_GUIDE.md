@@ -169,6 +169,8 @@ After changing engine code, restart the server.
 
 - Keep it linear and readable from top to bottom: one class per dialog, no small helper functions
   or page frameworks.
+- A method that only its own class (and subclasses) calls starts with `_`. Exception: the `set_*`
+  methods of `InlineExpressionExecutorMixin` are the functions users write in tag expressions.
 - Declare a layout just before the first thing that goes into it. Call `addWidget` after the widget
   is fully set up, and `addLayout` right after the inner layout is filled.
 - The top layout of a `QDialog` is `self.dialog_lo`.

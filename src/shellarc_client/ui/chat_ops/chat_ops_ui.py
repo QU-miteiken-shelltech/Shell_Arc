@@ -117,7 +117,7 @@ class ChatTaskChips(TaskOpsUi):
                 allow_custom_tag=True,
                 master_ui_widget=self
             )
-            chip.mount_status_changed_sig.connect(self.mount_status_changed)
+            chip.mount_status_changed_sig.connect(self._mount_status_changed)
             chips_lo.addWidget(chip)
         if not files:
             chips_lo.addWidget(muted_label(self.tr("No files")))
@@ -156,9 +156,9 @@ class ChatOpsUi(QWidget):
             side_widget=self.graph_panel
         )
         self.lo.addWidget(self.chat)
-        self.chat.channel_pivot_changed.connect(self.on_pivot_changed)
-        self.on_pivot_changed(self.chat.channel_pivot)
+        self.chat.channel_pivot_changed.connect(self._on_pivot_changed)
+        self._on_pivot_changed(self.chat.channel_pivot)
 
-    def on_pivot_changed(self, pivot: str):
+    def _on_pivot_changed(self, pivot: str):
         self.graph_panel.set_pivot(pivot)
         self.task_chips.set_pivot(pivot)

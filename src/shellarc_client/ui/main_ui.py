@@ -14,7 +14,7 @@ class MainWindow(QMainWindow):
         # self.showMaximized()
 
         self.tab_widget = QTabWidget()
-        self.tab_widget.currentChanged.connect(self.on_tab_changed)
+        self.tab_widget.currentChanged.connect(self._on_tab_changed)
         self.setCentralWidget(self.tab_widget)
 
         self._init_tabs()
@@ -76,7 +76,7 @@ class MainWindow(QMainWindow):
 
         print("START")
 
-    def on_tab_changed(self, index: int):
+    def _on_tab_changed(self, index: int):
         current_tab_widget = self.tab_widget.widget(index)
         if not hasattr(self, "task_ops_tab"):
             return

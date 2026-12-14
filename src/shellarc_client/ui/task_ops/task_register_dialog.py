@@ -46,27 +46,27 @@ class RegisterFileItem(QWidget):
         track_btn.setAutoDefault(False)
         track_btn.setMinimumWidth(65)
         track_btn.setProperty("variant", "primary")
-        track_btn.clicked.connect(self.track_file)
+        track_btn.clicked.connect(self._track_file)
         linkage_setting_lo.addWidget(track_btn)
         untrack_btn = QPushButton(self.tr("Untrack"))
         untrack_btn.setAutoDefault(False)
         untrack_btn.setMinimumWidth(65)
-        untrack_btn.clicked.connect(self.untrack_file)
+        untrack_btn.clicked.connect(self._untrack_file)
         linkage_setting_lo.addWidget(untrack_btn)
         hold_btn = QPushButton(self.tr("Hold"))
         hold_btn.setAutoDefault(False)
         hold_btn.setMinimumWidth(65)
-        hold_btn.clicked.connect(self.hold_file)
+        hold_btn.clicked.connect(self._hold_file)
         linkage_setting_lo.addWidget(hold_btn)
         item_lo.addLayout(linkage_setting_lo)
 
         self.setLayout(item_lo)
 
-    def remove_self(self):
+    def _remove_self(self):
         self.setParent(None)
         self.deleteLater()
 
-    def track_file(self):
+    def _track_file(self):
         metanodes = []
         conditions = []
         for _, combo_obj in self.combo_dict.items():
@@ -96,15 +96,15 @@ class RegisterFileItem(QWidget):
                 return
         self.parent_dialog.task_settings_info["tracked"].setdefault(
             self.file_path, {}).setdefault("affiliation", affiliated_container_index)
-        self.remove_self()
+        self._remove_self()
 
-    def untrack_file(self):
+    def _untrack_file(self):
         self.parent_dialog.task_settings_info["untracked"].append(self.file_path)
-        self.remove_self()
+        self._remove_self()
 
-    def hold_file(self):
+    def _hold_file(self):
         self.parent_dialog.task_settings_info["detected"].append(self.file_path)
-        self.remove_self()
+        self._remove_self()
 
 class RegisterTaskDialog(QDialog):
     def __init__(self, 
@@ -157,7 +157,7 @@ class RegisterTaskDialog(QDialog):
 
         close_btn = QPushButton(self.tr("Close"))
         close_btn.setAutoDefault(False)
-        close_btn.clicked.connect(lambda: self.close_dialog(do_accept=True))
+        close_btn.clicked.connect(lambda: self._close_dialog(do_accept=True))
         self.dialog_lo.addWidget(close_btn)
         self.setLayout(self.dialog_lo)
 
@@ -167,9 +167,9 @@ class RegisterTaskDialog(QDialog):
             if isinstance(event.child(), RegisterFileItem):
                 remaining = self.findChildren(RegisterFileItem)
                 if len(remaining) == 0:
-                    self.close_dialog()
+                    self._close_dialog()
 
-    def close_dialog(self, do_accept: bool=True):
+    def _close_dialog(self, do_accept: bool=True):
         remaining_items = self.findChildren(RegisterFileItem)
         for remaining_item in remaining_items:
             self.task_settings_info["detected"].append(remaining_item.file_path)
@@ -181,5 +181,5 @@ class RegisterTaskDialog(QDialog):
             self.accept()
 
     def closeEvent(self, arg__1):
-        self.close_dialog(do_accept=False)
+        self._close_dialog(do_accept=False)
         return super().closeEvent(arg__1)

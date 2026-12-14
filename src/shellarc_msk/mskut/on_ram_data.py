@@ -59,7 +59,7 @@ class MSKUT_OnRamMmap:
     def register(cls, field_name: str, filepath: str):
         if cls.container_bins is None:
             cls.container_bins = {}
-            atexit.register(cls.close_all)
+            atexit.register(cls._close_all)
         try:
             # mmap cannot map an empty file: keep b"" until the first entity is appended
             if os.path.getsize(filepath) == 0:
@@ -72,7 +72,7 @@ class MSKUT_OnRamMmap:
             raise
 
     @classmethod
-    def close_all(cls):
+    def _close_all(cls):
         if cls.container_bins:
             for name, mm in cls.container_bins.items():
                 try:

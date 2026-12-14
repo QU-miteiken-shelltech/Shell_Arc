@@ -182,12 +182,12 @@ class ShellarcEngineBoot:
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem(
                     "Restart",
-                    self.restart_server,
+                    self._restart_server,
                     enabled=lambda _: not self.is_alive,
                 ),
                 pystray.MenuItem(
                     "Quit",
-                    self.quit_app,
+                    self._quit_app,
                 ),
             ),
         )
@@ -224,7 +224,7 @@ class ShellarcEngineBoot:
                     self.server = None
             self._update_ui(False, "Stopped")
 
-    def start_server(self):
+    def _start_server(self):
         with self.lock:
             if self.server_thread is not None and self.server_thread.is_alive():
                 return
@@ -254,10 +254,10 @@ class ShellarcEngineBoot:
                 self._update_ui(True, f"Working (PID: {os.getpid()} / Port: {srv.port})")
             time.sleep(2)
 
-    def restart_server(self, icon, item):
-        self.start_server()
+    def _restart_server(self, icon, item):
+        self._start_server()
 
-    def stop_server(self):
+    def _stop_server(self):
         self.watching = False
         with self.lock:
             srv = self.server
@@ -267,8 +267,8 @@ class ShellarcEngineBoot:
             self.server_thread.join(timeout=2)
         self.publisher.remove()
 
-    def quit_app(self, icon, item):
-        self.stop_server()
+    def _quit_app(self, icon, item):
+        self._stop_server()
         self.icon.stop()
 
     def _handle_ctrl_c(self):
@@ -276,10 +276,10 @@ class ShellarcEngineBoot:
         # so replace it once the main loop is running
         if sys.platform == "darwin":
             from PyObjCTools import MachSignals
-            MachSignals.signal(signal.SIGINT, lambda *_: self.quit_app(self.icon, None))
+            MachSignals.signal(signal.SIGINT, lambda *_: self._quit_app(self.icon, None))
 
     def run(self):
-        self.start_server()
+        self._start_server()
         threading.Thread(target=self._watch_loop, daemon=True).start()
         # starting the machine takes a while, so the server does not wait for it
         podman_start = threading.Thread(target=_podman_machine, args=("start",), daemon=True)
@@ -295,7 +295,7 @@ class ShellarcEngineBoot:
         try:
             self.icon.run(setup=setup_on_ui_thread)
         finally:
-            self.stop_server()
+            self._stop_server()
             podman_start.join()     # "stop" must not overtake a "start" still running
             _podman_machine("stop")
 

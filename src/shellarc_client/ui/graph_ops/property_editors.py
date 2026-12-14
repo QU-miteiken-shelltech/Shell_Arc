@@ -61,7 +61,7 @@ class NodePropertyEditor(QDialog):
         self.dialog_lo.addLayout(metanode_view_lo)
 
         metanode_view = BlockLabelDropArea()
-        metanode_view.label_dropped_signal.connect(self.label_dropped_to_editor)
+        metanode_view.label_dropped_signal.connect(self._label_dropped_to_editor)
         expr_lo = QVBoxLayout(metanode_view)
         self.expr_widget = InlineExpressionEditor(
             affiliated_container=self.metanode,
@@ -79,7 +79,7 @@ class NodePropertyEditor(QDialog):
         
         self.setLayout(self.dialog_lo)
 
-    def label_dropped_to_editor(self, label_info: dict):
+    def _label_dropped_to_editor(self, label_info: dict):
         current_cursor = self.expr_widget.expression_editor.textCursor()
         current_cursor.insertText(label_info.get("Property"))
         self.expr_widget.expression_editor.setTextCursor(current_cursor)
@@ -98,9 +98,9 @@ class WirePropertyEditor(QDialog):
         self.dialog_lo.addWidget(self.expression_editor)
         set_expression_btn = QPushButton(self.tr("Set"))
         set_expression_btn.setAutoDefault(False)
-        set_expression_btn.clicked.connect(self.set_wire_expression)
+        set_expression_btn.clicked.connect(self._set_wire_expression)
         self.dialog_lo.addWidget(set_expression_btn)
         self.setLayout(self.dialog_lo)
 
-    def set_wire_expression(self):
+    def _set_wire_expression(self):
         self.wire_widget.wire_expression = self.expression_editor.toPlainText()
