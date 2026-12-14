@@ -6,7 +6,7 @@ from shellarc_link.engine_hook import install_shellarc_engine
 install_shellarc_engine()
 
 from PySide6.QtWidgets import QApplication, QSplashScreen
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QIcon
 from PySide6.QtCore import Qt, QCoreApplication
 
 from shellarc_client.ui.init_ops.init_dialog import ensure_msk_root
@@ -31,6 +31,8 @@ def main():
     args = parser.parse_args()
 
     app = QApplication(sys.argv)
+    app.setWindowIcon(QIcon(str(Path(__file__).resolve().parents[2] / "resources/icon.png")))
+
     apply_theme(app)
     install_translators(app, args.lang)
 

@@ -1,4 +1,5 @@
 import hmac
+import io
 import json
 import os
 import secrets
@@ -20,6 +21,10 @@ from rpyc.utils.server import ThreadedServer
 
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskut.path_solver import ROOT_ENV_VAR, MSKUT_PathSolver
+
+if sys.platform == "darwin":
+    import AppKit
+    import Foundation
 
 HOST = "127.0.0.1"
 INFO_FILE = Path("tmp") / "server.json"   # under MSK_ROOT
@@ -171,6 +176,27 @@ def _on_ui_thread(func) -> None:
         func()
 
 
+class _TrayIcon(pystray.Icon):
+    """pystray icon that stays sharp on Retina displays.
+
+    On macOS, pystray shrinks the image to one pixel per point, which is then
+    stretched on screen. Keep two pixels per point instead.
+    """
+
+    if sys.platform == "darwin":
+        def _assert_image(self):
+            if self._icon_image:
+                return
+
+            points = int(self._status_bar.thickness())
+            b = io.BytesIO()
+            self._icon.resize((points * 2, points * 2), Image.Resampling.LANCZOS).save(b, "png")
+
+            self._icon_image = AppKit.NSImage.alloc().initWithData_(Foundation.NSData(b.getvalue()))
+            self._icon_image.setSize_((points, points))
+            self._status_item.button().setImage_(self._icon_image)
+
+
 class ShellarcEngineBoot:
     def __init__(self):
         MSK_HexIndex.__str__ = str.__str__
@@ -184,10 +210,10 @@ class ShellarcEngineBoot:
         self.lock = threading.Lock()
         self.publisher = _InfoPublisher()
 
-        self.icon_alive = self._make_icon("#2ecc71")
-        self.icon_dead = self._make_icon("#e74c3c")   
+        self.icon_alive = self._make_icon(is_working=True)
+        self.icon_dead = self._make_icon(is_working=False)   
 
-        self.icon = pystray.Icon(
+        self.icon = _TrayIcon(
             name="ShellArcEngine",
             icon=self.icon_dead,
             title="ShellArc Engine: Confirming",
@@ -206,8 +232,14 @@ class ShellarcEngineBoot:
             ),
         )
 
-    def _make_icon(self, color: str) -> Image.Image:
+    def _make_icon(self, is_working: bool) -> Image.Image:
+        icon_dir = Path(__file__).resolve().parents[2] / "resources"
+        icon_path = icon_dir / "icon_tray_green.png" if is_working else icon_dir / "icon_tray_red.png"
+        if icon_path.exists():
+            return Image.open(icon_path).convert("RGBA")
+
         img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        color = "#2ecc71" if is_working else "#e74c3c"
         ImageDraw.Draw(img).ellipse((8, 8, 56, 56), fill=color)
         return img
 
