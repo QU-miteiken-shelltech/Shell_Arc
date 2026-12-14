@@ -108,6 +108,7 @@ dcc/dcc_config.json    tools of the Launcher tab
 packages/<name>/       tools of the Package tab (sa_package.ini)
 mount/                 default place of the working files
 tmp/server.json        address and token of the running server (secret)
+logs/                  output of the engine server (normal_output.log, error_output.log)
 backup/                copies made before a merge
 ```
 
