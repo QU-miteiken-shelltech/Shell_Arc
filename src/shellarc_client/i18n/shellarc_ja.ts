@@ -181,22 +181,22 @@
 <context>
     <name>ConfigEditDialog</name>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="86"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="87"/>
         <source>Confirm</source>
         <translation>確定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="90"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="91"/>
         <source>Dismiss</source>
         <translation>破棄</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="105"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="106"/>
         <source>The config must be a JSON object ({...}).</source>
         <translation>設定は JSON オブジェクト({...})にしてください。</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="110"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="111"/>
         <source>Invalid JSON</source>
         <translation>JSON が正しくありません</translation>
     </message>
@@ -204,139 +204,139 @@
 <context>
     <name>ConfigOpsUi</name>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="126"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="332"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="127"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="333"/>
         <source>Write to Config</source>
         <translation>設定に書き込む</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="134"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="135"/>
         <source>Linkage Settings</source>
         <translation>連携設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="150"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="151"/>
         <source>Filter property : </source>
         <translation>絞り込みプロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="151"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="152"/>
         <source>Drop the properties used to choose the container of a file</source>
         <translation>ファイルのコンテナを選ぶためのプロパティをドロップ</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="156"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="157"/>
         <source>Store property : </source>
         <translation>保存プロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="157"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="158"/>
         <source>Drop the properties to store</source>
         <translation>保存するプロパティをドロップ</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="162"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="163"/>
         <source>Indicators settings : </source>
         <translation>インジケーター設定: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="163"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="164"/>
         <source>Drop the properties to show as indicators</source>
         <translation>インジケーターとして表示するプロパティをドロップ</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="169"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="170"/>
         <source>Chat Settings</source>
         <translation>チャット設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="172"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="173"/>
         <source>Pivot property : </source>
         <translation>基準プロパティ: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="173"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="174"/>
         <source>Drop the one property that separates the chat channels</source>
         <translation>チャットのチャンネルを分けるプロパティをドロップ(1つ)</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="181"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="182"/>
         <source>Workflow Settings</source>
         <translation>ワークフロー設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="186"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="240"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="252"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="258"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="187"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="241"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="253"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="259"/>
         <source>Import workflow</source>
         <translation>ワークフローを取り込む</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="222"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="223"/>
         <source>Open script</source>
         <translation>スクリプトを開く</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="222"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="223"/>
         <source>Python Script (*.py)</source>
         <translation>Python スクリプト (*.py)</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="240"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="241"/>
         <source>Could not load the script.
 {0}</source>
         <translation>スクリプトを読み込めませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="253"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="254"/>
         <source>{0} is already imported. Overwrite it?</source>
         <translation>{0} は取り込み済みです。上書きしますか?</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="258"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="259"/>
         <source>Could not copy the script.
 {0}</source>
         <translation>スクリプトをコピーできませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="262"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="263"/>
         <source>Script name : </source>
         <translation>スクリプト名: </translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="270"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="271"/>
         <source>Set</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="280"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="287"/>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="292"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="281"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="288"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="293"/>
         <source>Rename workflow</source>
         <translation>ワークフロー名の変更</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="280"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="281"/>
         <source>Enter a file name.</source>
         <translation>ファイル名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="287"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="288"/>
         <source>{0} already exists.</source>
         <translation>{0} はすでにあります。</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="292"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="293"/>
         <source>Could not rename the file.
 {0}</source>
         <translation>ファイル名を変更できませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/config_ops/config_ops_ui.py" line="332"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="333"/>
         <source>Could not write the config.
 {0}</source>
         <translation>設定を書き込めませんでした。
