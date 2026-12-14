@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QGroupBox, QLabel, QPushButton, 
     QLineEdit, QComboBox, QApplication, 
     QFileDialog, QMessageBox, QPlainTextEdit,
-    QDialog
+    QDialog, QScrollArea
 )
 
 from shellarc_msk.mskob.field_obj import MSK_Field
@@ -77,6 +77,7 @@ class DroppableArea(QLineEdit):
 class ConfigEditDialog(QDialog):
     def __init__(self, config_preview: str, parent=None):
         super().__init__(parent=parent)
+        self.setMinimumWidth(300)
         self.dialog_lo = QVBoxLayout()
 
         self.editor_area = QPlainTextEdit(config_preview)
@@ -135,6 +136,7 @@ class ConfigOpsUi(QWidget):
         linkage_settings_lo = QVBoxLayout(linkage_settings_gp)
         property_cards_row_lo = QHBoxLayout()
         self.field_select_combo = QComboBox()
+        self.field_select_combo.setMaximumWidth(150)
         self.field_select_combo.clear()
         self.field_select_combo.addItems(MSK_Field.field_names())
         self.field_select_combo.currentTextChanged.connect(self.reset_prop_cards)
@@ -147,19 +149,19 @@ class ConfigOpsUi(QWidget):
         file_linkage_lo = QVBoxLayout()
         filter_property_lo = QHBoxLayout()
         filter_property_lo.addWidget(QLabel(self.tr("Filter property : ")))
-        self.filter_property_input = DroppableArea(placeholder_text=self.tr("Help"))
+        self.filter_property_input = DroppableArea(placeholder_text=self.tr("Drop the properties used to choose the container of a file"))
         filter_property_lo.addWidget(self.filter_property_input)
         file_linkage_lo.addLayout(filter_property_lo)
 
         store_property_lo = QHBoxLayout()
         store_property_lo.addWidget(QLabel(self.tr("Store property : ")))
-        self.store_property_input = DroppableArea(placeholder_text=self.tr("Help"))
+        self.store_property_input = DroppableArea(placeholder_text=self.tr("Drop the properties to store"))
         store_property_lo.addWidget(self.store_property_input)
         file_linkage_lo.addLayout(store_property_lo)
 
         indicators_settings_lo = QHBoxLayout()
         indicators_settings_lo.addWidget(QLabel(self.tr("Indicators settings : ")))
-        self.indicators_settings_input = DroppableArea(placeholder_text=self.tr("Help"))
+        self.indicators_settings_input = DroppableArea(placeholder_text=self.tr("Drop the properties to show as indicators"))
         indicators_settings_lo.addWidget(self.indicators_settings_input)
         file_linkage_lo.addLayout(indicators_settings_lo)
         linkage_settings_lo.addLayout(file_linkage_lo)
@@ -169,7 +171,7 @@ class ConfigOpsUi(QWidget):
         chat_settings_lo = QVBoxLayout(chat_settings_gp)
         pivot_property_lo = QHBoxLayout()
         pivot_property_lo.addWidget(QLabel(self.tr("Pivot property : ")))
-        self.pivot_property_input = DroppableArea(placeholder_text=self.tr("Help"), holds_one=True)
+        self.pivot_property_input = DroppableArea(placeholder_text=self.tr("Drop the one property that separates the chat channels"), holds_one=True)
         pivot_property_lo.addWidget(self.pivot_property_input)
         chat_settings_lo.addLayout(pivot_property_lo)
         self.lo.addWidget(chat_settings_gp)
@@ -178,7 +180,7 @@ class ConfigOpsUi(QWidget):
 
     def _build_worlflow_configs_ui(self):
         workflow_settings_gp = QGroupBox(self.tr("Workflow Settings"))
-        self.workflow_settings_lo = QVBoxLayout(workflow_settings_gp)
+        workflow_settings_lo = QVBoxLayout(workflow_settings_gp)
 
         import_workflow_btn_lo = QHBoxLayout()
         import_workflow_btn_lo.addStretch()
@@ -186,7 +188,15 @@ class ConfigOpsUi(QWidget):
         import_workflow_btn.setAutoDefault(False)
         import_workflow_btn.clicked.connect(self.import_workflow)
         import_workflow_btn_lo.addWidget(import_workflow_btn)
-        self.workflow_settings_lo.addLayout(import_workflow_btn_lo)
+        workflow_settings_lo.addLayout(import_workflow_btn_lo)
+
+        workflow_scroll_area = QScrollArea()
+        workflow_scroll_area.setWidgetResizable(True)
+        workflow_scroll_widget = QWidget()
+        self.workflow_items_lo = QVBoxLayout(workflow_scroll_widget)
+        self.workflow_items_lo.setAlignment(Qt.AlignmentFlag.AlignTop)      # rows stack from the top
+        workflow_scroll_area.setWidget(workflow_scroll_widget)
+        workflow_settings_lo.addWidget(workflow_scroll_area)
 
         self.lo.addWidget(workflow_settings_gp)
 
@@ -262,7 +272,7 @@ class ConfigOpsUi(QWidget):
         workflow_set_btn.setAutoDefault(False)
         workflow_set_btn.clicked.connect(lambda: self._rename_workflow_file(script_name_input))
         workflow_lo.addWidget(workflow_set_btn)
-        self.workflow_settings_lo.addLayout(workflow_lo)
+        self.workflow_items_lo.addLayout(workflow_lo)
 
     def _rename_workflow_file(self, script_name_input: QLineEdit):
         script_name = script_name_input.text().strip()
