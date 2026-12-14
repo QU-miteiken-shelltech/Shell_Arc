@@ -53,6 +53,7 @@ def capture_stdouts():
         print(f"Could not start the log files: {e}", flush=True)
         return
 
+    print(f"Logs are captured under {log_dir}")
     sys.stdout.flush()
     sys.stderr.flush()
     os.dup2(normal_log_file.fileno(), sys.stdout.fileno())
