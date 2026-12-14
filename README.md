@@ -8,7 +8,7 @@
 
 - **Custom Binary Entity & Hypergraph Store (`shellarc_msk`)**: Stores typed properties, interned string values (paged open-addressing hash table), field schemas, and 48-byte memory-mapped container records with deterministic 128-bit IDs, in-memory caching (`xxhash`), hypergraph derivation (`MSKDN_Hypergraph`), and binary diff/merge.
 - **Local Headless Engine Daemon (`shellarc_engine`)**: Runs an authenticated RPyC server (`shellarc_server.py`) with a system-tray controller (`pystray`), log capture, workspace/profile management, and Podman VM lifecycle automation.
-- **PySide6 Desktop Client (`shellarc_client`)**: Connects transparently to the running engine server over RPyC (`engine_hook.py`) and provides:
+- **PySide6 Desktop Client (`shellarc_client`)**: Connects transparently to the running engine server over RPyC (`shellarc_link/engine_hook.py`) and provides:
   - **Task**: Scans a local working ("mount") directory, tracks 1-to-1 file-to-container affiliations, detects mtime edits, manages expression-driven custom tags, and triggers workflow actions.
   - **Chat**: Embeds `shellarc-chatops` with synchronized per-channel node graphs and filtered task chips.
   - **Table**: Builds 2D spreadsheets driven by MSK property headers and hypergraph cell derivations, saved to JSON templates.
@@ -115,7 +115,8 @@ ShellArc stores all workspace data under the directory pointed to by the `MSK_RO
 src/
 ├── shellarc_msk/      # Core binary storage, object model, hypergraph, cache, diff/merge
 ├── shellarc_engine/   # RPyC daemon, mskio, config/DCC, mount manager, tables, cloud transfer
-├── shellarc_client/   # PySide6 GUI, RPyC engine hook, styling, i18n, embedded web host
+├── shellarc_client/   # PySide6 GUI, styling, i18n, embedded web host
+├── shellarc_link/     # RPyC bridge to the engine server (engine_hook, no Qt)
 ├── shellarc_cli/      # Command-line interface
 └── shellarc_devkit/   # Developer utilities placeholder
 cloudflare/            # Cloudflare Worker (R2 presigned transfer + LockDO)

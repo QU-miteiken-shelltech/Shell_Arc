@@ -108,7 +108,7 @@ Every leaf subcommand accepts **`--json`** to emit machine-readable JSON (`ensur
 - **Linux**: `$XDG_DATA_HOME/ShellArc2027` (fallback `~/.local/share/ShellArc2027`)
 
 ### Server Discovery (`server.json`)
-Search order used by `shellarc_client/engine_hook.py`:
+Search order used by `shellarc_link/engine_hook.py`:
 1. `$MSK_ROOT/tmp/server.json` (when `MSK_ROOT` is set)
 2. `<tempdir>/shellarc-<user>/server.json`
 

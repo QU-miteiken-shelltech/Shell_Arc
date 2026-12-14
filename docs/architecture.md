@@ -17,7 +17,7 @@ flowchart LR
     end
 
     subgraph IPC["Local Loopback RPC"]
-        HOOK["engine_hook.py (sys.meta_path + RPyC Classic)"]
+        HOOK["shellarc_link/engine_hook.py (sys.meta_path + RPyC Classic)"]
         DISC["server.json (0o600, host/port/token)"]
     end
 
@@ -71,7 +71,7 @@ flowchart LR
   - Runs `pystray.Icon` on the main thread (green circle when alive, red when dead; menu actions for `Restart` and `Quit`), monitored every 2 seconds by a watchdog thread. On macOS, UI callbacks dispatch via `PyObjCTools.AppHelper.callAfter` and `SIGINT` is handled via `MachSignals`.
   - On non-Linux hosts where `podman` is on `PATH`, spawns a background thread to run `podman machine start` (180s timeout) and cleanly runs `podman machine stop` during shutdown (joining the start thread first to prevent races).
 
-### Transparent Import Proxy (`src/shellarc_client/engine_hook.py`)
+### Transparent Import Proxy (`src/shellarc_link/engine_hook.py`)
 - Calling `install_shellarc_engine()` locates `server.json` (checking POSIX `st_uid == os.getuid()`), sends the 64-byte token, connects via `rpyc.classic.connect_stream`, and inserts `_RemotePackagesFinder` at `sys.meta_path[0]`.
 - Any import rooted in `shellarc_engine` or `shellarc_msk` resolves to a synthetic module whose `__getattr__` forwards attribute lookups to `connection.modules[fullname]`.
 - **Single synchronous connection**: Clients share one RPyC connection with no connection pooling; remote calls from Qt slots run synchronously on the Qt main thread. Long-running server tasks (such as `ProfileInstaller`) therefore run on server-side daemon threads and expose polling state (`done`, `percent`, `error`).

@@ -17,7 +17,7 @@ flowchart LR
     end
 
     subgraph IPC["ローカルループバック RPC"]
-        HOOK["engine_hook.py（sys.meta_path + RPyC Classic）"]
+        HOOK["shellarc_link/engine_hook.py（sys.meta_path + RPyC Classic）"]
         DISC["server.json（0o600、host/port/token）"]
     end
 
@@ -71,7 +71,7 @@ flowchart LR
   - `pystray.Icon` をメインスレッドで動かします。生きている間は緑の円、停止していると赤になります。メニューには `Restart` と `Quit` があります。2 秒ごとにウォッチドッグスレッドが監視します。macOS では、UI のコールバックは `PyObjCTools.AppHelper.callAfter` 経由で実行され、`SIGINT` は `MachSignals` で処理されます。
   - Linux 以外のホストで `podman` が `PATH` にある場合、バックグラウンドスレッドで `podman machine start`（タイムアウト 180 秒）を実行します。終了時には `podman machine stop` を実行します。競合を防ぐため、停止の前に開始スレッドの終了を待ちます。
 
-### 透過的なインポートプロキシ（`src/shellarc_client/engine_hook.py`）
+### 透過的なインポートプロキシ（`src/shellarc_link/engine_hook.py`）
 - `install_shellarc_engine()` を呼ぶと、`server.json` を探します（POSIX では `st_uid == os.getuid()` を確認します）。その後、64 バイトのトークンを送り、`rpyc.classic.connect_stream` で接続します。最後に `_RemotePackagesFinder` を `sys.meta_path[0]` に挿入します。
 - `shellarc_engine` または `shellarc_msk` を起点とするインポートは、合成モジュールに解決されます。その `__getattr__` は、属性の参照を `connection.modules[fullname]` に転送します。
 - **単一の同期接続**: クライアントは 1 本の RPyC 接続を共有し、接続プールは使いません。Qt のスロットから出るリモート呼び出しは、Qt のメインスレッドで同期的に実行されます。そのため、長時間かかるサーバー側の処理（`ProfileInstaller` など）は、サーバー側のデーモンスレッドで動き、進捗を示す属性（`done`、`percent`、`error`）を公開します。

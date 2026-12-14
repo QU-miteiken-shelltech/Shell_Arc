@@ -108,7 +108,7 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
 - **Linux**: `$XDG_DATA_HOME/ShellArc2027`（省略時は `~/.local/share/ShellArc2027`）
 
 ### サーバーの検出（`server.json`）
-`shellarc_client/engine_hook.py` が使う探索順:
+`shellarc_link/engine_hook.py` が使う探索順:
 1. `$MSK_ROOT/tmp/server.json`（`MSK_ROOT` が設定されている場合）
 2. `<tempdir>/shellarc-<user>/server.json`
 

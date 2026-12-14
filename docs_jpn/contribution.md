@@ -51,7 +51,7 @@ uv run python -m shellarc_cli status
    from shellarc_msk.mskob.address_obj import MSK_Address
    from shellarc_engine.mskio import read_msk
    ```
-2. **クライアントと CLI における RPyC フックの順序**: `shellarc_client.engine_hook.install_shellarc_engine()` は、`shellarc_engine` や `shellarc_msk` のモジュールをインポートする**前に**必ず実行しなければなりません。`shellarc_cli` では、エンジンと MSK のインポートを関数の中に遅延させてください。`shellarc_client/main.py` では、UI のモジュールをインポートする前に `install_shellarc_engine()` を先頭に置いてください。
+2. **クライアントと CLI における RPyC フックの順序**: `shellarc_link.engine_hook.install_shellarc_engine()` は、`shellarc_engine` や `shellarc_msk` のモジュールをインポートする**前に**必ず実行しなければなりません。`shellarc_cli` では、エンジンと MSK のインポートを関数の中に遅延させてください。`shellarc_client/main.py` では、UI のモジュールをインポートする前に `install_shellarc_engine()` を先頭に置いてください。
 3. **RPyC プロキシの剥がし**: `engine_hook` を越えて返されるオブジェクトは、RPyC の netref プロキシです。`json.dumps`、Qt のデータ保存、ローカルの `pathlib` / `shutil` の操作に渡す前に、明示的に変換してください（`str()`、`list()`、`dict()`、`Path(str(...))`）。
 4. **ワークスペースのルートのプロパティの規約**: `MSKUT_PathSolver` に新しいディレクトリのプロパティを追加するときは、次のようにしてください。
    - 接頭辞に `mskfs_` を付けます。

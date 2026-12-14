@@ -51,7 +51,7 @@ uv run python -m shellarc_cli status
    from shellarc_msk.mskob.address_obj import MSK_Address
    from shellarc_engine.mskio import read_msk
    ```
-2. **Client/CLI RPyC hook ordering**: `shellarc_client.engine_hook.install_shellarc_engine()` **must** run before any `shellarc_engine` or `shellarc_msk` module is imported. In `shellarc_cli`, keep engine/MSK imports deferred inside functions; in `shellarc_client/main.py`, keep `install_shellarc_engine()` at the top before importing UI modules.
+2. **Client/CLI RPyC hook ordering**: `shellarc_link.engine_hook.install_shellarc_engine()` **must** run before any `shellarc_engine` or `shellarc_msk` module is imported. In `shellarc_cli`, keep engine/MSK imports deferred inside functions; in `shellarc_client/main.py`, keep `install_shellarc_engine()` at the top before importing UI modules.
 3. **Unwrap RPyC proxies**: Objects returned across `engine_hook` are RPyC netref proxies. Convert values explicitly (`str()`, `list()`, `dict()`, `Path(str(...))`) before passing them to `json.dumps`, Qt data storage, or local `pathlib`/`shutil` operations.
 4. **Workspace root property convention**: When adding a new directory property on `MSKUT_PathSolver`:
    - Prefix with `mskfs_`.

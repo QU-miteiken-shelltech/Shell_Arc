@@ -10,7 +10,7 @@
 
 - **独自のバイナリ実体・ハイパーグラフストア（`shellarc_msk`）**: 型付きプロパティ、インターン化された文字列値（ページ単位のオープンアドレス法ハッシュテーブル）、フィールドスキーマ、48 バイトのメモリマップド・コンテナレコードを保存します。ID は決定的な 128 ビットです。メモリ内キャッシュ（`xxhash`）、ハイパーグラフの導出（`MSKDN_Hypergraph`）、バイナリの差分とマージを備えます。
 - **ローカルのヘッドレス・エンジンデーモン（`shellarc_engine`）**: 認証付きの RPyC サーバー（`shellarc_server.py`）を動かします。トレイ常駐コントローラー（`pystray`）、ログ取得、ワークスペースとプロファイルの管理、Podman の VM ライフサイクルの自動化を備えます。
-- **PySide6 デスクトップクライアント（`shellarc_client`）**: 起動中のエンジンサーバーへ RPyC で透過的に接続します（`engine_hook.py`）。次のタブを提供します。
+- **PySide6 デスクトップクライアント（`shellarc_client`）**: 起動中のエンジンサーバーへ RPyC で透過的に接続します（`shellarc_link/engine_hook.py`）。次のタブを提供します。
   - **Task**: ローカルの作業フォルダ（"mount" フォルダ）をスキャンし、ファイルとコンテナの 1 対 1 の対応を追跡し、mtime による編集を検出し、式で駆動するカスタムタグを管理し、ワークフローのアクションを実行します。
   - **Chat**: `shellarc-chatops` を組み込み、チャンネルごとに同期したノードグラフと、タスクのフィルタ付きチップを表示します。
   - **Table**: MSK のプロパティをヘッダーとし、ハイパーグラフのセル導出で埋まる 2 次元スプレッドシートを作ります。JSON テンプレートとして保存できます。
@@ -117,7 +117,8 @@ ShellArc は、すべてのワークスペースデータを環境変数 `MSK_RO
 src/
 ├── shellarc_msk/      # バイナリストレージのコア、オブジェクトモデル、ハイパーグラフ、キャッシュ、差分・マージ
 ├── shellarc_engine/   # RPyC デーモン、mskio、設定と DCC、マウント管理、テーブル、クラウド転送
-├── shellarc_client/   # PySide6 GUI、RPyC エンジンフック、スタイル、i18n、埋め込み Web ホスト
+├── shellarc_client/   # PySide6 GUI、スタイル、i18n、埋め込み Web ホスト
+├── shellarc_link/     # エンジンサーバーへの RPyC ブリッジ（engine_hook、Qt 非依存）
 ├── shellarc_cli/      # コマンドラインインターフェース
 └── shellarc_devkit/   # 開発者向けユーティリティ（プレースホルダー）
 cloudflare/            # Cloudflare Worker（R2 署名付き転送 + LockDO）

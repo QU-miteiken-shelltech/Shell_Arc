@@ -8,12 +8,13 @@ Guide for AI coding agents working on **ShellArc 2027** (`shellarc2027`), derive
 
 ShellArc 2027 is a creative-production pipeline, asset/task tracking, and DCC launcher platform written primarily in Python 3.13+ with a Cloudflare Workers backend for cloud file transfer and distributed locking.
 
-It consists of five Python packages under `src/` plus a TypeScript Cloudflare Worker under `cloudflare/`:
+It consists of six Python packages under `src/` plus a TypeScript Cloudflare Worker under `cloudflare/`:
 
 - **`shellarc_msk`**: Custom binary entity/container database, 128-bit ID system, hypergraph derivation model, RAM/mmap storage, in-memory cache, and binary diff/merge routines.
 - **`shellarc_engine`**: Headless backend engine and system-tray RPyC daemon (`shellarc_server.py`) providing high-level MSK CRUD/merge (`mskio`), workspace/profile/DCC configuration (`config`), local working-directory file tracking (`mount`), 2D hypergraph-derived spreadsheets (`tables`), and Cloudflare R2/Durable Object sync & workflow execution (`transfer`).
 - **`shellarc_client`**: PySide6 desktop GUI that transparently proxies all `shellarc_engine` and `shellarc_msk` imports over RPyC to a running `shellarc_server`. Includes task tracking, embedded chat (`shellarc-chatops`), table builder, node graph editor, plugin/package launcher, DCC launcher, clean-mode schema/config editors, binary `.msk_*` inspector, and an isolated `pywebview` host.
-- **`shellarc_cli`**: Command-line interface (`python -m shellarc_cli`) reusing `shellarc_client.engine_hook` to talk to the running `shellarc_server`.
+- **`shellarc_link`**: Neutral RPyC bridge shared by the client and CLI. Depends only on `rpyc` (no Qt, no `shellarc_engine` / `shellarc_msk` imports). Its `engine_hook` module installs the import proxy.
+- **`shellarc_cli`**: Command-line interface (`python -m shellarc_cli`) reusing `shellarc_link.engine_hook` to talk to the running `shellarc_server`.
 - **`shellarc_devkit`**: Currently an empty placeholder package (`__init__.py` and empty `msk_debugger/tests/`).
 - **`cloudflare/`**: Cloudflare Worker (`shellarc2027-communicate`) providing SigV4 presigned R2 upload/download URLs and a SQLite-backed Durable Object (`LockDO`) for distributed locking.
 
@@ -44,13 +45,14 @@ It consists of five Python packages under `src/` plus a TypeScript Cloudflare Wo
 │   │   ├── mskio/                  # High-level create/read/write/merge wrappers
 │   │   ├── tables/                 # Qt-independent TableGrid, TableCell, headers, capture
 │   │   └── transfer/               # Cloudflare R2/DO HTTP client & dynamic workflow runner
-│   ├── shellarc_client/            # PySide6 GUI + RPyC import hook
+│   ├── shellarc_client/            # PySide6 GUI
 │   │   ├── main.py                 # Entry point, flags (-c, -i, -d, --lang), debug backup hook
-│   │   ├── engine_hook.py          # sys.meta_path RPyC proxy hook for engine & msk
 │   │   ├── master_timer.py         # Unused wall-clock timer helper
 │   │   ├── i18n/                   # Qt Linguist translations (shellarc_ja.ts / .qm)
 │   │   ├── style/                  # Dark/light QPalette + templated modern.qss + widgets
 │   │   └── ui/                     # main_ui.py + *_ops/ tabs & dialogs + web_ops/
+│   ├── shellarc_link/              # RPyC bridge (no Qt): engine_hook.py
+│   │   └── engine_hook.py          # sys.meta_path RPyC proxy hook for engine & msk
 │   ├── shellarc_cli/               # CLI entry point (__main__.py, main.py)
 │   └── shellarc_devkit/            # Empty placeholder
 ├── resources/
@@ -126,7 +128,7 @@ It consists of five Python packages under `src/` plus a TypeScript Cloudflare Wo
     2. `<tempdir>/shellarc-<user>/server.json` (fallback before root is chosen).
   - Monkey-patches `MSKUT_PathSolver.set_root` so runtime root changes automatically publish `server.json` under the new root and redirect stdout/stderr (`os.dup2`) to `<MSK_ROOT>/logs/{normal_output,error_output}.log`.
   - Runs a `pystray.Icon` loop on the main thread (using `PyObjCTools.AppHelper.callAfter` and `MachSignals` on macOS) and manages `podman machine start/stop` on non-Linux hosts.
-- **`shellarc_client/engine_hook.py`** intercepts imports of `shellarc_engine` and `shellarc_msk` at `sys.meta_path[0]`.
+- **`shellarc_link/engine_hook.py`** intercepts imports of `shellarc_engine` and `shellarc_msk` at `sys.meta_path[0]`.
   - Discovers `server.json` (verifying POSIX `st_uid == os.getuid()`), sends the raw 64-byte token, connects via `rpyc.classic.connect_stream`, and exposes remote modules through a module-level `__getattr__` proxy.
   - **Ordering rule:** `install_shellarc_engine()` **must** execute before any `shellarc_engine` or `shellarc_msk` import. Both `shellarc_client/main.py` (at import time) and `shellarc_cli/main.py` (before deferred imports) rely on this.
   - **Proxy conversion rule:** Values returned from `shellarc_engine` / `shellarc_msk` in client/CLI code are RPyC netref proxies. Convert them with `str()`, `list()`, `dict()`, `Path(str(...))` before JSON serialization, Qt widget storage, or local filesystem operations.
