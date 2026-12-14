@@ -83,11 +83,11 @@ class ConfigEditDialog(QDialog):
         self.dialog_lo.addWidget(self.editor_area)
 
         btn_lo = QHBoxLayout()
-        confirm_write_btn = QPushButton("Confirm")
+        confirm_write_btn = QPushButton(self.tr("Confirm"))
         confirm_write_btn.setAutoDefault(False)
         confirm_write_btn.clicked.connect(self.accept)
         btn_lo.addWidget(confirm_write_btn)
-        dismiss_btn = QPushButton("Dismiss")
+        dismiss_btn = QPushButton(self.tr("Dismiss"))
         dismiss_btn.setAutoDefault(False)
         dismiss_btn.clicked.connect(self.reject)
         btn_lo.addWidget(dismiss_btn)
@@ -102,12 +102,12 @@ class ConfigEditDialog(QDialog):
         config_plaintext = self.read_config_plaintext()
         try:
             is_valid = isinstance(json.loads(config_plaintext), dict)
-            json_error_message = "The config must be a JSON object ({...})."
+            json_error_message = self.tr("The config must be a JSON object ({...}).")
         except json.JSONDecodeError as e:
             is_valid = False
             json_error_message = str(e)
         if not is_valid:
-            QMessageBox.warning(self, "Invalid JSON", json_error_message)
+            QMessageBox.warning(self, self.tr("Invalid JSON"), json_error_message)
             return
         super().accept()
 
@@ -123,7 +123,7 @@ class ConfigOpsUi(QWidget):
         self._build_prop_configs_ui() 
         self._build_worlflow_configs_ui()
 
-        write_btn = QPushButton("Write to Config")
+        write_btn = QPushButton(self.tr("Write to Config"))
         write_btn.setAutoDefault(False)
         write_btn.clicked.connect(self._write_to_config)
         self.lo.addWidget(write_btn)
@@ -131,7 +131,7 @@ class ConfigOpsUi(QWidget):
         self.setLayout(self.lo)
 
     def _build_prop_configs_ui(self):
-        linkage_settings_gp = QGroupBox("Linkage Settings")
+        linkage_settings_gp = QGroupBox(self.tr("Linkage Settings"))
         linkage_settings_lo = QVBoxLayout(linkage_settings_gp)
         property_cards_row_lo = QHBoxLayout()
         self.field_select_combo = QComboBox()
@@ -146,30 +146,30 @@ class ConfigOpsUi(QWidget):
 
         file_linkage_lo = QVBoxLayout()
         filter_property_lo = QHBoxLayout()
-        filter_property_lo.addWidget(QLabel("Filter property : "))
-        self.filter_property_input = DroppableArea(placeholder_text="Help")
+        filter_property_lo.addWidget(QLabel(self.tr("Filter property : ")))
+        self.filter_property_input = DroppableArea(placeholder_text=self.tr("Help"))
         filter_property_lo.addWidget(self.filter_property_input)
         file_linkage_lo.addLayout(filter_property_lo)
 
         store_property_lo = QHBoxLayout()
-        store_property_lo.addWidget(QLabel("Store property : "))
-        self.store_property_input = DroppableArea(placeholder_text="Help")
+        store_property_lo.addWidget(QLabel(self.tr("Store property : ")))
+        self.store_property_input = DroppableArea(placeholder_text=self.tr("Help"))
         store_property_lo.addWidget(self.store_property_input)
         file_linkage_lo.addLayout(store_property_lo)
 
         indicators_settings_lo = QHBoxLayout()
-        indicators_settings_lo.addWidget(QLabel("Indicators settings : "))
-        self.indicators_settings_input = DroppableArea(placeholder_text="Help")
+        indicators_settings_lo.addWidget(QLabel(self.tr("Indicators settings : ")))
+        self.indicators_settings_input = DroppableArea(placeholder_text=self.tr("Help"))
         indicators_settings_lo.addWidget(self.indicators_settings_input)
         file_linkage_lo.addLayout(indicators_settings_lo)
         linkage_settings_lo.addLayout(file_linkage_lo)
         self.lo.addWidget(linkage_settings_gp)
 
-        chat_settings_gp = QGroupBox("Chat Settings")
+        chat_settings_gp = QGroupBox(self.tr("Chat Settings"))
         chat_settings_lo = QVBoxLayout(chat_settings_gp)
         pivot_property_lo = QHBoxLayout()
-        pivot_property_lo.addWidget(QLabel("Pivot property : "))
-        self.pivot_property_input = DroppableArea(placeholder_text="Help", holds_one=True)
+        pivot_property_lo.addWidget(QLabel(self.tr("Pivot property : ")))
+        self.pivot_property_input = DroppableArea(placeholder_text=self.tr("Help"), holds_one=True)
         pivot_property_lo.addWidget(self.pivot_property_input)
         chat_settings_lo.addLayout(pivot_property_lo)
         self.lo.addWidget(chat_settings_gp)
@@ -177,12 +177,12 @@ class ConfigOpsUi(QWidget):
         self.reset_prop_cards()  
 
     def _build_worlflow_configs_ui(self):
-        workflow_settings_gp = QGroupBox("Workflow Settings")
+        workflow_settings_gp = QGroupBox(self.tr("Workflow Settings"))
         self.workflow_settings_lo = QVBoxLayout(workflow_settings_gp)
 
         import_workflow_btn_lo = QHBoxLayout()
         import_workflow_btn_lo.addStretch()
-        import_workflow_btn = QPushButton("Import workflow")
+        import_workflow_btn = QPushButton(self.tr("Import workflow"))
         import_workflow_btn.setAutoDefault(False)
         import_workflow_btn.clicked.connect(self.import_workflow)
         import_workflow_btn_lo.addWidget(import_workflow_btn)
@@ -320,4 +320,4 @@ class ConfigOpsUi(QWidget):
             with open(client_config_path, "w", encoding="utf-8") as f:
                 f.write(config_plain_text)
         except OSError as e:
-            QMessageBox.warning(self, "Write to Config", f"Could not write the config.\n{e}")
+            QMessageBox.warning(self, self.tr("Write to Config"), self.tr("Could not write the config.\n{0}").format(e))

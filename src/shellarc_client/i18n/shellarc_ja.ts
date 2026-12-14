@@ -179,6 +179,159 @@
     </message>
 </context>
 <context>
+    <name>ConfigEditDialog</name>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="86"/>
+        <source>Confirm</source>
+        <translation>確定</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="90"/>
+        <source>Dismiss</source>
+        <translation>破棄</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="105"/>
+        <source>The config must be a JSON object ({...}).</source>
+        <translation>設定は JSON オブジェクト({...})にしてください。</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="110"/>
+        <source>Invalid JSON</source>
+        <translation>JSON が正しくありません</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigOpsUi</name>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="126"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="323"/>
+        <source>Write to Config</source>
+        <translation>設定に書き込む</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="134"/>
+        <source>Linkage Settings</source>
+        <translation>連携設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="149"/>
+        <source>Filter property : </source>
+        <translation>絞り込みプロパティ: </translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="150"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="156"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="162"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="172"/>
+        <source>Help</source>
+        <translation>ここにプロパティをドロップ</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="155"/>
+        <source>Store property : </source>
+        <translation>保存プロパティ: </translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="161"/>
+        <source>Indicators settings : </source>
+        <translation>インジケーター設定: </translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="168"/>
+        <source>Chat Settings</source>
+        <translation>チャット設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="171"/>
+        <source>Pivot property : </source>
+        <translation>基準プロパティ: </translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="180"/>
+        <source>Workflow Settings</source>
+        <translation>ワークフロー設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="185"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="231"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="243"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="249"/>
+        <source>Import workflow</source>
+        <translation>ワークフローを取り込む</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="213"/>
+        <source>Open script</source>
+        <translation>スクリプトを開く</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="213"/>
+        <source>Python Script (*.py)</source>
+        <translation>Python スクリプト (*.py)</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="231"/>
+        <source>Could not load the script.
+{0}</source>
+        <translation>スクリプトを読み込めませんでした。
+{0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="244"/>
+        <source>{0} is already imported. Overwrite it?</source>
+        <translation>{0} は取り込み済みです。上書きしますか?</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="249"/>
+        <source>Could not copy the script.
+{0}</source>
+        <translation>スクリプトをコピーできませんでした。
+{0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="253"/>
+        <source>Script name : </source>
+        <translation>スクリプト名: </translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="261"/>
+        <source>Set</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="271"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="278"/>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="283"/>
+        <source>Rename workflow</source>
+        <translation>ワークフロー名の変更</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="271"/>
+        <source>Enter a file name.</source>
+        <translation>ファイル名を入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="278"/>
+        <source>{0} already exists.</source>
+        <translation>{0} はすでにあります。</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="283"/>
+        <source>Could not rename the file.
+{0}</source>
+        <translation>ファイル名を変更できませんでした。
+{0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/config_ops/config_ops_ui.py" line="323"/>
+        <source>Could not write the config.
+{0}</source>
+        <translation>設定を書き込めませんでした。
+{0}</translation>
+    </message>
+</context>
+<context>
     <name>CustomExecPathDialog</name>
     <message>
         <location filename="../ui/launcher_ops/lancher_ops_ui.py" line="22"/>
@@ -359,56 +512,56 @@
 <context>
     <name>ExistingFilesPage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="102"/>
+        <location filename="../ui/init_ops/init_pages.py" line="192"/>
         <source>Initial Settings</source>
         <translation>初期設定</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="105"/>
+        <location filename="../ui/init_ops/init_pages.py" line="196"/>
         <source>There are existing files in the designated MSK root:
 {0}</source>
         <translation>指定したMSKルートには、すでにファイルがあります：
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="125"/>
+        <location filename="../ui/init_ops/init_pages.py" line="224"/>
         <source>Use as they are</source>
         <translation>このまま使う</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="122"/>
+        <location filename="../ui/init_ops/init_pages.py" line="220"/>
         <source>Backup</source>
         <translation>バックアップ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="118"/>
+        <location filename="../ui/init_ops/init_pages.py" line="215"/>
         <source>Clear</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="112"/>
+        <location filename="../ui/init_ops/init_pages.py" line="207"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="115"/>
+        <location filename="../ui/init_ops/init_pages.py" line="211"/>
         <source>Choose another folder</source>
         <translation>別のフォルダを選ぶ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="160"/>
+        <location filename="../ui/init_ops/init_pages.py" line="246"/>
         <source>There is no ShellArc folder to delete in:
 {0}</source>
         <translation>削除できるShellArcのフォルダがありません：
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="164"/>
+        <location filename="../ui/init_ops/init_pages.py" line="250"/>
         <source>Confirmation</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="165"/>
+        <location filename="../ui/init_ops/init_pages.py" line="251"/>
         <source>Delete these folders? Other files are kept. This cannot be undone.
 
 {0}
@@ -627,39 +780,117 @@ Change &quot;version&quot; or &quot;strict&quot; in dcc_config.json to use anoth
         <translation>データ</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="40"/>
+        <location filename="../ui/main_ui.py" line="39"/>
+        <source>Config</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_ui.py" line="45"/>
         <source>Call</source>
         <translation>呼び出し</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="45"/>
+        <location filename="../ui/main_ui.py" line="50"/>
         <source>Task</source>
         <translation>タスク</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="50"/>
+        <location filename="../ui/main_ui.py" line="55"/>
         <source>Chat</source>
         <translation>チャット</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="55"/>
+        <location filename="../ui/main_ui.py" line="60"/>
         <source>Table</source>
         <translation>テーブル</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="60"/>
+        <location filename="../ui/main_ui.py" line="65"/>
         <source>Graph</source>
         <translation>グラフ</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="65"/>
+        <location filename="../ui/main_ui.py" line="70"/>
         <source>Package</source>
         <translation>パッケージ</translation>
     </message>
     <message>
-        <location filename="../ui/main_ui.py" line="70"/>
+        <location filename="../ui/main_ui.py" line="75"/>
         <source>Launcher</source>
         <translation>ランチャー</translation>
+    </message>
+</context>
+<context>
+    <name>MountSettingPage</name>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="100"/>
+        <source>Initial Settings</source>
+        <translation>初期設定</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="104"/>
+        <source>Set a mount directory :</source>
+        <translation>マウントフォルダを設定してください:</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="112"/>
+        <source>Browse…</source>
+        <translation>参照…</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="125"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="129"/>
+        <source>Next</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="139"/>
+        <source>Choose a mount folder</source>
+        <translation>マウントフォルダを選択</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="152"/>
+        <source>Enter a folder.</source>
+        <translation>フォルダを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="154"/>
+        <source>Enter a full path.</source>
+        <translation>フルパスで入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="161"/>
+        <source>This is a file, or is inside a file.</source>
+        <translation>ファイル、またはファイルの中のパスです。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="163"/>
+        <source>Your home folder, or a folder that contains it, cannot be used.</source>
+        <translation>ホームフォルダと、その上の階層は使えません。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="165"/>
+        <source>The MSK root, or a folder that contains it, cannot be used.</source>
+        <translation>MSK ルートと、その上の階層は使えません。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="167"/>
+        <source>A folder that ShellArc keeps its data in cannot be used.</source>
+        <translation>ShellArc がデータを保存するフォルダは使えません。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="169"/>
+        <source>You do not have permission to write to this folder.</source>
+        <translation>このフォルダに書き込む権限がありません。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/init_pages.py" line="171"/>
+        <source>This folder can be used.</source>
+        <translation>このフォルダは使えます。</translation>
     </message>
 </context>
 <context>
@@ -747,43 +978,43 @@ Run &quot;podman machine start&quot; (first time: &quot;podman machine init&quot
 <context>
     <name>ProfilePage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="192"/>
+        <location filename="../ui/init_ops/init_pages.py" line="279"/>
         <source>Client profile</source>
         <translation>クライアントプロファイル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="197"/>
+        <location filename="../ui/init_ops/init_pages.py" line="288"/>
         <source>A profile can contain packages and tools that run on your computer. Only use a URL that you trust.</source>
         <translation>プロファイルには、このコンピュータで動くパッケージやツールが含まれることがあります。信頼できるURLだけを使ってください。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="203"/>
+        <location filename="../ui/init_ops/init_pages.py" line="283"/>
         <source>Input a ShellArc Client profile URL :</source>
         <translation>ShellArcクライアントプロファイルのURLを入力：</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="206"/>
+        <location filename="../ui/init_ops/init_pages.py" line="294"/>
         <source>Leave it empty to build your own profile</source>
         <translation>自分でプロファイルを作る場合は、空のままにしてください</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="211"/>
+        <location filename="../ui/init_ops/init_pages.py" line="302"/>
         <source>Finish</source>
         <translation>完了</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="228"/>
+        <location filename="../ui/init_ops/init_pages.py" line="327"/>
         <source>Downloading the profile ...</source>
         <translation>プロファイルをダウンロードしています...</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="208"/>
-        <location filename="../ui/init_ops/init_pages.py" line="228"/>
+        <location filename="../ui/init_ops/init_pages.py" line="298"/>
+        <location filename="../ui/init_ops/init_pages.py" line="327"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="251"/>
+        <location filename="../ui/init_ops/init_pages.py" line="350"/>
         <source>The profile could not be installed.
 {0}</source>
         <translation>プロファイルをインストールできませんでした。
@@ -831,54 +1062,54 @@ Are you sure that you want to overwrite it?</source>
 <context>
     <name>RootPage</name>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="25"/>
+        <location filename="../ui/init_ops/init_pages.py" line="29"/>
         <source>Initial Settings</source>
         <translation>初期設定</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="29"/>
+        <location filename="../ui/init_ops/init_pages.py" line="38"/>
         <source>Browse…</source>
         <translation>参照…</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="36"/>
+        <location filename="../ui/init_ops/init_pages.py" line="44"/>
         <source>Save as {0}</source>
         <translation>{0} として保存する</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="39"/>
+        <location filename="../ui/init_ops/init_pages.py" line="48"/>
         <source>Saving writes it to your shell startup file (Windows: user environment variables).</source>
         <translation>保存すると、シェルの起動ファイル（Windowsではユーザー環境変数）に書き込みます。</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="44"/>
+        <location filename="../ui/init_ops/init_pages.py" line="33"/>
         <source>Set a MSK root directory :</source>
         <translation>MSKルートディレクトリを指定してください：</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="52"/>
+        <location filename="../ui/init_ops/init_pages.py" line="60"/>
         <source>Next</source>
         <translation>次へ</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="49"/>
+        <location filename="../ui/init_ops/init_pages.py" line="56"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="66"/>
+        <location filename="../ui/init_ops/init_pages.py" line="68"/>
         <source>Choose the MSK data folder</source>
         <translation>MSKデータフォルダを選択</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="77"/>
+        <location filename="../ui/init_ops/init_pages.py" line="79"/>
         <source>Could not create the folder.
 {0}</source>
         <translation>フォルダを作成できませんでした。
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/init_ops/init_pages.py" line="88"/>
+        <location filename="../ui/init_ops/init_pages.py" line="90"/>
         <source>Could not save {0} (the folder is still used this time).
 {1}</source>
         <translation>{0} を保存できませんでした（今回はこのフォルダを使います）。
