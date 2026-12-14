@@ -1,483 +1,373 @@
-[English version: doc/reference.md](../doc/reference.md)
+# 技術リファレンス
 
-# リファレンス
+ShellArc 2027 の実行ファイル、CLI コマンド、環境変数、設定ファイルのスキーマ、パッケージのマニフェスト、バイナリ形式、Python API、インライン式、Cloudflare Worker の HTTP エンドポイントについての完全なリファレンスです。
 
-各部分の関係は [architecture.md](architecture.md) を参照してください。
+---
 
-- [コマンド](#コマンド)
-- [コマンドラインクライアント](#コマンドラインクライアント)
-- [環境変数](#環境変数)
-- [データフォルダ](#データフォルダ)
-- [client_config.json](#client_configjson)
-- [dcc_config.json](#dcc_configjson)
-- [表の定義ファイル](#表の定義ファイル)
-- [パッケージ](#パッケージ)
-- [テーマ](#テーマ)
-- [ストアのファイル形式](#ストアのファイル形式)
-- [Python API](#python-api)
-- [Worker API](#worker-api)
+## 1. 実行ファイルと起動フラグ
 
-## コマンド
-
-| コマンド | 用途 |
-| --- | --- |
-| `uv run python -m shellarc_engine.shellarc_server` | エンジンサーバーを起動（トレイメニュー: 状態、Restart、Quit） |
-| `uv run python -m shellarc_client.main [-c] [-i] [-d] [--lang CODE]` | クライアントを起動。サーバーが動いている必要があります |
-| `sser` | サーバーを起動（direnv を使い、リポジトリのフォルダで実行） |
-| `sarc [-c] [-i] [-d] [--lang CODE]` | クライアントを起動（direnv を使い、リポジトリのフォルダで実行） |
-| `uv run python -m shellarc_cli COMMAND ...` | [コマンドラインクライアント](#コマンドラインクライアント)。サーバーが動いている必要があります |
-| `uv run python dev/debugger.py [--root DIR] [--field NAME] [--pkg-parent DIR]` | Tk のテーブルエディタ。サーバーは不要 |
-| `uv run python -m shellarc_client.ui.web_ops.web_window FILE [--title TEXT]` | HTML ファイル1つを OS の Web エンジンのウィンドウで表示。サーバーは不要 |
-| `uv run mypy src` | 型チェック |
-
-クライアントのオプション: `-c/--clean`（Data タブだけ）、`-i/--inspect`（ストアを調べる画面だけ）、`-d/--root`（データフォルダを選び直す）、`--lang`（画面の言語。`ja`、`en` など。既定は OS の設定）。Python を `-O` 付きで実行すると、デバッグ用のバックアップは行われません。
-
-macOS と Windows で Podman が入っている場合、サーバーは起動時に `podman machine start`、終了時に `podman machine stop` を実行します。失敗してもメッセージを出力するだけです。
-
-## コマンドラインクライアント
-
-`uv run python -m shellarc_cli COMMAND ...` の形で使います。操作の対象は、サーバーのデータフォルダです。すべてのコマンドで `--json` が使えます。エラーは標準エラー出力に出て、終了コードは1になります。
-
-| コマンド | 動作 |
-| --- | --- |
-| `status` | 接続を確認し、データフォルダを表示 |
-| `field list` | フィールドの一覧 |
-| `field show FIELD` | フィールドのプロパティ |
-| `field create FIELD` | フィールドを作成 |
-| `field add-prop FIELD PROP` | 既存のプロパティをフィールドに追加 |
-| `type list` | 型とそのリテラル |
-| `type create NAME [--literal VALUE]...` | 型を作成。使える値の数だけ、順番に `--literal` を繰り返します |
-| `prop list` | プロパティの一覧 |
-| `prop create NAME TYPE` | 既存の型のプロパティを作成 |
-| `container list FIELD` | すべてのコンテナとその値 |
-| `container show FIELD ID` | 1つのコンテナの値 |
-| `container find FIELD PROP=VALUE...` | すべての条件に一致するコンテナ |
-| `container set FIELD PROP=VALUE... [--id ID \| --where PROP=VALUE]... [--override]` | 値を書き込む（下記） |
-| `container step FIELD ID PROP STEP [--absolute]` | 型のリテラルに沿って値を動かす。移動量か位置で指定 |
-| `files list` | 状態ごとのファイル |
-| `files scan` | 新しいファイルを *detected* として記録し、新規・編集済み・見つからないファイルを表示 |
-| `files track PATH --container ID` | ファイルを追跡し、コンテナに紐付ける |
-| `files untrack PATH` | tracking か detected のファイルを *untracked* に移す |
-
-- `PROP` はプロパティ名です。同じ名前のプロパティが複数ある場合は `NAME:TYPE` と書きます。
-- `ID` は先頭の数文字に省略でき、`0x` はあってもなくてもかまいません。ただし `files track` には完全な ID が必要です。
-- `container set` は、`--id` のコンテナか、すべての `--where` に一致するコンテナに書き込みます（一致するものがなければ作成し、複数あればエラー）。どちらも指定しなければ、新しいコンテナを作ります。`--override` を付けると、フィールドに定義されていないプロパティも書き込めます。
-
-## 環境変数
-
-| 変数 | 使う場所 | 意味 |
-| --- | --- | --- |
-| `MSK_ROOT` | サーバー、クライアント、デバッガ | データフォルダ（`msk/` を含むフォルダ） |
-| `API_ENTRY_URL` | `transfer` | Worker の URL。`.secret/.env` から読み込み |
-| `R2_API_TOKEN` | `transfer` | Worker の Bearer トークン。`.secret/.env` から読み込み |
-
-クライアントが `MSK_ROOT` を保存するときの書き込み先:
-
-| システム | 場所 |
-| --- | --- |
-| Windows | ユーザー環境変数（`setx`） |
-| zsh | `~/.zshenv` |
-| bash | `~/.bash_profile` |
-| その他のシェル | `~/.profile` |
-
-既定で提案されるフォルダは、`%APPDATA%`（Windows）、`~/Library/Application Support`（macOS）、`$XDG_DATA_HOME`（Linux。なければ `~/.local/share`）の中の `ShellArc2027` です。
-
-## データフォルダ
-
+### エンジンサーバー（`bin/sser`）
+```bash
+./bin/sser
+# 同等のコマンド: uv run src/shellarc_engine/shellarc_server.py
 ```
-<MSK_ROOT>/
-  msk/                          ストア
-    .msk_type, .msk_type_offset
-    .msk_property, .msk_property_offset
-    .msk_field, .msk_field_offset
-    .msk_adress, .msk_adress_offset
-    .msk_container_<field>      フィールドごとに1ファイル
-  client/
-    client_config.json
-    table_<name>.json
-    workflows/                  call_actions から参照されるスクリプト
-  dcc/
-    dcc_config.json             Launcher タブに出るツール
-  packages/<name>/              Package タブに出るツール
-  tmp/
-    server.json                 サーバーの動作中だけ存在
-  backup/                       マージ前に作られるコピー
-  msk_1/                        デバッグモードでの msk/ のバックアップ
+ローカルの RPyC `ClassicService` デーモンと、`pystray` のシステムトレイアイコンを起動します。
+
+### デスクトップクライアント（`bin/sarc`）
+```bash
+./bin/sarc [OPTIONS]
+# 同等のコマンド: uv run src/shellarc_client/main.py [OPTIONS]
 ```
 
-足りないフォルダとストアのファイルは、最初にアクセスしたときに作られます。
+| フラグ | 説明 |
+|---|---|
+| `-c`, `--clean` | Clean モードで開きます（`Data` と `Config` タブのみ） |
+| `-i`, `--inspect` | Inspector モードで開きます（`.msk_*` のバイナリインスペクターのみ） |
+| `-d`, `--root` | ルートがすでに設定されていても、`MSK_ROOT` の初期化ウィザードを強制的に表示します |
+| `--lang <locale>` | UI のロケールを指定します（例: `en`、`ja`。既定値は OS のロケール） |
 
-## client_config.json
+> Python の `-O` フラグ（`uv run python -O src/shellarc_client/main.py ...`）を付けると、終了時のバックアップ・復元フック（`msk` → `msk_1`）が無効になります。このフックは `__debug__` が有効なときにだけ動きます。
 
-| キー | 型 | 意味 |
-| --- | --- | --- |
-| `mounted_dir` | 文字列 | 作業ファイルのフォルダ。Task タブに**必須** |
-| `tables` | 文字列のリスト | 保存した表の名前。表を保存する前に、このキーが必要です |
-| `managed_files.tracking` | オブジェクト | `path → { affiliation, last_scanned, custom_tags }` |
-| `managed_files.detected` | リスト | 見つかったが、まだ登録していないファイル |
-| `managed_files.untracked` | リスト | ユーザーが無視することにしたファイル |
-| `file_linkage.record_field` | 文字列 | ファイルを紐付けるコンテナのフィールド |
-| `file_linkage.filter_property` | リスト | `[[プロパティ名, 型名], ...]`。ファイルのコンテナを選ぶときに表示されます |
-| `call_actions` | オブジェクト | `アクション名 → { filepath, function }` |
-| `chat_ops.space` | 文字列 | Chat タブの Matrix Space。`#alias:server` か `!id`。ないときはログイン画面で尋ねます |
-| `chat_ops.pivot_property` | リスト | `[プロパティ名, 型名]`。このプロパティの値がチャンネルの `channel_pivot` になります（例: `["カット", "cut_num"]`）。Chat タブのグラフとファイルに**必須** |
-| `msk_merge` | オブジェクト | `field → { last_merged_at, checked_length }`。マージ処理が書き込みます |
+### 単体で動く埋め込み Web ウィンドウ
+```bash
+uv run python -m shellarc_client.ui.web_ops.web_window <path/to/index.html> [--title "ウィンドウのタイトル"]
+```
 
-`affiliation` はコンテナのインデックスです。`custom_tags` は `title → { expression, base_color }` です。
+### 単体で動く Tkinter 製 MSK デバッガー（インプロセス）
+```bash
+uv run python dev/debugger.py [--root <MSK_ROOT>] [--pkg-parent <dir>] [--field <Field>]
+```
+> 同じ `MSK_ROOT` を変更している `shellarc_server` と同時に実行しないでください。
 
-### ワークフロースクリプト
+---
 
+## 2. CLI リファレンス（`shellarc_cli`）
+
+呼び出し方:
+```bash
+uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
+```
+
+末端のサブコマンドはすべて **`--json`** を受け付けます。指定すると、人が読むテキストの代わりに、機械で読める JSON（`ensure_ascii=False, indent=2`）を出力します。`shellarc_server` が起動している必要があります。
+
+### ステータス
+| コマンド | 引数・フラグ | 説明 |
+|---|---|---|
+| `status` | `--json` | サーバーの接続状態と、有効な `MSK_ROOT` のパスを表示します。 |
+
+### フィールド
+| コマンド | 引数・フラグ | 説明 |
+|---|---|---|
+| `field list` | `--json` | 宣言済みのフィールド名をすべて一覧表示します。 |
+| `field show` | `<field>` `--json` | 既存のフィールドの `(property, type)` の定義を表示します。 |
+| `field create` | `<field>` `--json` | 新しいフィールドを宣言します（重複は拒否されます）。 |
+| `field add-prop` | `<field> <prop>` `--json` | 既存のプロパティ（`NAME` または `NAME:TYPE`）を、フィールドの定義に追加します。 |
+
+### 型
+| コマンド | 引数・フラグ | 説明 |
+|---|---|---|
+| `type list` | `--json` | すべての型と、その解決済みのリテラル文字列を一覧表示します。 |
+| `type create` | `<name>` `[--literal VAL ...]` `--json` | 新しい型を作ります。`--literal` は繰り返し指定でき、列挙値を任意で与えられます。 |
+
+### プロパティ
+| コマンド | 引数・フラグ | 説明 |
+|---|---|---|
+| `prop list` | `--json` | 登録されているすべてのプロパティ（`NAME:TYPE`）を一覧表示します。 |
+| `prop create` | `<name> <type>` `--json` | 既存の型に結び付いたプロパティを作ります。 |
+
+### コンテナ
+| コマンド | 引数・フラグ | 説明 |
+|---|---|---|
+| `container list` | `<field>` `--json` | `<field>` 内のすべてのコンテナと、そのプロパティを一覧表示します。 |
+| `container show` | `<field> <id>` `--json` | 16 進数の接頭辞（`0x` の有無は問いません）で一致する 1 つのコンテナを表示します。 |
+| `container find` | `<field> <PROP=VALUE>...` `--json` | すべての `PROP=VALUE` の条件に一致するコンテナを探します。新しいアドレスは作りません。 |
+| `container set` | `<field> <PROP=VALUE>...` `[--id ID \| --where PROP=VALUE ...]` `[--override]` `--json` | コンテナを更新、または作成します。`--id` も `--where` もない場合は、新しいコンテナを作ります。`--where` を指定すると、ただ 1 つ一致するものを更新します。一致しない場合は、両方の条件と値を入れた新しいコンテナを作ります（一致が 2 つ以上あるとエラーになります）。`--override` を付けると、フィールドの定義の外側にあるプロパティを書き込めます。 |
+| `container step` | `<field> <id> <prop> <step:int>` `[--absolute]` `--json` | リテラル型のプロパティを、相対的に `<step>` だけ移動します（`--absolute` を付けると、0 始まりのインデックス `<step>` に移します）。 |
+
+### 管理ファイル（`mount`）
+| コマンド | 引数・フラグ | 説明 |
+|---|---|---|
+| `files list` | `--json` | `tracking`（コンテナ ID 付き）、`detected`、`untracked` のファイルを一覧表示します。 |
+| `files scan` | `--json` | `mounted_dir` をスキャンして `detected`、`edited`、`missing` のファイルを見つけ、`detected` を保存します。編集があった場合は、スキャン時刻を更新します。 |
+| `files track` | `<path> --container <full_id>` `--json` | 既存のファイルを追跡し、`<full_id>` と 1 対 1 で結び付けます。 |
+| `files untrack` | `<path>` `--json` | `tracking` または `detected` のファイルを `untracked` に移します。 |
+
+---
+
+## 3. 環境変数と既定のパス
+
+| 変数 | 使用する場所 | 説明 |
+|---|---|---|
+| `MSK_ROOT` | `MSKUT_PathSolver`、`shellarc_server`、`engine_hook` | ワークスペースのルートディレクトリのパス。 |
+| `R2_API_TOKEN` | `shellarc_engine.transfer.transfer_base.TransferBase` | Cloudflare Worker に対する認証のための Bearer トークン（Worker の `API_TOKEN` シークレット）。 |
+| `API_ENTRY_URL` | `shellarc_engine.transfer.transfer_base.TransferBase` | デプロイされた Cloudflare Worker のベース HTTPS URL。 |
+
+### 既定の `MSK_ROOT` の場所（`msk_root.default_msk_root()`）
+- **Windows**: `%APPDATA%\ShellArc2027`
+- **macOS**: `~/Library/Application Support/ShellArc2027`
+- **Linux**: `$XDG_DATA_HOME/ShellArc2027`（省略時は `~/.local/share/ShellArc2027`）
+
+### サーバーの検出（`server.json`）
+`shellarc_client/engine_hook.py` が使う探索順:
+1. `$MSK_ROOT/tmp/server.json`（`MSK_ROOT` が設定されている場合）
+2. `<tempdir>/shellarc-<user>/server.json`
+
+スキーマ:
 ```json
-"call_actions": {
-   "Submit": { "filepath": "submit.py", "function": "run" }
+{
+  "host": "127.0.0.1",
+  "port": 54321,
+  "token": "<64 文字の 16 進文字列>"
 }
 ```
 
-`filepath` は `<MSK_ROOT>/client/workflows/` からの相対パスです。関数はサーバープロセスで動き、ファイルのコンテナとパスを受け取ります。
+---
 
-```python
-def run(container, file_path):
-    print(container.container_index, file_path)
-```
+## 4. 設定ファイルのスキーマ
 
-## dcc_config.json
-
-`<MSK_ROOT>/dcc/dcc_config.json` には、Launcher タブに出すツールを書きます。このファイルがないと、タブは空になります。
+### `<MSK_ROOT>/client/client_config.json`
+`shellarc_engine.config.read_config.ReadClientConfig` が管理します。
 
 ```json
 {
-   "tools": {
-      "Blender": null,
-      "Maya": "2026",
-      "My Tool": {
-         "version": "1.2",
-         "strict": false,
-         "paths": { "Darwin": ["./tools/mytool-*"] },
-         "launch": {
-            "args": ["{exe}", "--script", "./scripts/startup.py"],
-            "env": { "MYTOOL_PATH": "./scripts{pathsep}{MYTOOL_PATH}" },
-            "cwd": "."
-         }
+  "mounted_dir": "/path/to/workspace/mount",
+  "user_name": "artist_name",
+  "managed_files": {
+    "tracking": {
+      "/path/to/file.clip": {
+        "affiliation": "0x0123456789abcdef0123456789abcdef",
+        "last_scanned": "1734170000.0",
+        "custom_tags": {
+          "Status": {
+            "expression": "set_text(status)",
+            "base_color": "#ff16a085"
+          }
+        }
       }
-   }
+    },
+    "detected": [],
+    "untracked": []
+  },
+  "file_linkage": {
+    "filter_property": [["cut", "Str"], ["work", "Str"]],
+    "store_property": [["file", "Str"]],
+    "record_field": "Main"
+  },
+  "tables": ["schedule"],
+  "indicators_settings": {},
+  "call_actions": {
+    "Upload": {
+      "filepath": "up_workflow.py",
+      "function": "run"
+    }
+  },
+  "chat_ops": {
+    "space": "!room_or_space_id",
+    "pivot_property": ["cut", "Str"]
+  },
+  "msk_merge": {
+    "Main": {
+      "last_merged_at": "2026-12-14T11:00:00+00:00",
+      "checked_length": 4800
+    }
+  }
 }
 ```
 
-`tools` の各項目は `名前 → 指定` です。指定には、`null`（どのバージョンでもよい）、バージョン、またはオブジェクトを書きます。
-
-| キー | 意味 |
-| --- | --- |
-| `version` | 使いたいバージョン。先頭から比較するので、`"2026"` は `2026.1` にも一致します |
-| `strict` | `true`: そのバージョンだけを使う。`false`: なければ他のバージョンを使う。`version` があるときの既定値は `true` |
-| `paths` | 組み込みの場所の代わりに探す場所。リストか、`Windows`・`Darwin`（macOS）・`Linux` をキーにしたオブジェクト。オブジェクトにない OS では、組み込みの場所を探します |
-| `launch.args` | コマンド全体（リストか文字列）。`{exe}` も自分で書く必要があります。既定値は実行ファイルだけ |
-| `launch.env` | 追加する環境変数 |
-| `launch.cwd` | 作業フォルダ |
-
-- `paths` は glob パターンです。`~` と環境変数は展開され、相対パスは `dcc` フォルダが基準です。
-- `args` と `env` では、`./` か `../` で始まる値だけが `dcc` フォルダからの相対パスになります。`cwd` は、絶対パスでない限り常に `dcc` フォルダからの相対パスです。
-- `{exe}` は実行ファイル、`{app}` は見つかったパス（macOS では `.app`）、`{version}` はそのバージョンです。`env` では、`{pathsep}` がパスの並びの区切りになり、変数自身の名前を波括弧で囲むと現在の値になります。
-- バージョンはパスから読み取り、読み取れなければアプリケーション自体から読みます（macOS と Windows）。条件に合うものが複数ある場合は、パスを文字順に並べたときの最後のものを使います。
-- ツールはサーバープロセスが起動し、サーバーの環境変数を受け継ぎます。
-
-組み込みのツールは次のとおりです。大文字と小文字は区別しません。すべてのツールがすべての OS の検索場所を持つわけではありません。
-
-> 3DCoat, 3ds Max, After Effects, Animate, Arnold, Audacity, Audition, Blender, CINEMA 4D, CLIP STUDIO PAINT, DaVinci Resolve, Fusion Studio, GIMP, Godot, Houdini, Illustrator, InDesign, Inkscape, KATANA, KeyShot, Krita, Live2D Cubism, Mari, Marmoset Toolbag, Marvelous Designer, Maya, Media Encoder, Modo, Moho, MotionBuilder, Mudbox, Nuke, OBS Studio, OpenToonz, Photoshop, Premiere, REAPER, Redshift, SpeedTree, Storyboard Pro, Substance 3D Designer, Substance 3D Painter, Substance 3D Sampler, Substance 3D Stager, Toon Boom Harmony, TVPaint, Unity, Unreal Engine, V-Ray, VRoid Studio, ZBrush
-
-## 表の定義ファイル
-
-`<MSK_ROOT>/client/table_<name>.json`:
+### `<MSK_ROOT>/client/table_<name>.json`
+`shellarc_engine.tables.table_capture.write_to_disk()` が書き出し、`TableBuilder` が読み込みます。
 
 ```json
 {
-   "field": "Main",
-   "headers": {
-      "vertical":   { "0": { "repetition": "1", "start_pos": "2", "max_count": "", "step": "1",
-                             "key_property": "cut", "do_sort_by_num": true } },
-      "horizontal": {}
-   },
-   "cell_setters": [
-      { "arrow_info": { "upstreams": [[0, 1], [1, 0]], "derivitive": [[1, 1]] },
-        "max_metanode_num": "1", "target_property": "assignee",
-        "item_display": "VAL", "nodes_display": "0" }
-   ],
-   "cell_expanders": [
-      { "arrow_info": { "upstreams": [[1, 1]], "derivitive": [[3, 4]] } }
-   ]
+  "field_name": "Main",
+  "headers": {
+    "vertical": [
+      {
+        "header_prop": ["work", "Str"],
+        "header_pos": 0,
+        "start_pos": 2,
+        "max_count": 20,
+        "step": 1,
+        "repetition": 1,
+        "sort_flag": 1
+      }
+    ],
+    "horizontal": []
+  },
+  "cell_setters": [
+    {
+      "arrow_info": {
+        "upstreams": [[1, 0], [0, 1]],
+        "derivitive": [[1, 1]]
+      },
+      "target_prop": ["status", "Status"],
+      "max_metanode_num": "10",
+      "item_display": "VAL",
+      "nodes_display": "0"
+    }
+  ],
+  "cell_expanders": [
+    {
+      "arrow_info": {
+        "upstreams": [[1, 1]],
+        "derivitive": [[5, 10]]
+      }
+    }
+  ]
 }
 ```
+- `start_pos` は **1 始まり** です（内部では `int(start_pos) - 1` になります）。
+- `arrow_info` の座標は **`[col, row]`** の組です（`TableGrid` を添字で引くときは `(row, col)` に入れ替えます）。
+- `headers.vertical` は **行にまたがって** 書き込みます（`is_vertical=True`、列ヘッダー）。`headers.horizontal` は **列にそって下に** 書き込みます（`is_vertical=False`、行ヘッダー）。
 
-- `headers` の下のキーは、見出しの行番号（`vertical`）か列番号（`horizontal`）で、0から数えます。`start_pos` は1から数えます。
-- `arrow_info` のセルの位置は `[列, 行]` です。
-- `cell_setters` は複数のセルから1つのセルを導きます。`cell_expanders` は1つのセルの規則を `derivitive` までの範囲にコピーします。
-
-クライアントは、見出し、セルの設定（Cell Setter）、セルの展開（Cell Expander）を適用するたびに記録し、表の下に「記録中: …」（英語表示では *Captured: Header → Cell Setter → …*）と表示します。**Capture table to disk** は記録した手順を保存し、記録を空にします。**Clear All** とフィールドの切り替えでも空になります。**Build table from file** で読み込んだ手順は記録されないので、同じ名前で保存すると、最後に空になってから行った操作だけが保存されます。
-
-### セルの表示
-
-- `item_display` は、それぞれの値に適用される Python の式です。値は `VAL` で参照します。例: `VAL.upper()`
-- `nodes_display` はテンプレートで、数字はセルのメタノードのその位置の値に置き換わります。数字そのものを書くには `N!` とします。例: `0 / 1`
-
-`item_display` は `eval` で評価されるので、信頼できる表ファイルだけを開いてください。
-
-現在の制限: `item_display` と `nodes_display` は保存されますが、表を読み込むときには適用されません。
-
-## パッケージ
-
-`<MSK_ROOT>/packages/` の中で `sa_package.ini` を持つフォルダが、それぞれ1つのパッケージです。
-
-| セクションとキー | 意味 |
-| --- | --- |
-| `[config] type` | `cli`、`cli_wgui`、`qt_standalone`、`webbased`、`sa_override` のどれか |
-| `[config] name`、`description` | カードに表示 |
-| `[config] icon` | パッケージのフォルダにある画像ファイル |
-| `[config] virtualize` | `cli`・`cli_wgui` 用。`true`（既定）はコンテナで、`false` はシステム上で実行。無効になるのは、正確に `false` と書いたときだけです |
-| `[config] docker` | コンテナイメージ。既定は `ubuntu:latest` |
-| `[config] mount` | `/work` に読み書き可能でマウントするフォルダ（パッケージからの相対パス）。`/work` は作業フォルダにもなります。既定はなし |
-| `[entry] common` | すべての OS で使うエントリファイル |
-| `[entry] windows`、`macos`、`linux` | `common` がないときに使用 |
-
-`[entry]` は必須です。種類が不明な場合や、今の OS 用のエントリがない場合はエラーになり、Package タブの作成が止まります。
-
-### エントリファイル
-
-**`cli`**: テキストファイルです。空行と `#` で始まる行は無視され、残りは `&&` でつながれて[新しいターミナルで実行](#コマンドが動く場所)されます。
-
-**`cli_wgui`**: JSON ファイルです。
+### `<MSK_ROOT>/dcc/dcc_config.json`
+`shellarc_engine.config.dcc_spec.resolve_tools()` が解析します。
 
 ```json
 {
-   "cmd": "python check.py",
-   "gui": {
-      "--file": { "type": "file", "help": "Any file of the sequence" }
-   }
+  "tools": {
+    "Blender": null,
+    "Maya": "2025",
+    "Houdini": {
+      "version": "20.5",
+      "strict": true,
+      "paths": {
+        "Darwin": ["/Applications/Houdini/Houdini20.5.*/Houdini*.app"],
+        "Windows": ["C:/Program Files/Side Effects Software/Houdini 20.5.*/bin/houdini.exe"],
+        "Linux": ["/opt/hfs20.5.*/bin/houdini"]
+      },
+      "launch": {
+        "args": ["{exe}", "--flag"],
+        "env": {
+          "HOUDINI_PATH": "./otls{pathsep}{HOUDINI_PATH}"
+        },
+        "cwd": "./work"
+      }
+    }
+  }
 }
 ```
+- **ツール定義の省略形**: `null` は最新版（厳密でない一致）です。スカラー値（`"2025"`、`2025`、`4.2`）は、厳密なバージョン一致です。`dict` は完全な設定です（`version`、`strict`、`paths`（全 OS で共通のリスト、または OS ごとの dict）、`launch`）。
+- **起動時のプレースホルダー**: `{exe}`（解決された実行ファイル。macOS の `.app` の中では `Contents/MacOS/<CFBundleExecutable>`）、`{app}`（検出された生のパスやバンドル）、`{version}`、`{pathsep}`（`os.pathsep`）、`{<ENV_VAR>}`（既存の環境変数の値）。`./` と `../` で始まる相対パスは、`dcc_config.json` のあるディレクトリを基準に解決されます。
+- **組み込みのツール登録（`dcc_def.py`）**: 49 種類のツールがあります。Maya、3ds Max、Blender、Houdini、ZBrush、Adobe CC の各アプリ、Substance 3D のスイート、Unreal Engine（Epic の `LauncherInstalled.dat` を読みます）、Unity（Unity Hub の `secondaryInstallPath.json` を読みます）、Nuke、Cinema 4D、KATANA、CLIP STUDIO PAINT、DaVinci Resolve、Toon Boom、TVPaint、OpenToonz、Live2D、Krita、GIMP、Godot、REAPER、Audacity、OBS Studio など。
 
-| パラメータの `type` | ウィジェット | 他のキー |
-| --- | --- | --- |
-| `input` | テキスト欄 | `default`、`constrain`（正規表現）、`help` |
-| `file` | ファイル選択付きのテキスト欄 | `default`、`help` |
-| `dropdown` | リスト | `constrain`（`/` で区切った選択肢）、`default`、`help` |
-| `checkbox` | チェックすると付くフラグ | `default`（`"true"` / `"false"`）、`help` |
+### `<MSK_ROOT>/packages/<package_dir>/sa_package.ini`
+`shellarc_client.ui.package_ops.package_chip.PackageChip` が解析します。
 
-先頭に `-` がないパラメータ名には `--` が付きます。空の値は渡されません。できあがったコマンドは[新しいターミナルで実行](#コマンドが動く場所)されます。クライアントは終了を待たず、出力も読みません。
+```ini
+[config]
+type = qt_standalone        ; 必須: cli | cli_wgui | qt_standalone | sa_override | webbased
+name = My Tool              ; 表示名（既定値: "unspecified"）
+description = Tool summary  ; 説明（既定値: "unspecified"）
+icon = icon.png             ; 任意。アイコンへの相対パス（100x100 に縮小）
+mount = work                ; 任意。Podman で /work:rw にマウントする相対ディレクトリ
+docker = ubuntu:latest      ; 仮想化したときのコンテナイメージ（既定値: ubuntu:latest）
+virtualize = false          ; ホストで実行する場合は明示的に "false" を指定します。それ以外の場合の既定値は Podman です。
 
-**`qt_standalone`**: `QMainWindow` のサブクラス `ShellArcPackageEntryWin` を定義する Python ファイルです。`parent=None` で生成されます。
-
-**`webbased`**: HTML ファイルです。隣にあるファイルを相対パスで読み込めます。
-
-**`sa_override`**: 未実装です。
-
-### コマンドが動く場所
-
-| | コンテナ（既定） | システム（`virtualize = false`） |
-| --- | --- | --- |
-| コマンド | `podman run -it --rm [-v <mount>:/work:rw -w /work] <docker> <command>` | 確認のあと、コマンドをそのまま実行 |
-| フォルダ | `mount` があれば `/work`、なければイメージの既定 | パッケージのフォルダ |
-| ターミナル（Windows / macOS） | `cmd` / ターミナル.app | `cmd` / ターミナル.app |
-| ターミナル（Linux） | `gnome-terminal`、`konsole`、`xfce4-terminal`、`xterm` のうち最初に見つかったもの | `gnome-terminal` |
-
-Podman がない場合や、Podman マシンが動いていない場合は、対処方法を示すメッセージが出ます。
-
-コンテナでの現在の制限:
-
-- シェルは起動しないので、コンテナ内で `&&`、パイプ、変数は使えません。`cli` ファイルにはコマンドを1つだけ書いてください。複数を実行するには `sh -c "a && b"` と書きます。
-- ホストのパスはそのまま渡されます。`file` パラメータは、コンテナ内にも同じパスが存在する場合にだけ使えます。
-
-## テーマ
-
-| 名前 | 説明 |
-| --- | --- |
-| `style.theme.apply_theme(app, dark=True)` | スタイル、パレット、スタイルシートを適用 |
-| `style.widgets.EmptyState(title, message, action=None)` | 中央に表示する、内容がないときの案内 |
-| `style.widgets.muted_label(text)` | 補足情報用のラベル |
-
-`style/modern.qss` が対応するセレクタ:
-
-| ウィジェットに設定するもの | 値 |
-| --- | --- |
-| `QLabel` の `setProperty("role", ...)` | `title`、`heading`、`muted` |
-| `QPushButton` の `setProperty("variant", ...)` | `primary`、`danger` |
-| `setObjectName(...)` | `card`（ファイルのカード）、`tagButton`、`PackageChip`、`separator` |
-
-## ストアのファイル形式
-
-整数はすべて符号なし64ビットのリトルエンディアン（`u64`）です。インデックスはすべて16バイトで、すべて0のインデックスは null を表します。
-
-| ファイル | レコードの構成 | 対になる `_offset` ファイル |
-| --- | --- | --- |
-| `.msk_type` | インデックス · 名前の長さ (u64) · 名前 · リテラルのアドレスインデックス… | 各レコードの開始位置 (u64) |
-| `.msk_property` | プロパティのインデックス · 型のインデックス · 名前 | 各レコードの開始位置 |
-| `.msk_field` | 名前の長さ (u64) · 名前 · （プロパティのインデックス · 型のインデックス）… | 各レコードの開始位置 |
-| `.msk_adress` | アドレスのインデックス · 型のインデックス · 値の長さ (u64) · 値 | ハッシュテーブル（下記） |
-| `.msk_container_<field>` | コンテナ ID · プロパティのインデックス · アドレスのインデックス（48バイト） | なし |
-
-文字列は UTF-8 です。
-
-`.msk_adress_offset` は、120,000個の `u64` スロットを1ページとするハッシュテーブルです。各ページのスロット0は、埋まっているスロットの数です。アドレスはスロット `(index mod 119999) + 1` に置かれ、衝突した場合は後ろへ順に空きを探します。スロットの値は*レコードの位置 + 1* で、0は空を表します。すべてのページの項目が80,000以上になると、新しいページが追加されます。
-
-クライアントの `--inspect` モードでは、これらのファイルを読める形で表示します。
-
-## Python API
-
-クライアントでは、これらの import はエンジンサーバーが処理します。単独のスクリプトではローカルで動くので、import の**前に** `MSK_ROOT` を設定してください。
-
-### 例
-
-```python
-from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
-from shellarc_msk.mskob.adress_obj import MSK_Address
-from shellarc_engine.mskio import create_msk, read_msk, write_msk
-
-cut = create_msk.create_type("cut_no")
-person = create_msk.create_type("person")
-p_cut = create_msk.create_property(cut, "cut")
-p_who = create_msk.create_property(person, "assignee")
-
-create_msk.create_field("Main")
-create_msk.add_field_def("Main", cut, p_cut)
-create_msk.add_field_def("Main", person, p_who)
-
-record = MSK_HexIndex(do_make=True)          # 新しいコンテナ ID
-for prop, value in [(p_cut, "12"), (p_who, "Aoi")]:
-    create_msk.create_entity(
-        "Main", record, prop,
-        MSK_Address(adress_type=prop.prop_type, adress_value=value),
-        is_override=False,
-    )
-
-write_msk.update_info(p_who, "Ren", field_name="Main", container_index=record)
-
-found = read_msk.filter_container(
-    "Main", [(p_cut, MSK_Address(adress_type=cut, adress_value="12"))]
-)
-print(found[0].request_entity(p_who).address.value)   # Ren
+[entry]
+common = entry.py           ; OS 別のキー（windows / macos / linux）を指定することもできます
 ```
 
-### `shellarc_engine.mskio`
+**パッケージの種類ごとの約束事:**
+1. **`cli`**: エントリーファイルにシェルのコマンドを書きます。空行と `#` のコメントは取り除かれ、` && ` で連結されます。`virtualize = false` でない限り（その場合は確認したうえで OS のターミナルを起動します）、`podman run -it --rm` の中で実行されます。
+2. **`cli_wgui`**: エントリーファイルは、コマンドのテンプレートと GUI のフォームを定義する JSON です。
+   ```json
+   {
+     "cmd": "mytool",
+     "gui": {
+       "input": { "type": "file", "help": "入力ファイル" },
+       "mode":  { "type": "dropdown", "constrain": "fast/accurate", "default": "fast" },
+       "count": { "type": "input", "constrain": "^[0-9]+$", "default": "1" },
+       "force": { "type": "checkbox" }
+     }
+   }
+   ```
+3. **`qt_standalone`**: エントリーの `.py` ファイルを動的に読み込みます。`parent=None` を受け取る `class ShellArcPackageEntryWin(QMainWindow)` を定義する必要があります。
+4. **`webbased`**: エントリーの `.html` ファイルを `web_ops.web_window`（`LocalFolderServer` と `pywebview`）で配信します。
+5. **`sa_override`**: 予約されています。現在は未実装です。
 
-**`create_msk`**
+---
 
-| 関数 | 説明 |
-| --- | --- |
-| `create_type(type_name, type_literals=None)` | 型を作成（既にあれば取得） |
-| `create_property(prop_type, prop_name)` | プロパティを作成（既にあれば取得） |
-| `create_field(new_field_name)` | フィールドを作成 |
-| `add_field_def(field_name, new_type, new_property)` | フィールドにプロパティを追加 |
-| `create_entity(field_name, container_index, prop, adress, is_override)` | 値を1つ書き込む |
-| `create_by_filter(field_name, conditions, is_override)` | `conditions` に一致する唯一のコンテナを探し、なければ作って、条件の値を書き込む。複数が一致すると `ValueError` |
+## 5. バイナリファイル形式のリファレンス（`<MSK_ROOT>/msk/`）
 
-**`read_msk`**
+すべての整数は、リトルエンディアンの符号なし 64 ビット（`<Q`、8 バイト）です。すべてのインデックスは 16 バイトの生データ（`MSK_HexIndex.to_bytes()`）です。すべてのテキストは UTF-8 です。
 
-| 関数 | 説明 |
-| --- | --- |
-| `get_entities_by_property(target_field_name, requested_property, eluminate_duplication=True, eluminate_none=True, sort_flag=1)` | フィールド全体から1つのプロパティの値を取得。`sort_flag`: 0 並べ替えなし、1 文字順、2 数値順 |
-| `filter_container(field_name, conditions, max_count=1)` | すべての `(property, address)` 条件に一致するコンテナ |
-| `filter_container_by_entity(target_field_name, filter_property, filter_entity)` | プロパティの値が、渡したエンティティの値と等しいコンテナ |
-| `solve_abst_edge(field_name, upstream_metanodes, target_prop, max_count=10)` | 抽象エッジを解決 |
+| ファイル | レイアウト |
+|---|---|
+| `.msk_type` | `[type_index: 16B][name_len: 8B <Q][type_name: name_len B][literal_0: 16B]...[literal_k: 16B]` の繰り返し |
+| `.msk_type_offset` | `[record_offset: 8B <Q]` の繰り返し |
+| `.msk_property` | `[prop_index: 16B][type_index: 16B][prop_name: 次のオフセットまでの可変長 UTF-8]` の繰り返し |
+| `.msk_property_offset` | `[record_offset: 8B <Q]` の繰り返し |
+| `.msk_field` | `[name_len: 8B <Q][field_name: name_len B]([prop_index: 16B][type_index: 16B]) * N` の繰り返し |
+| `.msk_field_offset` | `[record_offset: 8B <Q]` の繰り返し |
+| `.msk_adress` | `[adress_index: 16B][type_index: 16B][value_len: 8B <Q][value: value_len B]` の繰り返し |
+| `.msk_adress_offset` | ページ単位のオープンアドレス法ハッシュテーブル: `P` ページ × `120,000` 個の `<Q` スロット（1 ページ `960,000` バイト）。スロット `0` = `filled_count`、スロット `1..119,999` = `record_offset + 1`（`0` = 空）。第一候補のスロット = `int(adress_index, 0) % 119999`。`min(filled_count) >= 80,000` になると新しいページを追加します。 |
+| `.msk_container_<field>` | 48 バイトのレコードの平らな並び: `[container_index: 16B][prop_index: 16B][adress_index: 16B]` |
 
-**`write_msk`**
+---
 
-| 関数 | 説明 |
-| --- | --- |
-| `update_info(prop, new_value, container=None, field_name=None, container_index=None)` | 値を設定。`container` か、`field_name` と `container_index` の組を渡します |
-| `proceed_info(prop, proceed_step, is_absolute_step=False, container=None, field_name=None, container_index=None)` | 型のリテラルに沿って値を動かす。移動量か位置で指定 |
-
-**`merge_msk`**
-
-| 関数 | 説明 |
-| --- | --- |
-| `merge_container_coll(field_name, incoming_container_bin, incoming_address_bin, incoming_address_offset_bin)` | マージ。ローカルの行を優先。同一なら1、それ以外は0を返します |
-| `pull_container_coll(...)`（引数は同じ） | プル。受け取った行を優先。実行後、`MSKUT_OnRamTmpData` にアップロード用のアドレス表が入ります。使い終わったら `clear_all()` を呼びます |
-
-### `shellarc_engine.tables`
-
-| 名前 | 説明 |
-| --- | --- |
-| `TableGrid()` | 2次元リスト `grid[row][col]`。`get_item`、`set_item`、`row_count`、`column_count`、`set_row_count`、`set_column_count`、`reset` |
-| `TableCell(field_name=None, metanode=None, upstream_cells=None, derived_property=None, max_metanode_num=10, item_display=None, nodes_display=None)` | 1つのセル。`.text` が表示される内容 |
-| `BuildHeader(field_name, table, header_pos, is_vertical)` | `solve_header(key_property, max_count, do_sort_by_num)`、`write_header(header_pos, start_pos, step, iterator)` |
-| `SetCells(arrow_info, table, header_pos, field_name)` | `resolve_cell(target_prop, max_metanode_num)`、`expand_cell_solution()` |
-| `TableBuilder(table_name, table=None, header_pos=None)` | `build_table_from_file()` が `TableGrid` を返します |
-| `table_capture`（モジュール） | `set_field`、`set_header`、`set_cell_setters`、`set_cell_expanders`、`clear_captures`、`write_to_disk(table_name)` |
-
-`header_pos` は `{"rows": [...], "cols": [...]}` で、見出しの行と列の位置です。
-
-### `shellarc_engine.mount.mount_file_manager`
-
-このモジュールを import するには、`mounted_dir` の設定が必要です。
-
-| 関数 | 説明 |
-| --- | --- |
-| `scan_mounted_dir()` | `{detected, edited, missing}` を返す |
-| `get_mount_file_info()` | `{tracking, detected, untracked}`。各ファイルはどれか1つだけに入ります |
-| `write_file_status(info)` | ファイルの状態を変える。キーは `tracked`、`untracked`、`detected`、`remove` |
-| `remove_missing_files()` | なくなった未登録のファイルを一覧から消し、見つからない追跡中のファイルを返す |
-| `copy_to_mount(src_filepath)` | ファイルを `mounted_dir` にコピー |
-| `update_scanned_time()` | 追跡中のすべてのファイルを確認済みにする |
-| `get_tag_info`、`write_tag_info`、`delete_tag_info` | 追跡中のファイルのカスタムタグ |
-| `check_container_duplication(container_index, extra_source=None)` | コンテナに既に紐付いているファイル（あれば） |
-
-### `shellarc_engine.transfer`
-
-| 名前 | 説明 |
-| --- | --- |
-| `file_transfer.FileTransfer()` | `upload_file(local_file_path, r2_key_prefix, r2_filename)`、`download_file(r2_key_prefix, r2_filename, local_destination_path)` |
-| `transfer_base.RemoteKeyPrefix` | `PROJECT_FILE`（`production/stage/`）、`DATA_BINARY`（`production/data/`）、`DELIVERIES`（`production/delivery/`）、`NOTIFICATIONS`（`production/notice/`） |
-| `durable_lock.DurableLock()` | `acquire_lock`、`release_lock(token)`、`is_locked`、`query_lock_info`、`match_token(token)` |
-| `durable_lock.LockRemote(metadata=None)` | コンテキストマネージャ。ロックを取れなかった場合、`.token` は `None` |
-| `workflows` | `available_actions()`、`run_workflow(action, *args, **kwargs)` |
-| `transfer_utils.TransferUtils` | `check_url_connection()`: ネットワークに接続できるか |
-
-```python
-with LockRemote() as lock:
-    if lock.token is not None:
-        ...   # 提出する
-```
-
-### `shellarc_engine.config`
-
-| 名前 | 説明 |
-| --- | --- |
-| `read_config.ReadClientConfig` | `get_config_item(*keys)`、`write_config_item(value, *keys)`、`get_mounted_dir()` |
-| `dcc_spec` | `resolve_tools(config_path)` は `name → DccInfo` を返します。`launch_tool(launch_plan)`、`set_override_path(config_path, tool_name, exec_path)` |
-| `dcc_def.BUILTIN_TOOL_DEFINITIONS` | 組み込みのツールを探す場所 |
-| `msk_root` | `default_msk_root`、`env_msk_root`、`usable_msk_root`、`apply_msk_root(path)`、`persist_msk_root(path)` |
+## 6. コア Python API リファレンス
 
 ### `shellarc_msk`
+- `shellarc_msk.mskob.hexindex_obj.MSK_HexIndex(value=None, do_make=False)` — `.to_bytes()`、`.from_bytes(raw)`
+- `shellarc_msk.mskob.type_obj.MSK_Type(type_index=None, type_name=None, type_literals=None, allow_make=False)` — `.list_types()`
+- `shellarc_msk.mskob.property_obj.MSK_Property(prop_index=None, prop_type=None, prop_name=None, allow_make=False)` — `.list_properties()`
+- `shellarc_msk.mskob.adress_obj.MSK_Address(adress_index=None, adress_type=None, adress_value=None, on_ram_data_cls=MSKUT_OnRamData)`
+- `shellarc_msk.mskob.field_obj.MSK_Field(field_name, allow_make=False)` — `.field_names()`、`.def_field(prop, type)`
+- `shellarc_msk.mskob.entity_obj.MSK_Entity(entity_chunk, on_ram_data_cls=MSKUT_OnRamData)` — `.container_index`、`.prop`、`.address`、`.general_eq(other)`
+- `shellarc_msk.mskob.containercoll_obj.MSK_ContainerCollection(field_name)` — `.entities_iter()`、`.container_iter()`、`.filter_container(conditions, max_count=1, do_make=False)`、`.request_container(container_index)`、`.write_entity(container_index, prop, adress=None, proceed_step=None, is_absolute_step=False, do_override=False)`
+- `shellarc_msk.mskob.container_obj.MSK_Container(field_name, container_index=None, container_offset_counts=None)` — `.request_adress(prop)`、`.request_entity(prop)`、`.request_entity_from_str(prop_name, type_name)`、`.get_existing_properties(get_name=False)`、`.write_entity(...)`
+- `shellarc_msk.mskdn.hypergraph.MSKDN_Hypergraph(field_name)` — `.get_abstract_edge(upstream_metanodes, target_prop, max_count=1)`
+- `shellarc_msk.mskut.path_solver.MSKUT_PathSolver` — `.set_root(root)`、`.mskfs_msk`、`.mskfs_client`、`.mskfs_backup`、`.mskfs_packages`、`.mskfs_dcc`、`.mskfs_tmp_`、`.mskfs_logs_`
+- `shellarc_msk.mskdf.diff_solver.MSKDF_DiffSolver(ours, theirs, previous_checked, chunk_size=None)` — `.identity_diff()`、`.parallel_diff(ignore_exceeding=None)`、`.excessive_diff(exceeding="ours", conflict_solver=None)`
+- `shellarc_msk.mskdf.msk_merge` — `pull_container_coll(...)`、`merge_container_coll(...)`
+- 例外（`shellarc_msk.mskex`）: `MSKObjectError`（`MSKObject_NoneCreationError`、`MSKObject_FormatError`、`MSKObject_ValidationError`、`MSKObject_ExistenceError`、`MSKObject_CachingError`、`MSKObject_QueryLogicError`）、`MSKDiffError`（`MSKDiff_NonComparableError`、`MSKDiff_SettingsContradictionError`、`MSKDiff_InsufficientConfigError`、`MSKDiff_DataCorruptionError`）、および `MSKUT_RootNotSetError`。
 
-| クラス | 主なメンバー |
-| --- | --- |
-| `MSK_HexIndex(value=None, do_make=False)` | `0x` と32桁の16進数からなる `str`。`to_bytes`、`from_bytes` |
-| `MSK_Type(type_index=None, type_name=None, type_literals=None, allow_make=False)` | `list_types()` |
-| `MSK_Property(prop_index=None, prop_type=None, prop_name=None, allow_make=False)` | `list_properties()` |
-| `MSK_Address(adress_index=None, adress_type=None, adress_value=None)` | `.adress_index`、`.type`、`.value` |
-| `MSK_Field(field_name, allow_make=False)` | `.field_ls`、`field_names()`、`def_field(prop, type)` |
-| `MSK_Entity(entity_chunk)` | `.container_index`、`.prop`、`.address` |
-| `MSK_Container(field_name, container_index)` | エンティティのリスト。`request_entity`、`request_adress`、`write_entity`、`get_existing_properties` |
-| `MSK_ContainerCollection(field_name)` | `container_iter`、`entities_iter`、`filter_container`、`request_container`、`write_entity` |
-| `MSKDN_Metanode(prim_node=0, iterable=None)` | `container_to_metanode`、`get_prim_node`、`request_entity_from_str` |
-| `MSKDN_Hypergraph(field_name)` | `get_abstract_edge(upstream_metanodes, target_prop, max_count=1)` |
-| `MSKUT_PathSolver()` | `set_root(path)`、`mskfs_msk`、`mskfs_client`、`mskfs_tmp_`、`mskfs_backup`、`mskfs_packages`、`mskfs_dcc` |
+### `shellarc_engine`
+- `mskio.create_msk`: `create_field`、`add_field_def`、`create_type`、`create_property`、`create_entity`、`create_by_filter`
+- `mskio.read_msk`: `get_entities_by_property(target_field_name, requested_property, eluminate_duplication=True, eluminate_none=True, sort_flag=1)`、`filter_container_by_entity`、`solve_abst_edge`、`filter_container`
+- `mskio.write_msk`: `update_info`、`proceed_info`
+- `mskio.merge_msk`: `resolve_previous_checked`、`pull_container_coll`、`merge_container_coll`
+- `config.msk_root`: `default_msk_root`、`env_msk_root`、`usable_msk_root`、`apply_msk_root`、`persist_msk_root`、`forget_msk_root`
+- `config.read_config.ReadClientConfig`: `get_config_item(*keys)`、`write_config_item(val, *keys)`、`get_mounted_dir()`
+- `config.root_profile`: `data_dirs`、`existing_items`、`clear_msk_root`、`backup_root`、`use_default_init_profile`、`write_mount_dir`、`ProfileInstaller`
+- `config.dcc_spec`: `resolve_tools`、`build_launch_plan`、`set_override_path`、`launch_tool`
+- `mount.mount_file_manager`: `get_mount_file_info`、`scan_mounted_dir`、`write_file_status`、`update_scanned_time`、`check_container_duplication`、`get_tag_info`、`write_tag_info`、`delete_tag_info`、`copy_to_mount`
+- `transfer.transfer_base`: `RemoteKeyPrefix`（`PROJECT_FILE = "production/stage/"`、`DATA_BINARY = "production/data/"`、`DELIVERIES = "production/delivery/"`、`NOTIFICATIONS = "production/notice/"`）、`TransferBase`
+- `transfer.durable_lock`: `DurableLock`、`LockRemote`
+- `transfer.file_transfer`: `upload_file`、`download_file`
+- `transfer.workflows`: `available_actions`、`run_workflow`
 
-オブジェクトのエラーは `MSKObjectError`（`mskex/msk_objerror.py`）、差分のエラーは `MSKDiffError`（`mskex/msk_differror.py`）を継承します。
+---
 
-## Worker API
+## 7. Cloudflare Worker の HTTP API（`cloudflare/src/index.ts`）
 
-すべてのルートは `POST` で、JSON の本文と `Authorization: Bearer <API_TOKEN>` が必要です。
+すべてのエンドポイントは **`POST`** のみを受け付けます（CORS 用に `ALLOWED_ORIGIN` を使う `OPTIONS` も受け付けます）。ヘッダー `Authorization: Bearer <API_TOKEN>` が必要です。一致しない場合は `401` を返します。
 
-| ルート | 本文 | 応答 |
-| --- | --- | --- |
-| `/upload/presign` | `key?`、`contentType?`、`ext?` | `key`、`url`、`method`、`headers`、`expiresIn`（300秒） |
-| `/upload/complete` | `key` | `ok`、`key`、`size`、`contentType` |
-| `/download/presign` | `key`、`filename?` | `key`、`url`、`method`、`expiresIn`（300秒） |
-| `/lock/acquire` | `name`、`ttlSec?`（1〜3600、既定60）、`metadata?`（4096バイト以下） | `ok`、`token`、`lock`。既にロックされていれば **409** |
-| `/lock/status` | `name` | `locked` |
-| `/lock/info` | `name` | `locked`。ロック中なら `owner`、`acquiredAt`、`expiresAt`、`metadata`、`remainingMs` も |
-| `/lock/token_match` | `name`、`token` | `matched` |
-| `/lock/release` | `name`、`token` | `ok`、`released`。トークンが違えば **403** |
+| エンドポイント | リクエストの JSON | 成功時のレスポンス | エラーコード |
+|---|---|---|---|
+| `/upload/presign` | `{ "key"?: str, "contentType"?: str, "ext"?: str }` | `{ "key", "url", "method": "PUT", "headers": {"Content-Type": ...}, "expiresIn": 300 }` | `401` |
+| `/upload/complete` | `{ "key": str }` | `{ "ok": true, "key", "size", "contentType" }` | `401`、`404` |
+| `/download/presign` | `{ "key": str, "filename"?: str }` | `{ "key", "url", "method": "GET", "expiresIn": 300 }` | `401`、`404` |
+| `/lock/acquire` | `{ "name": str, "ttlSec"?: 1..3600, "metadata"?: obj }`（`name` は `/^[A-Za-z0-9._:-]{1,128}$/` に一致する必要があり、metadata は 4096 バイト以下） | `{ "ok": true, "token", "lock": { "owner", "acquiredAt", "expiresAt", "metadata" } }` | `400`、`401`、`409`（`{ "error": "locked", "holder": ... }`） |
+| `/lock/status` | `{ "name": str }` | `{ "locked": bool }` | `400`、`401` |
+| `/lock/info` | `{ "name": str }` | `{ "locked": false }` または `{ "locked": true, "owner", "acquiredAt", "expiresAt", "metadata", "remainingMs" }` | `400`、`401` |
+| `/lock/token_match` | `{ "name": str, "token": str }` | `{ "matched": bool }` | `400`、`401` |
+| `/lock/release` | `{ "name": str, "token": str }` | `{ "ok": true, "released": bool }` | `400`、`401`、`403` |
 
-`name` は `[A-Za-z0-9._:-]{1,128}` に一致する必要があります。エンジンが使うロックは `MSK_submission` の1つだけです。
+---
 
-その他のエラー: **401** トークンが不正、**404** ルートかオブジェクトが存在しない、**400** 入力が不正。
+## 8. インライン式とテーブルの表示形式のリファレンス
+
+### タグとグラフノードの式（`InlineExpressionExecutorMixin`）
+`CustomTag`（TaskOps）と `MSKDN_NodeWidget`（GraphOps）で使われます。対象コンテナのプロパティ名は、その文字列値に置き換えられます。下記の補助関数は `self` に束縛されています。
+- `set_base()` — スタイルを基本の色にリセットします。
+- `set_color(hex_code)` — 背景色を設定します（`#AARRGGBB` / `#RRGGBB`）。
+- `set_fontcolor(hex_code)` — 文字色を設定します。
+- `set_text(text)` — 表示するラベルの文字列を設定します。
+- `set_fontsize(fontsize)` — フォントサイズを設定します。
+- `set_padding(fontsize)` — 余白を設定します。
+
+### テーブルのセルの表示形式（`TableCell`）
+- **`item_display`**: ノードごとに評価される Python の式です。変数 `VAL` にはノードの文字列値が入ります（既定値: `"VAL"`）。
+- **`nodes_display`**: セルの `MSKDN_Metanode` から整形されたノードを組み合わせるテンプレート文字列です。`<n>`（例: `0`、`1`）というプレースホルダーは、ノード `n` の整形後の出力に展開されます。`<n>!` は、そのまま `<n>` を出力します。既定値: `str(metanode.prim_node)`。

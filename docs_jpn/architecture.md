@@ -1,230 +1,259 @@
-[English version: doc/architecture.md](../doc/architecture.md)
-
 # アーキテクチャ
 
-この文書は、ShellArc 2027 の組み立て方を説明します。コマンド、設定、ファイル形式、関数のシグネチャは [reference.md](reference.md) を、MSK の形式的な定義は[仕様書](../spec/shellarc_msk_spec.pdf)を参照してください。
+このドキュメントでは **ShellArc 2027** のシステムアーキテクチャを説明します。対象は、プロセスモデル、プロセス間通信、ワークスペースのレイアウト、独自のバイナリデータストア（`shellarc_msk`）、バックエンドエンジン（`shellarc_engine`）、クラウド同期プロトコル（`cloudflare/`）、PySide6 デスクトップクライアント（`shellarc_client`）です。
 
-## 全体像
+---
 
-```
-┌──────────── client process ────────────┐        ┌──────────── engine server process ───────────┐
-│ shellarc_client                        │        │ shellarc_engine                              │
-│   ui/          PySide6 widgets         │  RPyC  │   mskio/ tables/ mount/ transfer/ config/    │
-│   style/       theme                   │ TCP on │          │                                   │
-│   engine_hook  import redirection    ──┼loopback┼─▶        ▼                                   │
-│                                        │        │ shellarc_msk                                 │
-└───────────────┬────────────────────────┘        │   mskob/ mskdn/ mskdf/ mskcc/ mskut/         │
-                │ starts, per package             └──────────┬──────────────────────┬────────────┘
-                ▼                                            ▼                      ▼ HTTPS
-┌──── web window process ────┐                      <MSK_ROOT>/ (local files)   Cloudflare Worker
-│ pywebview (OS web engine)  │                                                   ├─ R2 (files)
-│ HTTP server on 127.0.0.1   │                                                   └─ LockDO (locks)
-└────────────────────────────┘
-```
+## 1. システム全体の概要
 
-クライアントプロセスは、ループバック上の RPyC（TCP）でエンジンサーバープロセスを使います。`webbased` パッケージのウィンドウは、パッケージごとに別プロセスで動きます。ローカルのファイルと Cloudflare Worker にアクセスするのはサーバー側です。
+ShellArc 2027 は、状態を持つ保存処理とパイプラインのロジックを、長時間動くローカルのサーバープロセス（`shellarc_server.py`）に任せます。フロントエンド（`shellarc_client` と `shellarc_cli`）は薄く作られており、認証付きの RPyC ループバック接続を通して Python モジュールのインポートを透過的に中継します。
 
-## 層
+```mermaid
+flowchart LR
+    subgraph Frontends["フロントエンド"]
+        GUI["shellarc_client（PySide6 GUI）"]
+        CLI["shellarc_cli（CLI）"]
+        WEB["web_window（pywebview サブプロセス）"]
+    end
 
-依存は下向きだけです。
+    subgraph IPC["ローカルループバック RPC"]
+        HOOK["engine_hook.py（sys.meta_path + RPyC Classic）"]
+        DISC["server.json（0o600、host/port/token）"]
+    end
 
-| 層 | パッケージ | 役割 | Qt の使用 |
-| --- | --- | --- | --- |
-| クライアント | `shellarc_client` | ウィンドウ、ダイアログ、描画、ユーザー入力 | 可 |
-| クライアント | `shellarc_cli` | 同じ操作をターミナルから行う | 不可 |
-| エンジン | `shellarc_engine` | アプリケーションの操作。ユーザーが*できること* | 不可 |
-| コア | `shellarc_msk` | データモデルとその保存 | 不可 |
+    subgraph Daemon["shellarc_server.py（pystray + RPyC ThreadedServer）"]
+        ENG["shellarc_engine（mskio、config、mount、tables、transfer）"]
+        MSK["shellarc_msk（mskob、mskdn、mskcc、mskdf、mskut）"]
+    end
 
-エンジンとコアはサーバープロセスで動くので、PySide6 を import してはいけません。ウィジェットを必要としない処理はエンジンに置きます。
+    subgraph LocalFS["MSK_ROOT（ローカルファイルシステム）"]
+        BIN[".msk_* バイナリストア（mmap）"]
+        CFG["client_config.json / table_*.json / dcc_config.json"]
+        MNT["mount/ 作業フォルダ"]
+        PKG["packages/（CLI / Podman / Qt / Web）"]
+    end
 
-## クライアント（`shellarc_client`）
+    subgraph Cloud["Cloudflare バックエンド"]
+        WRK["Worker（shellarc2027-communicate）"]
+        R2["R2 バケット（署名付き PUT/GET）"]
+        DO["LockDO（SQLite Durable Object）"]
+    end
 
-`main.py` は次の順で起動します。
-
-1. エンジンの import フックを入れる（サーバーが動いている必要があります）
-2. `QApplication` を作り、テーマを適用し、翻訳を読み込む
-3. データフォルダがあることを確認し、なければ「Initial Settings」ダイアログで尋ねる（続くページで、フォルダに既にあるファイルの扱いを尋ねます。空のフォルダには、`client/` や `packages/` などを入れた zip の「クライアントプロファイル」を展開できます）
-4. デバッグモードでは `msk/` をバックアップする
-5. メインウィンドウを作る。タブごとに `ui/<name>_ops/` のウィジェットが1つ入る
-
-### 見た目
-
-テーマはウィジェットから切り離してあります。`style/theme.py` が色を持ち（標準はダーク。ライトの色もあります）、Fusion スタイル、パレット、色を埋め込んだ `style/modern.qss` を適用します。ウィジェットは、オブジェクト名や `role`・`variant` などのプロパティで「自分が何か」だけを示し、どう見えるかはスタイルシートが決めます。ウィジェットで `setStyleSheet()` を呼ぶとテーマを上書きするので、なるべく避けてください。
-
-### 言語
-
-コード中の文字列は英語で、`tr()` で囲んであります。`i18n/` には、翻訳ごとに `shellarc_<language>.ts`（編集用）と `.qm`（読み込み用）があります。`install_translators()` はウィジェットを作る前に動き、OS の言語か `--lang` に従います。翻訳がなければ英語のまま表示されます。
-
-## コマンドラインクライアント（`shellarc_cli`）
-
-`shellarc_cli` は、同じサーバーを使うもう1つのクライアントです。`shellarc_client.engine_hook` を使いますが Qt は使わず、受け取ったプロキシを普通の値に変換して、テキストか JSON で出力します。書き込むのはサーバーなので、デスクトップクライアントを開いたままでも使えます。
-
-## データモデル（`shellarc_msk`）
-
-### 保存されるオブジェクト
-
-| オブジェクト | 意味 | インデックス |
-| --- | --- | --- |
-| **Type**（型） | 名前の付いた値の種類。使える値を*リテラル*の一覧に限定できます | 型名の MD5 |
-| **Property**（プロパティ） | 名前と型を持つ属性 | `"<type>::<name>"` の MD5 |
-| **Address**（アドレス） | 型を持つ値 | `"<type>::<value>"` の MD5 |
-| **Field**（フィールド） | （プロパティ, 型）の定義を並べた、名前付きの一覧 | 名前で識別 |
-| **Container**（コンテナ） | フィールドの1レコード。エンティティの集合 | ランダムな128ビットの ID |
-| **Entity**（エンティティ） | 1行: *（コンテナ, プロパティ, アドレス）* | なし |
-
-アドレスは内容から決まるので、等しい値は1つのアドレスを共有します。2つの値の比較は、16バイトのインデックス2つの比較で済みます。エンティティは48バイトなので、ほとんどの検索は平らなファイルに対するバイト比較です。
-
-コンテナはオブジェクトとして保存されません。同じコンテナ ID を持つすべての行がコンテナです。行のないプロパティは null（すべて0のインデックス）として読まれます。
-
-書き込みはフィールドに照らして検証されます。プロパティはフィールドに定義されていること（*override* として書く場合を除く）、アドレスの型がプロパティの型と一致すること、型にリテラルがある場合は値がそのどれかであることが必要です。
-
-### 導き出される構造（`mskdn`）
-
-これらはメモリ上にだけ存在します。
-
-- **VNode**: グラフのノードとして見た1つのエンティティ。
-- **Metanode（メタノード）**: VNode の順序付きリスト。そのうち1つが*プライマリ*ノードです。
-- **Abstract edge（抽象エッジ）**: 「上流のメタノード群が、導出されるメタノードを決める」という関係。ハイパーグラフは、上流の*すべての*メタノードのプライマリノードに一致するコンテナを探し、そこから目的のプロパティを読み取って解決します。
-- **Directional edge（有向エッジ）**: 上流のメタノードと下流のメタノードの組。
-
-たとえば、上流のノードが `cut = 12` と `process = layout`、目的のプロパティが `assignee` なら、導出されるメタノードには、一致するすべてのコンテナの担当者が入ります。
-
-### キャッシュ
-
-型、プロパティ、アドレスの表は、最初に使うときにメモリへ読み込まれます（`mskut/on_ram_data.py`）。コンテナファイルはメモリマップされます。検索結果は `mskcc` が元のバイト列のハッシュをキーにしてキャッシュするので、表が変わるとそのキャッシュは捨てられます。
-
-このキャッシュは、ストアに書き込むのが**1つのプロセス**だけであることを前提にしています。他のプロセスによる変更が反映される保証はありません。
-
-## クライアントとエンジンサーバーの分離
-
-クライアントのコードは、エンジンを直接 import しているかのように書かれています。
-
-```python
-from shellarc_engine.mskio import read_msk
+    GUI --> HOOK
+    CLI --> HOOK
+    GUI -.->|"subprocess.Popen"| WEB
+    HOOK -.->|"検出と認証"| DISC
+    HOOK <-->|"TCP 127.0.0.1:0"| ENG
+    ENG --> MSK
+    MSK <--> BIN
+    ENG <--> CFG
+    ENG <--> MNT
+    GUI --> PKG
+    ENG <-->|"HTTPS + Bearer"| WRK
+    WRK --> R2
+    WRK --> DO
 ```
 
-`shellarc_client.engine_hook` が、この呼び出しをサーバー側で実行させます。
+---
 
-1. `main.py` は、プロジェクトの他の import より先に `install_shellarc_engine()` を呼びます。
-2. フックは `server.json` からサーバーのアドレスとトークンを読み、[RPyC](https://rpyc.readthedocs.io/) の接続を開きます。
-3. import ファインダーを追加します。`shellarc_engine.*` と `shellarc_msk.*` を import すると、サーバー内の本物のモジュールへ属性アクセスを転送する、ローカルの仮モジュールが返ります。
+## 2. プロセスと通信のモデル
 
-返ってくるオブジェクトは RPyC のプロキシです。メソッドを呼ぶたびにサーバーとの往復が起きるので、多数の MSK オブジェクトを回すループは見た目より遅くなります。
+### ローカルエンジンサーバー（`src/shellarc_engine/shellarc_server.py`）
+- **トランスポートとサービス**: `rpyc.utils.server.ThreadedServer` を動かし、`rpyc.core.service.ClassicService` を提供します。`127.0.0.1` の、OS が割り当てる空きポート（`port=0`）にバインドされます。接続ごとに専用のスレッドで処理されます。
+- **ソケットの認証**: RPyC のフレーミングが始まる前に、`_token_authenticator` がちょうど 64 バイトの ASCII 文字列（実行ごとに生成される 256 ビットの `secrets.token_hex(32)` トークン）を読みます。タイムアウトは 5 秒です。トークンは定数時間比較（`hmac.compare_digest`）で検証されます。
+- **サービス検出（`_InfoPublisher`）**: `{"host", "port", "token"}` をアトミックに書き出します。パーミッションは `0o600` で、ディレクトリは `0o700` です。書き出し先は次の 2 か所です。
+  1. `<MSK_ROOT>/tmp/server.json`（主な場所。`MSK_ROOT` が既存のディレクトリを指している場合）
+  2. `<tempdir>/shellarc-<user>/server.json`（ルートが設定される前のフォールバック）
+  - `_InfoPublisher` は `MSKUT_PathSolver.set_root` にモンキーパッチを当てています。そのため、実行中にルートを切り替えると、新しいルートの下で `server.json` が直ちに再公開され、ログの出力先もそこへ切り替わります。
+  - 終了時には、保存されているトークンが停止するインスタンスのものと一致する場合にのみ `server.json` を削除します。
+- **ログのリダイレクト（`capture_stdouts`）**: ファイルディスクリプタを `os.dup2` で `<MSK_ROOT>/logs/normal_output.log` と `<MSK_ROOT>/logs/error_output.log` に複製します。どちらも行バッファリングで、起動のたびに切り詰められます。サーバー本体と、起動された子プロセスの両方の出力を取り込みます。
+- **トレイと Podman のライフサイクル（`ShellarcEngineBoot`）**:
+  - `pystray.Icon` をメインスレッドで動かします。生きている間は緑の円、停止していると赤になります。メニューには `Restart` と `Quit` があります。2 秒ごとにウォッチドッグスレッドが監視します。macOS では、UI のコールバックは `PyObjCTools.AppHelper.callAfter` 経由で実行され、`SIGINT` は `MachSignals` で処理されます。
+  - Linux 以外のホストで `podman` が `PATH` にある場合、バックグラウンドスレッドで `podman machine start`（タイムアウト 180 秒）を実行します。終了時には `podman machine stop` を実行します。競合を防ぐため、停止の前に開始スレッドの終了を待ちます。
 
-### サーバーの見つけ方
+### 透過的なインポートプロキシ（`src/shellarc_client/engine_hook.py`）
+- `install_shellarc_engine()` を呼ぶと、`server.json` を探します（POSIX では `st_uid == os.getuid()` を確認します）。その後、64 バイトのトークンを送り、`rpyc.classic.connect_stream` で接続します。最後に `_RemotePackagesFinder` を `sys.meta_path[0]` に挿入します。
+- `shellarc_engine` または `shellarc_msk` を起点とするインポートは、合成モジュールに解決されます。その `__getattr__` は、属性の参照を `connection.modules[fullname]` に転送します。
+- **単一の同期接続**: クライアントは 1 本の RPyC 接続を共有し、接続プールは使いません。Qt のスロットから出るリモート呼び出しは、Qt のメインスレッドで同期的に実行されます。そのため、長時間かかるサーバー側の処理（`ProfileInstaller` など）は、サーバー側のデーモンスレッドで動き、進捗を示す属性（`done`、`percent`、`error`）を公開します。
+- **共有ファイルシステムの前提**: 一部の UI モジュール（`init_pages.py`、`config_ops_ui.py`、`lancher_ops_ui.py`、`task_ops_ui.py`、`inspect_ops_ui.py`）は、リモートの `MSKUT_PathSolver` から取得したパスを使ってローカルのファイル I/O を行います。クライアントとサーバーが同じホストのファイルシステムを共有していることを前提としています。
 
-サーバーは `127.0.0.1` の空いているポートで待ち受け、`{host, port, token}` を `server.json` に書きます。
+---
 
-- `MSK_ROOT` が実在するフォルダを指した状態でサーバーを起動した場合は、`<MSK_ROOT>/tmp/` の下
-- それ以外は OS の一時フォルダの下。あとでルートが設定されると、その下にもファイルがコピーされます
+## 3. ワークスペースのルートとプロファイルのライフサイクル
 
-クライアントは、まず `<MSK_ROOT>/tmp/server.json`、次に一時フォルダのファイルを試します。サーバーが止まるとファイルは削除されます。
+`MSKUT_PathSolver`（`src/shellarc_msk/mskut/path_solver.py`）は、有効なワークスペースを解決します。プロセス内で `MSKUT_PathSolver.root` が設定されていればそれを使い、そうでなければ環境変数 `MSK_ROOT` を使います。
 
-### セキュリティ
+### データディレクトリと実行時ディレクトリの規約
+`root_profile.py` は、`MSKUT_PathSolver` の `mskfs_*` プロパティを調べて、ディレクトリを動的に分類します。
+- **データディレクトリ（末尾に `_` がない）**: `mskfs_msk`（`msk/`）、`mskfs_client`（`client/`）、`mskfs_backup`（`backup/`）、`mskfs_packages`（`packages/`）、`mskfs_dcc`（`dcc/`）。ワークスペースのリセット時にバックアップされるか、削除されます。
+- **実行時ディレクトリ（末尾に `_` がある）**: `mskfs_tmp_`（`tmp/`）、`mskfs_logs_`（`logs/`）。`.DS_Store` や、タイムスタンプ付きの `backup_YYYYMMDDHHMMSS/` ディレクトリと一緒に、リセットをまたいで残ります。
 
-サーバーは RPyC の `ClassicService` を使っています。接続したクライアントは、サーバーの権限で**任意の Python コード**を実行できます。アクセスは次の方法で制限しています。
+### ルートの初期化とリモートプロファイルのインストール（`config/root_profile.py`、`ui/init_ops/`）
+1. クライアントの起動時に、`ensure_msk_root()` が使用可能なルートの設定済みかどうかを確認します。設定済みであれば、ウィザードを飛ばします（`-d` / `--root` が指定された場合を除きます）。
+2. 設定されていなければ、4 段階のウィザード（`RootPage` → `MountSettingPage` → 任意の `ExistingFilesPage` → `ProfilePage`）が `MSK_ROOT` を設定します。この値は、必要に応じて `~/.zshenv`、`~/.bash_profile`、`~/.profile`、または Windows の `setx` に保存できます。mount フォルダも検証します。`Path.home()`、`MSK_ROOT`、またはそれらの親フォルダは拒否されます。既存のファイルは、`Keep`（残す）、`Backup`（バックアップ）、`Clear`（削除）のいずれかで扱います。
+3. ワークスペースの作成は 2 通りです。`resources/init_config/` のツリーをコピーする（`use_default_init_profile`）か、`ProfileInstaller` で HTTPS の `.zip` アーカイブをダウンロードします。
+   - 初回の URL とリダイレクト後の URL の両方で、HTTPS を必須とします。
+   - 256 KiB ずつストリーミングして、`<MSK_ROOT>/tmp/profile_*/profile.zip` に保存します。
+   - アーカイブの各メンバーを Zip-Slip（`..`、絶対パス、ドライブレター）について検証し、シンボリックリンクは拒否します。展開後のサイズが空きディスク容量に収まるかを確認します。有効なデータディレクトリが少なくとも 1 つあることを確かめ、既存のトップレベル項目は上書きしません。
 
-- ループバックインターフェースだけで待ち受ける
-- 起動のたびに変わるランダムなトークンを、クライアントが最初に送る必要がある
-- `server.json` をモード `0600` で作る。POSIX システムでは、クライアントは他のユーザーが所有するファイルを無視する
+---
 
-このポートをネットワークに公開しないでください。
+## 4. `shellarc_msk` のデータモデルとバイナリストレージ
 
-### 1つのサーバーに1つのデータフォルダ
+`shellarc_msk` は、独自のスキーマに従ったキーバリュー型・エンティティ型のデータベースを実装しています。固定幅のメモリマップドスキャンと、ハイパーグラフのクエリに最適化されています。
 
-データフォルダは**サーバー**プロセスの状態です。クライアントの設定ダイアログは、サーバー側に設定します。`client_config.json` の場所は、サーバーが最初に読み込んだときに決まり、キャッシュも読んだ内容を保持します。別のフォルダに切り替えたら、サーバーを再起動してください。
+### 概念モデル（`mskob/`）
 
-## エンジン（`shellarc_engine`）
+```mermaid
+classDiagram
+    class MSK_HexIndex {
+        +128 ビットの 16 進数（"0x" + 32 桁）
+        +to_bytes() bytes
+        +from_bytes(raw) MSK_HexIndex
+    }
+    class MSK_Type {
+        +type_index: MSK_HexIndex
+        +type_name: str
+        +type_literals: list[MSK_HexIndex] | None
+    }
+    class MSK_Property {
+        +prop_index: MSK_HexIndex
+        +prop_type: MSK_Type
+        +prop_name: str
+    }
+    class MSK_Address {
+        +adress_index: MSK_HexIndex
+        +type: MSK_Type
+        +value: str
+    }
+    class MSK_Field {
+        +field_name: str
+        +field_ls: list[(MSK_Property, MSK_Type)]
+    }
+    class MSK_Entity {
+        +container_index: MSK_HexIndex
+        +prop: MSK_Property
+        +address: MSK_Address
+    }
+    class MSK_ContainerCollection {
+        +field_name: str
+        +container_bin: mmap
+    }
+    class MSK_Container
+    class MSKDN_Hypergraph
 
-| モジュール | 役割 |
-| --- | --- |
-| `config/` | データフォルダの決定・適用・保存、`client_config.json` の読み書き、DCC ツールの検出と起動 |
-| `mskio/` | UI に依存しない薄い操作: 型・プロパティ・フィールド・エンティティの作成、検索、更新、マージ |
-| `tables/` | MSK のデータから表を組み立て、組み立て方を保存する |
-| `mount/` | 作業ファイルのフォルダを調べ、ファイルをコンテナに紐付ける |
-| `transfer/` | アップロード、ダウンロード、リモートロック、ユーザー定義のワークフロースクリプト |
-| `shellarc_server.py` | サーバープロセスとトレイアイコン。macOS と Windows では Podman マシンの起動と停止も行う |
-
-## データの流れ
-
-### 表
-
-表はセルとしては保存されません。保存されるのは**作り方**です。どのフィールドか、見出しがどう繰り返すか、どのセルがどのセルから導かれたかを記録します。
-
-```
-TableGrid（TableCell の2次元リスト）
-   ◀── BuildHeader   見出しの行・列を埋める
-   ◀── SetCells      抽象エッジでセルを解決する。または、その規則を範囲にコピーする
-
-ユーザーの操作 ──table_capture が記録──▶ <MSK_ROOT>/client/table_<name>.json
-table_<name>.json ──TableBuilder.build_table_from_file()──▶ TableGrid
-```
-
-エンジンは、ただの2次元リストである `TableGrid` を操作します。クライアントの `MSK_TableView` はそれを描画するだけなので、表の処理はウィンドウなしでテストできます。
-
-Table タブでの操作:
-
-- 見出しをダブルクリックして、繰り返すプロパティを選ぶ
-- セルの間に矢印をドラッグして **Enter** を押す（Esc で取り消し）。元のセルが複数なら、導出するプロパティを選びます。元のセルが1つなら、その規則を範囲に広げます
-- セルをダブルクリックして、表示方法を変える
-
-記録された手順は、保存するかクリアするまでサーバーに残ります。クライアントは表の下にその一覧を出すので、不要な手順に保存前に気付けます。
-
-### 作業ファイル
-
-```
-mounted_dir ──スキャン──▶ detected ──登録──▶ tracking（ファイル ⇄ コンテナ）
-
-detected  ──▶ untracked
-tracking  ──▶ untracked
-```
-
-1つのファイルは、3つの一覧のどれか1つだけに入ります。1つのコンテナが持つファイルは1つです。別のファイルを紐付けると、前のファイルは *detected* に戻ります。設定ファイルで同じファイルが重複している場合は、tracking、untracked、detected の順に優先します。
-
-追跡中のファイルは、フィールド `file_linkage.record_field` の1つのコンテナに紐付きます。次のスキャンでは、追跡中のファイルのうち、編集されたものと、なくなったものが報告されます。追跡中のファイルで **Call** を使うと、そのコンテナとファイルパスを渡してワークフロースクリプトを実行します。
-
-### パッケージ
-
-パッケージは、`<MSK_ROOT>/packages/` の下に専用フォルダを持つ小さなツールです。Package タブは、クライアントの起動時に各 `sa_package.ini` を読み、カードを表示します（`ui/package_ops/package_chip.py`）。**Run** の動作は種類によって異なります。
-
-```
-cli            ──▶ 新しいターミナル ──▶ Podman コンテナ（virtualize = false ならシステム上）
-cli_wgui       ──▶ クライアント内の入力欄 ──▶ cli と同じ
-qt_standalone  ──▶ パッケージの QMainWindow（クライアントプロセス内）
-webbased       ──▶ ui/web_ops/web_window.py（別プロセス）
-```
-
-Web ウィンドウを別プロセスにしているのは、pywebview と Qt のどちらもイベントループにメインスレッドを必要とするためです。このプロセスは、パッケージのフォルダを `127.0.0.1` のランダムなパスの下で HTTP 配信し、そこからページを読み込みます。そのため相対パスのファイルが使え、`file://` へのアクセスは要りません。クライアントはこのプロセスを監視し、失敗を知らせ、アプリケーションの終了時に終わらせます。
-
-コマンドは、`mount` で指定したフォルダだけが見えるコンテナで動きます。ただし、これは環境を再現するためのもので、セキュリティの境界ではありません。`mount` を選ぶのはパッケージで、コンテナを無効にすることもできます（その場合は先にユーザーに確認します）。Qt パッケージは、ユーザーができることをすべて実行でき、エンジンとの接続を持つプロセスの中で動きます。
-
-### ランチャー
-
-```
-dcc/dcc_config.json + dcc_def.py（組み込みの検索場所）
-   ──resolve_tools()──▶ ツールごとの DccInfo
-        ├─ 見つかった   ──▶ カード ──Launch──▶ launch_tool()
-        └─ 見つからない ──▶ 一覧 ──▶ set_override_path()
+    MSK_Property --> MSK_Type
+    MSK_Address --> MSK_Type
+    MSK_Field --> MSK_Property
+    MSK_Entity --> MSK_Property
+    MSK_Entity --> MSK_Address
+    MSK_ContainerCollection <|-- MSK_Container
+    MSK_ContainerCollection <|-- MSKDN_Hypergraph
+    MSK_Container "1" *-- "*" MSK_Entity
 ```
 
-`config/dcc_spec.py` は、検索パターンを展開し、見つかったツールのバージョンを読み、1つを選んで、コマンド、環境変数、作業フォルダを用意します。設定内のパスは `dcc` フォルダからの相対パスにできるので、フォルダをスクリプトごと移動できます。これらはすべてサーバープロセスで動くため、ツールはサーバーの子プロセスになり、サーバーの環境変数を受け継ぎます。
+- **決定的な ID**:
+  - `MSK_Type`: `MD5(type_name)`
+  - `MSK_Property`: `MD5(f"{type_name}::{prop_name}")`
+  - `MSK_Address`: `MD5(f"{type_name}::{adress_value}")`
+  - `MSK_Container`: ランダムな `UUIDv4`（`MSK_HexIndex(do_make=True)` で生成）
+  - 空を表す値（null センチネル）: `"0x" + "0" * 32`
+- **アドレスのインターン化**: すべての文字列値は、型ごとに `.msk_adress` へインターン化されます。`MSK_Address(adress_type=..., adress_value=...)` を作ると、値がまだ無い場合に自動で保存されます。`allow_make` によるガードはありません。
+- **コンテナとフィールド**: *フィールド* は、期待される `(MSK_Property, MSK_Type)` の組の集合を定義します。*コンテナ* は論理的なレコードで、`container_index` で識別されます。ディスク上では、`.msk_container_<field_name>` の中の 48 バイトの `MSK_Entity` 行の集合として表されます。`do_override=True` を付けて書き込むと、`field_ls` の外側に追加のプロパティを付けられます（ただしフィールド自体は存在している必要があります）。
 
-### チャット
+### ディスク上のバイナリ形式（`<MSK_ROOT>/msk/`）
+すべての整数のオフセットと長さは、リトルエンディアンの符号なし 64 ビット（`<Q`、8 バイト）です。すべてのインデックスは 16 バイトの生データです。文字列は UTF-8 です。
 
-Chat タブには、別のライブラリ [ShellArc ChatOps](https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps) の `ChatOpsWidget` を組み込んでいます。Matrix に関することはすべてこのライブラリが担当します。両者が共有するのは、開いているチャンネルの `channel_pivot` という1つの文字列です。
+1. **型（`.msk_type`、`.msk_type_offset`）**: 追記専用の可変長レコード（`type_index[16] | name_len[8] | name | literal_indices[16 * k]`）です。8 バイトのオフセット表で索引されます。
+2. **プロパティ（`.msk_property`、`.msk_property_offset`）**: 追記専用のレコード（`prop_index[16] | type_index[16] | prop_name`）です。8 バイトのオフセット表で索引されます。
+3. **フィールド（`.msk_field`、`.msk_field_offset`）**: レコード（`name_len[8] | field_name | (prop_index[16] | type_index[16]) * n`）です。プロパティを追加すると、そのフィールドの区間の末尾に 32 バイトが挿入され、後続のオフセットは `+32` ずらされ、両方のファイルが書き直されます。
+4. **アドレス（`.msk_adress`、`.msk_adress_offset`）**:
+   - `.msk_adress` は追記専用です: `adress_index[16] | type_index[16] | value_len[8] | value`。
+   - `.msk_adress_offset` は **ページ単位のオープンアドレス法ハッシュテーブル** です。
+     - 各ページには `120,000` 個の `<Q` スロットがあります（1 ページ `960,000` バイト）。
+     - スロット `0` にはそのページの `filled_count` を格納します。
+     - スロット `1..119,999` には `record_offset + 1` を格納します（`0` は空き）。
+     - 第一候補のスロットは `int(adress_index, 0) % 119999` です。すべてのページを順に調べ、そのあと線形に進みます。
+     - `min(filled_counts) >= 80,000` になるたびに、ゼロ初期化された新しいページを追加します。
+5. **コンテナ（`.msk_container_<field_name>`）**: ヘッダーのない平らな配列で、48 バイトの行（`container_index[16] | prop_index[16] | adress_index[16]`）が並びます。`MSKUT_OnRamMmap` でメモリマップされます。既存の `(container, prop)` の更新は、その場で上書きされ、`mmap` がフラッシュされます。新しい行はディスクの末尾に追記され、新しい `mmap` を登録し直します。
 
+### RAM 上のテーブル、キャッシュ、ハイパーグラフ
+- **プロセス全体の RAM 状態（`mskut/on_ram_data.py`）**:
+  - `MSKUT_OnRamData` は、バイナリテーブルと `container_index_table`（`container_index -> list[row_idx]` の対応）をサーバープロセス全体で保持します。
+  - `MSKUT_OnRamTmpData`（`on_memory_only=True`）は、分離されたメモリ内のアドレスストアです。同期や pull の際に、リモート（"theirs"）のバイナリを調べるために使われ、ローカルのアドレスファイルには触れません。
+  - `MSKUT_OnRamMmap` は、フィールドごとの `mmap` オブジェクトを保持します（空のファイルでは `b""`）。プロセス終了時に `atexit` で閉じられます。
+- **オブジェクトキャッシュ（`mskcc/`）**: `MSKCC_CACHE` は、`(callable, *_index)` をキーとして、デコード済みの検索結果をキャッシュします。`xxhash.xxh3_64_hexdigest(source_bin)` が変わると無効になります。
+- **ハイパーグラフ（`mskdn/`）**:
+  - `MSKDN_VNode` は `MSK_Entity` をラップします。
+  - `MSKDN_Metanode` は、型付きの `MSKDN_VNode` のリストです。主要なインデックス `prim_node`（既定値は `0`）を持ちます。
+  - `MSKDN_Hypergraph(MSK_ContainerCollection).get_abstract_edge(upstream_metanodes, target_prop, max_count)` は、上流の各メタノードの主要な `(prop, address)` に一致するコンテナを AND 条件で絞り込みます。一致した各コンテナから `target_prop` を取り出し、`MSKDN_AbstEdge(upstream, derivitive, deriving_property)` を返します。
+
+### バイナリの差分と原子的なコンテナ pull（`mskdf/`）
+- `MSKDF_DiffSolver` は次の処理を行います。
+  1. `identity_diff()`: バイト単位の完全な一致を確認します。
+  2. `parallel_diff()`: `[0 : previous_checked]` の `memoryview` のスライスに対して、分割統治の二分探索を行います。疎な差分では対数的な分割で、異なる 48 バイトのチャンクを特定します。
+  3. `excessive_diff()`: `previous_checked` より後ろに新しく追記された 48 バイトのチャンクを取り出します。両側に追記された末尾は `conflict_solver` に渡します。
+- `pull_container_coll` は、`.msk_container_<field>`、`.msk_adress`、`.msk_adress_offset` を `backup/` にバックアップします。受け取ったコンテナのバイト列を `.msk_container_<field>.merging` に書き込み、`os.replace()` でアトミックに入れ替えます（これにより、使用中の `mmap` での `SIGBUS` を防ぎます）。その後 `container_index_table` を消去し、再度 mmap します。競合する 32 バイトの `(container_index + prop_index)` の接頭辞は、**theirs-wins**（相手側を優先）で解決します。ローカルにしかない末尾の行を追記し、`MSKUT_OnRamTmpData` に「相手側 + ローカルのみ」のアドレスを残して、アップロードに使えるようにします。
+
+---
+
+## 5. `shellarc_engine` のサブシステム
+
+| サブシステム | 役割と構造 |
+|---|---|
+| **`mskio/`** | 高レベルの CRUD（`create_msk`、`read_msk`、`write_msk`）と、チェックポイント付きの同期（`merge_msk`）。チェックポイントは `client_config.json["msk_merge"][field_name]` に保存されます（`last_merged_at`、`checked_length`）。 |
+| **`config/`** | `msk_root.py`（OS ごとのルートの保存）、`read_config.py`（`client_config.json` を扱う `ReadClientConfig`）、`root_profile.py`（ワークスペースの初期化、リセット、バックアップと `ProfileInstaller`）、`dcc_def.py`（組み込みの 49 種類のツール定義）、`dcc_spec.py`（実行ファイルの検出、Epic と Unity のランチャーの解析、バージョンの解決、起動プラン、`dcc_config.json` による上書きの保存）。 |
+| **`mount/`** | `mount_file_manager.py` は、設定された `mounted_dir`（非再帰的、先頭が `.` でないトップレベルのファイル）をスキャンします。ファイルの状態は `client_config.json["managed_files"]` で管理されます。優先順位は `tracking > untracked > detected` です。コンテナとファイルの 1 対 1 の対応という不変条件を守ります。編集は `mtime > last_scanned` で検出します。 |
+| **`tables/`** | Qt に依存しないスプレッドシートのモデル（`TableGrid`、`TableCell`、`BuildHeader`、`SetCells`、`table_capture`、`TableBuilder`）。ヘッダーの行と列は、あるプロパティの異なる値を列挙します。本体のセルは、上流のヘッダーのセルから `MSKDN_Hypergraph` の抽象エッジを解き、解の雛形を長方形のグリッド全体に展開します。取り込んだ定義は `<MSK_ROOT>/client/table_<name>.json` にシリアライズされます。 |
+| **`transfer/`** | `TransferBase`（Bearer 認証の HTTPS クライアント）、`DurableLock` / `LockRemote`（Cloudflare Durable Object のロック `"MSK_submission"`、有効期限 65 秒）、`file_transfer`（署名付き R2 の PUT/GET）、`transfer_utils`（接続確認）、`workflows.py`（`<MSK_ROOT>/client/workflows/*.py` の動的な `importlib` 実行）。 |
+
+---
+
+## 6. クラウド同期と分散ロックのアーキテクチャ（`cloudflare/` と `workflows/`）
+
+Cloudflare Worker（`cloudflare/src/index.ts`）は、R2 バケット（`BUCKET`）と SQLite の Durable Object の名前空間（`LOCK` → `LockDO`）に接続しています。
+
+- **署名付き R2 転送**: `aws4fetch`（`service: "s3"`、`region: "auto"`）を使って、300 秒有効な SigV4 の `PUT` と `GET` の URL を生成します。クライアントは、大きなバイナリを Worker を経由させずに、R2 に直接アップロード・ダウンロードします。`/upload/complete` は `BUCKET.head(key)` でオブジェクトの存在を確認します。
+- **分散ロック（`LockDO`）**: 各ロック名は、決定的に 1 つの Durable Object インスタンスに対応します（`idFromName(name)`）。`acquire` は `{token, owner, acquiredAt, expiresAt, metadata}` を保存し、Durable Object の `alarm(expiresAt)` を設定します。そのため、クラッシュしたクライアントが TTL を超えてロックを保持することはありません（TTL は `1..3600` 秒に制限されます）。`release` には、一致するトークンが必要です。
+
+### 同期された書き込みトランザクション（`workflows/{up,dl,appr}_workflow.py`）
+
+```mermaid
+sequenceDiagram
+    participant W as ワークフロー（エンジン）
+    participant DO as Cloudflare LockDO
+    participant R2 as Cloudflare R2
+    participant L as ローカルの MSK ストア
+
+    opt ステージファイルのアップロード（up_workflow）
+        W->>R2: 署名付き PUT production/stage/<encoded_name>（ロックの外）
+    end
+    W->>DO: POST /lock/acquire（"MSK_submission"、ttl=65s）
+    DO-->>W: token
+    W->>R2: .msk_container_<field>、.msk_adress、.msk_adress_offset をダウンロード
+    W->>L: merge_msk.pull_container_coll()（MSKUT_OnRamTmpData を埋める）
+    W->>L: 新しい MSK_Container に書き込みを適用し、新しいアドレスを MSKUT_OnRamTmpData にコピー
+    W->>DO: token_match と remainingMs > 20,000ms を確認
+    W->>R2: MSKUT_OnRamTmpData の .msk_adress と .msk_adress_offset をアップロード
+    W->>R2: ローカルの .msk_container_<field> をアップロード（アドレスの後）
+    W->>L: MSKUT_OnRamTmpData.clear_all()
+    W->>DO: POST /lock/release（token）
 ```
-ChatOpsWidget ──channel_pivot_changed──▶ ChatOpsUi
-   ├──▶ グラフのパネル（GraphOpsUi をそのカットに固定したもの）
-   └──▶ ファイルのカード（そのカットの追跡中のファイル）
-```
 
-この値は、フィールド `file_linkage.record_field` で、プロパティ `chat_ops.pivot_property` の値と比較されます。チャットの通信は、エンジンサーバーを通らず、クライアントプロセスから直接 matrix.org へ送られます。
+このトランザクションの重要な設計上の不変条件は次のとおりです。
+1. **大きなプロジェクトファイルは、ロックの前にアップロードします**。こうすると、65 秒のロックが覆うのは、速いメタデータの同期だけになります。
+2. **ローカルの `.msk_adress` を直接アップロードしてはいけません**: ローカルのアドレスファイルには、無関係なフィールドで他のユーザーが作ったアドレスが欠けています。代わりに、`MSKUT_OnRamTmpData`（リモートのアドレスと、新しく書き込んだローカルのアドレスをマージしたもの）をアップロードします。
+3. **アドレスをコンテナより先にアップロードします**: まだ R2 に存在しないアドレスのインデックスを参照するコンテナを、他のユーザーが pull することを防ぎます。
+4. **失敗時のロールバック**: 書き込みやアップロードの途中で例外が起きた場合、書き込み前のスナップショットからローカルのファイルを復元し、RAM と mmap のキャッシュを読み直します。
 
-### 同期
+---
 
-複数のマシンでストアを共有するための部品は、エンジンの関数として存在しますが、UI にはまだつながっていません。
+## 7. デスクトップクライアントのアーキテクチャ（`shellarc_client`）
 
-- `transfer.file_transfer` は、署名付き URL で R2 とファイルをやり取りします。ストレージの認証情報は Worker の外に出ません。
-- `transfer.durable_lock.LockRemote` は、Durable Object が持つロックで、提出を1つずつ順番に処理させます。ロックは65秒で自動的に失効します。
-- `mskio.merge_msk` は、ダウンロードしたコンテナファイルをローカルのものとマージします。先にローカルのファイルを `<MSK_ROOT>/backup/` にコピーし、同期済みの先頭部分を比較し、その後に追加された行を処理して、進み具合を `client_config.json`（`msk_merge`）に記録します。`merge_container_coll` と `pull_container_coll` の違いは、衝突時にどちらを優先するかです。*merge* はローカルの行、*pull* はダウンロードした行を優先します。
+- **起動（`main.py`）**: まず `engine_hook` をインストールし、CLI フラグを解析します。次に `QApplication` を初期化し、ダークな `Fusion` テーマ（`style/theme.py` とテンプレート化された `modern.qss`）と Qt の翻訳機能（`i18n/`）を設定します。`ensure_msk_root()` を実行し、必要ならデバッグ用の `msk_1` バックアップフックを有効にします。`resources/splash.png` を表示し、`MainWindow` を構築します。
+- **ワークスペースのモード（`ui/main_ui.py`）**:
+  - 既定（7 つのタブ）: `Call`（プレースホルダー）、`Task`（タブの切り替え時に遅延して更新）、`Chat`（`shellarc_chatops.ChatOpsWidget` の両脇に、ピボットで同期する `ChatGraphPanel` と下部の `ChatTaskChips`）、`Table`（矢印でリンクできる対話型のグリッド）、`Graph`（`QGraphicsScene` のメタノードエディター）、`Package`（プラグインのカード）、`Launcher`（DCC の検出と起動のカード）。
+  - Clean（`-c`）: `Data`（スキーマとコンテナの一括初期化）と `Config`（ドラッグ＆ドロップによるリンク設定、チャットのピボット、ワークフローの設定）。
+  - Inspect（`-i`）: `.msk_*` ファイルを解析する純粋な Python のデコーダーです。コンテナ向けに、任意で `"Interpret as MSK objects"` モードがあります。
+- **埋め込み Web ホスト（`ui/web_ops/`）**: Qt と `pywebview` はどちらも OS のメインスレッドを必要とするため、`webbased` パッケージは `python -m shellarc_client.ui.web_ops.web_window` を別プロセスとして起動します。そのプロセス内では、`LocalFolderServer` が `127.0.0.1:0` で `ThreadingHTTPServer` を動かします。URL のパスにはランダムな 16 バイトのトークン（`/<token>/...`）が必要です。これにより、WebView は相対パスのアセットや `fetch()` のために、有効な HTTP のオリジンを得られます。
+- **パッケージの実行（`ui/package_ops/package_chip.py`）**: `sa_package.ini` のマニフェストを読み、次のいずれかの方法でツールを実行します。ホストのターミナル、Podman のコンテナ（`podman run -it --rm`）、動的に生成されるパラメータダイアログ（`cli_wgui`）、インプロセスの `QMainWindow`（`qt_standalone`）、または `web_window` のサブプロセス（`webbased`）です。
