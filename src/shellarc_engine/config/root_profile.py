@@ -20,8 +20,6 @@ import requests
 
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
-# tmp/ has server.json of the running server: it is never counted, moved or replaced
-KEPT_NAMES = ("tmp", ".DS_Store")
 BACKUP_NAME = re.compile(r"backup_\d{14}")     # made by backup_root
 CHUNK_SIZE = 1024 * 256
 
@@ -47,14 +45,21 @@ def data_dirs() -> list[str]:
 
 
 def _items(root: Path) -> list[Path]:
+    # the folders of the mskfs_xxx_ properties (tmp/ with server.json of the running server,
+    # logs/ with its open log files) are never counted, moved or replaced
+    kept_names = [
+        name.removeprefix("mskfs_").removesuffix("_") for name, member in vars(MSKUT_PathSolver).items()
+        if name.startswith("mskfs_") and isinstance(member, property) and name.endswith("_")
+    ]
+    kept_names.append(".DS_Store")      
     return sorted(
         item for item in root.iterdir()
-        if item.name not in KEPT_NAMES and not BACKUP_NAME.fullmatch(item.name)
+        if item.name not in kept_names and not BACKUP_NAME.fullmatch(item.name)
     )
 
 
 def existing_items(root: str) -> list[str]:
-    """Names of the files and folders in the root, without tmp/ and earlier backups."""
+    """Names of the files and folders in the root, without the kept folders and earlier backups."""
     return [item.name for item in _items(Path(root))]
 
 

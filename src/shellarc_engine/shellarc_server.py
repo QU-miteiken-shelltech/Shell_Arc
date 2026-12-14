@@ -25,6 +25,33 @@ HOST = "127.0.0.1"
 INFO_FILE = Path("tmp") / "server.json"   # under MSK_ROOT
 TEMP_INFO_PATH = Path(tempfile.gettempdir()) / f"shellarc-{getuser()}" / "server.json"
 
+_captured_log_dir: Path | None = None
+
+def capture_stdouts():
+    """Send stdout and stderr of the server (and of the programs it starts) to <root>/logs/.
+    Does nothing while there is no root: it is called again when one is set."""
+    global _captured_log_dir
+    root = MSKUT_PathSolver.root or os.environ.get(ROOT_ENV_VAR, "").strip()
+    if not root or not Path(root).expanduser().is_dir():
+        return
+    try:
+        log_dir = MSKUT_PathSolver().mskfs_logs_.resolve()
+        if log_dir == _captured_log_dir:
+            return
+        error_log_file = open(log_dir / "error_output.log", "w", buffering=1, encoding="utf-8")
+        normal_log_file = open(log_dir / "normal_output.log", "w", buffering=1, encoding="utf-8")
+    except OSError as e:     # the engine works without logs
+        print(f"Could not start the log files: {e}", flush=True)
+        return
+
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.dup2(normal_log_file.fileno(), sys.stdout.fileno())
+    os.dup2(error_log_file.fileno(), sys.stderr.fileno())
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+    _captured_log_dir = log_dir
+
 
 def _token_authenticator(token: str):
     expected = token.encode("ascii")
@@ -74,6 +101,7 @@ class _InfoPublisher:
 
         def set_root_and_publish(cls, new_root: str | Path) -> None:
             set_root(new_root)
+            capture_stdouts()
             self._write(cls.root / INFO_FILE)
 
         MSKUT_PathSolver.set_root = classmethod(set_root_and_publish)
@@ -132,6 +160,7 @@ def _on_ui_thread(func) -> None:
 class ShellarcEngineBoot:
     def __init__(self):
         MSK_HexIndex.__str__ = str.__str__
+        capture_stdouts()     # with MSK_ROOT set, the start of the server is logged too
 
         self.server: ThreadedServer | None = None
         self.server_thread: threading.Thread | None = None

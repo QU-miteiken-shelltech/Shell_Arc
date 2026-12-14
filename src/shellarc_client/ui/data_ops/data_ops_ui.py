@@ -223,7 +223,9 @@ class DataOpsUi(QWidget):
         #     print("Not empty")
         #     return
         msk_root = MSKUT_PathSolver().mskfs_msk
-        if os.listdir(str(msk_root)):
+        existing_files = os.listdir(str(msk_root))
+        has_msk = any(x.startswith(".msk") for x in existing_files)
+        if has_msk:
             print("Not empty" + str(msk_root))
             return
         self.build_ui()

@@ -67,6 +67,13 @@ class MSKUT_PathSolver:
         return packages_root_dir
 
     @property
+    def mskfs_logs_(self) -> Path:
+        logs_root_dir = self.root_dir / "logs"
+        if not logs_root_dir.exists():
+            logs_root_dir.mkdir(parents=True, exist_ok=False)
+        return logs_root_dir
+
+    @property
     def mskfs_dcc(self) -> Path:
         dcc_root_dir = self.root_dir / "dcc"
         if not dcc_root_dir.exists():
