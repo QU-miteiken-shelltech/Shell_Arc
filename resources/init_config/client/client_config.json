@@ -1,0 +1,17 @@
+{
+   "mounted_dir": "",
+   "managed_files": {
+      "tracking": {},
+      "detected": [],
+      "untracked": []
+   },
+   "file_linkage": {
+      "filter_property": [],
+      "store_property": [],
+      "record_field": ""
+   },
+   "tables": [],
+   "indicators_settings": {},
+   "call_actions": {},
+   "chat_ops": {"pivot_property": []}
+}
