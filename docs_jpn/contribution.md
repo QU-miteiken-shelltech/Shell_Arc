@@ -48,7 +48,7 @@ uv run python -m shellarc_cli status
 ### パッケージとインポートの規則
 1. **PEP 420 のサブパッケージ**: `src/shellarc_msk/` と `src/shellarc_engine/` の下のサブパッケージには、意図的に `__init__.py` がありません。具体的なモジュールは、必ずフルパスでインポートしてください。
    ```python
-   from shellarc_msk.mskob.adress_obj import MSK_Address
+   from shellarc_msk.mskob.address_obj import MSK_Address
    from shellarc_engine.mskio import read_msk
    ```
 2. **クライアントと CLI における RPyC フックの順序**: `shellarc_client.engine_hook.install_shellarc_engine()` は、`shellarc_engine` や `shellarc_msk` のモジュールをインポートする**前に**必ず実行しなければなりません。`shellarc_cli` では、エンジンと MSK のインポートを関数の中に遅延させてください。`shellarc_client/main.py` では、UI のモジュールをインポートする前に `install_shellarc_engine()` を先頭に置いてください。
@@ -60,7 +60,7 @@ uv run python -m shellarc_cli status
 
 ### 残してある綴りと API の癖
 歴史的な綴りのいくつかは、現在のバイナリスキーマ、JSON 形式、パッケージをまたぐ API の一部になっています。すべてのパッケージと既存のワークスペースを横断する計画的な移行なしに、単独で名前を変えないでください。
-- 単一の `d` を使う `adress`: `adress_obj.py`、`.msk_adress`、`.msk_adress_offset`、`adress_index`、`adress_type`、`adress_value`、`request_adress`、`write_entity(..., adress=...)`、`MSKUT_OnRamData.adress_bin`。
+- アドレスのファイル名は `.msk_address` と `.msk_address_offset` です。改名前のワークスペースは `.msk_adress` と `.msk_adress_offset` を使っています。読み込みは `address_obj.py` の `resolve_address_files` で両方を受け付けます。この後方互換の処理は残してください。Python の識別子はすべて `address` を使います。
 - `derivitive`: `MSKDN_AbstEdge.derivitive`、および `tables/` と `table_view.py` にある `arrow_info["derivitive"]`。
 - `read_msk.get_entities_by_property` の `eluminate_duplication` と `eluminate_none`。
 - `table_capture.set_cell_setters` の `arror_info`。

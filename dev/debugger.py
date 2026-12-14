@@ -19,7 +19,7 @@ Behaviour (all through the implementation's own API):
 * double-click a cell (not the id column) to edit it. Enter = write, Esc = cancel.
   The text becomes MSK_Address(type of the property, text) and is stored with write_entity.
   Properties that are not defined by the Field (overrides, marked with *) are written with do_override=True.
-* Ref-typed properties use MSK_VersionedAdress. "Version +1" calls update_version() on the selected cell.
+* Ref-typed properties use MSK_VersionedAddress. "Version +1" calls update_version() on the selected cell.
 * Not supported on purpose: creating a container (a container exists only through its rows),
   writing null (write_entity rejects the null address: type mismatch), deleting anything (no such operation).
 * Single-process tool: the implementation caches files in RAM, so do not run it next to another writer.
@@ -94,7 +94,7 @@ class MskTableModel:
         cells = {}
         for e in container:
             value = e.address.value
-            cells[str(e.prop.prop_index)] = ("" if value is None else value, str(e.address.adress_index))
+            cells[str(e.prop.prop_index)] = ("" if value is None else value, str(e.address.address_index))
         return cells
 
     def load(self):
@@ -127,9 +127,9 @@ class MskTableModel:
     # -- writing
     @staticmethod
     def _address_class(column):
-        from shellarc_msk.mskob.adress_obj import MSK_Address
-        from shellarc_msk.mskob.versionedadress_obj import MSK_VersionedAdress
-        return MSK_VersionedAdress if column.prop.prop_type.type_name == "Ref" else MSK_Address
+        from shellarc_msk.mskob.address_obj import MSK_Address
+        from shellarc_msk.mskob.versionedaddress_obj import MSK_VersionedAddress
+        return MSK_VersionedAddress if column.prop.prop_type.type_name == "Ref" else MSK_Address
 
     def write(self, cid, column, text):
         """Write `text` as the value of (cid, column). Returns the new (value, hex), or None if unchanged."""
@@ -139,7 +139,7 @@ class MskTableModel:
             return None
         if text == "":
             raise ValueError("null cannot be written: write_entity rejects the null address (type mismatch)")
-        address = self._address_class(column)(adress_type=column.prop.prop_type, adress_value=text)
+        address = self._address_class(column)(address_type=column.prop.prop_type, address_value=text)
         self.coll.write_entity(
             MSK_HexIndex(value=cid), column.prop, address, do_override=column.is_override
         )
@@ -148,13 +148,13 @@ class MskTableModel:
     # -- versions (Ref cells)
     def _versioned(self, cid, column):
         from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
-        from shellarc_msk.mskob.versionedadress_obj import MSK_VersionedAdress
+        from shellarc_msk.mskob.versionedaddress_obj import MSK_VersionedAddress
         value, hexidx = self.cell(cid, column)
         if hexidx == self.NULL:
             raise ValueError("the cell is null: no address, no version")
         if column.prop.prop_type.type_name != "Ref":
             raise ValueError("versions are only handled for Ref-typed properties")
-        return MSK_VersionedAdress(adress_index=MSK_HexIndex(value=hexidx))
+        return MSK_VersionedAddress(address_index=MSK_HexIndex(value=hexidx))
 
     def version(self, cid, column):
         return self._versioned(cid, column).version

@@ -236,10 +236,10 @@ def make_address(prop, value: str):
     Raises:
         CliError: If ``prop.prop_type`` defines literals and ``value`` is not among them.
     """
-    from shellarc_msk.mskob.adress_obj import MSK_Address
+    from shellarc_msk.mskob.address_obj import MSK_Address
     literals = prop.prop_type.type_literals
-    address = MSK_Address(adress_type=prop.prop_type, adress_value=value)
-    if literals is not None and address.adress_index not in literals:
+    address = MSK_Address(address_type=prop.prop_type, address_value=value)
+    if literals is not None and address.address_index not in literals:
         raise CliError(f"{value} is not one of the values of type {prop.prop_type.type_name}")
     return address
 
@@ -421,11 +421,11 @@ def cmd_type_list(args):
     Args:
         args: Parsed CLI arguments for ``type list``.
     """
-    from shellarc_msk.mskob.adress_obj import MSK_Address
+    from shellarc_msk.mskob.address_obj import MSK_Address
     result = [{
         "type": str(t.type_name),
         "literals": None if t.type_literals is None
-                    else [str(MSK_Address(adress_index=i).value) for i in t.type_literals],
+                    else [str(MSK_Address(address_index=i).value) for i in t.type_literals],
     } for t in all_types()]
     emit(args, result, lambda d: print_lines(
         i["type"] + ("" if i["literals"] is None else f"  [{', '.join(i['literals'])}]") for i in d))
@@ -572,7 +572,7 @@ def cmd_container_set(args):
 
     collection = MSK_ContainerCollection(field_name=args.field)
     for prop, address in values:
-        collection.write_entity(container_index=index, prop=prop, adress=address, do_override=args.override)
+        collection.write_entity(container_index=index, prop=prop, address=address, do_override=args.override)
     result = describe([find_container(args.field, str(index))])
     emit(args, result[0], lambda d: print_containers([d]))
 

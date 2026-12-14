@@ -3,7 +3,7 @@ from typing import overload
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskdn.metanode import MSKDN_Metanode
@@ -49,17 +49,17 @@ def update_info(
         coll.write_entity(
             container_index=container_index,
             prop=prop,
-            adress=MSK_Address(
-                adress_type=prop.prop_type,
-                adress_value=new_value
+            address=MSK_Address(
+                address_type=prop.prop_type,
+                address_value=new_value
             )
         )
     else:
         container.write_entity(
             prop=prop,
-            adress=MSK_Address(
-                adress_type=prop.prop_type,
-                adress_value=new_value
+            address=MSK_Address(
+                address_type=prop.prop_type,
+                address_value=new_value
             )
         )
 

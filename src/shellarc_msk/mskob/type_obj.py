@@ -15,7 +15,7 @@ class MSK_Type:
                  type_literals: list[str] | None=None,
                  allow_make: bool=False
                  ) -> None:
-        from shellarc_msk.mskob.adress_obj import MSK_Address
+        from shellarc_msk.mskob.address_obj import MSK_Address
         if type_index is None and type_name is None:
             raise MSKObject_NoneCreationError(
                 msg="MSK_Type cannot be made from None"
@@ -36,7 +36,7 @@ class MSK_Type:
             self.type_index = type_index
             self.type_name = type_name
             self.type_literals = [
-                MSK_Address(adress_type=self, adress_value=a).adress_index 
+                MSK_Address(address_type=self, address_value=a).address_index 
                 for a in type_literals
             ] if type_literals is not None else None
             allow_make = allow_make

@@ -122,7 +122,7 @@ classDiagram
         +prop_name: str
     }
     class MSK_Address {
-        +adress_index: MSK_HexIndex
+        +address_index: MSK_HexIndex
         +type: MSK_Type
         +value: str
     }
@@ -155,10 +155,10 @@ classDiagram
 - **Deterministic IDs**:
   - `MSK_Type`: `MD5(type_name)`
   - `MSK_Property`: `MD5(f"{type_name}::{prop_name}")`
-  - `MSK_Address`: `MD5(f"{type_name}::{adress_value}")`
+  - `MSK_Address`: `MD5(f"{type_name}::{address_value}")`
   - `MSK_Container`: Random `UUIDv4` (generated via `MSK_HexIndex(do_make=True)`)
   - Null sentinel: `"0x" + "0" * 32`
-- **Address Interning**: Every string value is interned per type in `.msk_adress`. Constructing `MSK_Address(adress_type=..., adress_value=...)` automatically persists the value if absent (there is no `allow_make` guard).
+- **Address Interning**: Every string value is interned per type in `.msk_address`. Constructing `MSK_Address(address_type=..., address_value=...)` automatically persists the value if absent (there is no `allow_make` guard).
 - **Containers & Fields**: A *Field* defines an expected set of `(MSK_Property, MSK_Type)` pairs. A *Container* is a logical record identified by a `container_index` and represented on disk as a set of 48-byte `MSK_Entity` rows inside `.msk_container_<field_name>`. Writing with `do_override=True` allows attaching extra properties outside `field_ls` (though the field itself must exist).
 
 ### On-Disk Binary Formats (`<MSK_ROOT>/msk/`)
@@ -167,15 +167,15 @@ All integer offsets and lengths are little-endian unsigned 64-bit (`<Q`, 8 bytes
 1. **Types (`.msk_type`, `.msk_type_offset`)**: Append-only variable-length records (`type_index[16] | name_len[8] | name | literal_indices[16 * k]`) indexed by an 8-byte offset table.
 2. **Properties (`.msk_property`, `.msk_property_offset`)**: Append-only records (`prop_index[16] | type_index[16] | prop_name`) indexed by an 8-byte offset table.
 3. **Fields (`.msk_field`, `.msk_field_offset`)**: Records (`name_len[8] | field_name | (prop_index[16] | type_index[16]) * n`). Adding a property splices 32 bytes at the end of the field's slice, shifts subsequent offsets by `+32`, and rewrites both files.
-4. **Addresses (`.msk_adress`, `.msk_adress_offset`)**:
-   - `.msk_adress` is append-only: `adress_index[16] | type_index[16] | value_len[8] | value`.
-   - `.msk_adress_offset` is a **paged open-addressing hash table**:
+4. **Addresses (`.msk_address`, `.msk_address_offset`)**:
+   - `.msk_address` is append-only: `address_index[16] | type_index[16] | value_len[8] | value`.
+   - `.msk_address_offset` is a **paged open-addressing hash table**:
      - Each page has `120,000` `<Q` slots (`960,000` bytes).
      - Slot `0` stores the page's `filled_count`.
      - Slots `1..119,999` store `record_offset + 1` (`0` means empty).
-     - Primary slot is `int(adress_index, 0) % 119999`, probing across all pages before advancing linearly.
+     - Primary slot is `int(address_index, 0) % 119999`, probing across all pages before advancing linearly.
      - A new zeroed page is appended whenever `min(filled_counts) >= 80,000`.
-5. **Containers (`.msk_container_<field_name>`)**: Headerless flat array of **48-byte** rows (`container_index[16] | prop_index[16] | adress_index[16]`), memory-mapped via `MSKUT_OnRamMmap`. Existing `(container, prop)` updates overwrite in-place and flush the `mmap`; new rows append to disk and re-register a fresh `mmap`.
+5. **Containers (`.msk_container_<field_name>`)**: Headerless flat array of **48-byte** rows (`container_index[16] | prop_index[16] | address_index[16]`), memory-mapped via `MSKUT_OnRamMmap`. Existing `(container, prop)` updates overwrite in-place and flush the `mmap`; new rows append to disk and re-register a fresh `mmap`.
 
 ### RAM Tables, Caching & Hypergraph
 - **Process-Global RAM State (`mskut/on_ram_data.py`)**:
@@ -193,7 +193,7 @@ All integer offsets and lengths are little-endian unsigned 64-bit (`<Q`, 8 bytes
   1. `identity_diff()` — full byte equality check.
   2. `parallel_diff()` — divide-and-conquer binary search on `memoryview` slices over `[0 : previous_checked]` to isolate differing 48-byte chunks in logarithmic splits for sparse diffs.
   3. `excessive_diff()` — extracts newly appended 48-byte chunks beyond `previous_checked` and passes dual-append tails to a `conflict_solver`.
-- `pull_container_coll` backs up `.msk_container_<field>`, `.msk_adress`, and `.msk_adress_offset` to `backup/`, writes incoming container bytes to `.msk_container_<field>.merging`, atomically swaps via `os.replace()` (preventing `SIGBUS` on active `mmap`s), clears `container_index_table`, re-mmaps, resolves conflicting 32-byte `(container_index + prop_index)` prefixes **theirs-wins**, appends surviving local-only tail rows, and leaves `MSKUT_OnRamTmpData` populated with `theirs + local-only` addresses for upload.
+- `pull_container_coll` backs up `.msk_container_<field>`, `.msk_address`, and `.msk_address_offset` to `backup/`, writes incoming container bytes to `.msk_container_<field>.merging`, atomically swaps via `os.replace()` (preventing `SIGBUS` on active `mmap`s), clears `container_index_table`, re-mmaps, resolves conflicting 32-byte `(container_index + prop_index)` prefixes **theirs-wins**, appends surviving local-only tail rows, and leaves `MSKUT_OnRamTmpData` populated with `theirs + local-only` addresses for upload.
 
 ---
 
@@ -229,11 +229,11 @@ sequenceDiagram
     end
     W->>DO: POST /lock/acquire ("MSK_submission", ttl=65s)
     DO-->>W: token
-    W->>R2: Download .msk_container_<field>, .msk_adress, .msk_adress_offset
+    W->>R2: Download .msk_container_<field>, .msk_address, .msk_address_offset
     W->>L: merge_msk.pull_container_coll() (populates MSKUT_OnRamTmpData)
     W->>L: Apply writes on fresh MSK_Container & copy new addresses to MSKUT_OnRamTmpData
     W->>DO: Verify token_match & remainingMs > 20,000ms
-    W->>R2: Upload MSKUT_OnRamTmpData .msk_adress & .msk_adress_offset
+    W->>R2: Upload MSKUT_OnRamTmpData .msk_address & .msk_address_offset
     W->>R2: Upload local .msk_container_<field> (after addresses!)
     W->>L: MSKUT_OnRamTmpData.clear_all()
     W->>DO: POST /lock/release (token)
@@ -241,7 +241,7 @@ sequenceDiagram
 
 Key design invariants of this transaction:
 1. **Large project files upload before locking** so the 65-second lock only covers fast metadata sync.
-2. **Never upload local `.msk_adress` directly**: Local address files lack addresses created by other users in unrelated fields. Instead, uploads send `MSKUT_OnRamTmpData` (remote addresses merged with newly written local addresses).
+2. **Never upload local `.msk_address` directly**: Local address files lack addresses created by other users in unrelated fields. Instead, uploads send `MSKUT_OnRamTmpData` (remote addresses merged with newly written local addresses).
 3. **Upload addresses before containers**: Prevents another user from pulling a container referencing an address index not yet present in R2.
 4. **Rollback on failure**: If an exception interrupts writes or uploads, pre-write snapshots restore local files and RAM/mmap caches are reloaded.
 

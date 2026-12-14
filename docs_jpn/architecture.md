@@ -122,7 +122,7 @@ classDiagram
         +prop_name: str
     }
     class MSK_Address {
-        +adress_index: MSK_HexIndex
+        +address_index: MSK_HexIndex
         +type: MSK_Type
         +value: str
     }
@@ -155,10 +155,10 @@ classDiagram
 - **決定的な ID**:
   - `MSK_Type`: `MD5(type_name)`
   - `MSK_Property`: `MD5(f"{type_name}::{prop_name}")`
-  - `MSK_Address`: `MD5(f"{type_name}::{adress_value}")`
+  - `MSK_Address`: `MD5(f"{type_name}::{address_value}")`
   - `MSK_Container`: ランダムな `UUIDv4`（`MSK_HexIndex(do_make=True)` で生成）
   - 空を表す値（null センチネル）: `"0x" + "0" * 32`
-- **アドレスのインターン化**: すべての文字列値は、型ごとに `.msk_adress` へインターン化されます。`MSK_Address(adress_type=..., adress_value=...)` を作ると、値がまだ無い場合に自動で保存されます。`allow_make` によるガードはありません。
+- **アドレスのインターン化**: すべての文字列値は、型ごとに `.msk_address` へインターン化されます。`MSK_Address(address_type=..., address_value=...)` を作ると、値がまだ無い場合に自動で保存されます。`allow_make` によるガードはありません。
 - **コンテナとフィールド**: *フィールド* は、期待される `(MSK_Property, MSK_Type)` の組の集合を定義します。*コンテナ* は論理的なレコードで、`container_index` で識別されます。ディスク上では、`.msk_container_<field_name>` の中の 48 バイトの `MSK_Entity` 行の集合として表されます。`do_override=True` を付けて書き込むと、`field_ls` の外側に追加のプロパティを付けられます（ただしフィールド自体は存在している必要があります）。
 
 ### ディスク上のバイナリ形式（`<MSK_ROOT>/msk/`）
@@ -167,15 +167,15 @@ classDiagram
 1. **型（`.msk_type`、`.msk_type_offset`）**: 追記専用の可変長レコード（`type_index[16] | name_len[8] | name | literal_indices[16 * k]`）です。8 バイトのオフセット表で索引されます。
 2. **プロパティ（`.msk_property`、`.msk_property_offset`）**: 追記専用のレコード（`prop_index[16] | type_index[16] | prop_name`）です。8 バイトのオフセット表で索引されます。
 3. **フィールド（`.msk_field`、`.msk_field_offset`）**: レコード（`name_len[8] | field_name | (prop_index[16] | type_index[16]) * n`）です。プロパティを追加すると、そのフィールドの区間の末尾に 32 バイトが挿入され、後続のオフセットは `+32` ずらされ、両方のファイルが書き直されます。
-4. **アドレス（`.msk_adress`、`.msk_adress_offset`）**:
-   - `.msk_adress` は追記専用です: `adress_index[16] | type_index[16] | value_len[8] | value`。
-   - `.msk_adress_offset` は **ページ単位のオープンアドレス法ハッシュテーブル** です。
+4. **アドレス（`.msk_address`、`.msk_address_offset`）**:
+   - `.msk_address` は追記専用です: `address_index[16] | type_index[16] | value_len[8] | value`。
+   - `.msk_address_offset` は **ページ単位のオープンアドレス法ハッシュテーブル** です。
      - 各ページには `120,000` 個の `<Q` スロットがあります（1 ページ `960,000` バイト）。
      - スロット `0` にはそのページの `filled_count` を格納します。
      - スロット `1..119,999` には `record_offset + 1` を格納します（`0` は空き）。
-     - 第一候補のスロットは `int(adress_index, 0) % 119999` です。すべてのページを順に調べ、そのあと線形に進みます。
+     - 第一候補のスロットは `int(address_index, 0) % 119999` です。すべてのページを順に調べ、そのあと線形に進みます。
      - `min(filled_counts) >= 80,000` になるたびに、ゼロ初期化された新しいページを追加します。
-5. **コンテナ（`.msk_container_<field_name>`）**: ヘッダーのない平らな配列で、48 バイトの行（`container_index[16] | prop_index[16] | adress_index[16]`）が並びます。`MSKUT_OnRamMmap` でメモリマップされます。既存の `(container, prop)` の更新は、その場で上書きされ、`mmap` がフラッシュされます。新しい行はディスクの末尾に追記され、新しい `mmap` を登録し直します。
+5. **コンテナ（`.msk_container_<field_name>`）**: ヘッダーのない平らな配列で、48 バイトの行（`container_index[16] | prop_index[16] | address_index[16]`）が並びます。`MSKUT_OnRamMmap` でメモリマップされます。既存の `(container, prop)` の更新は、その場で上書きされ、`mmap` がフラッシュされます。新しい行はディスクの末尾に追記され、新しい `mmap` を登録し直します。
 
 ### RAM 上のテーブル、キャッシュ、ハイパーグラフ
 - **プロセス全体の RAM 状態（`mskut/on_ram_data.py`）**:
@@ -193,7 +193,7 @@ classDiagram
   1. `identity_diff()`: バイト単位の完全な一致を確認します。
   2. `parallel_diff()`: `[0 : previous_checked]` の `memoryview` のスライスに対して、分割統治の二分探索を行います。疎な差分では対数的な分割で、異なる 48 バイトのチャンクを特定します。
   3. `excessive_diff()`: `previous_checked` より後ろに新しく追記された 48 バイトのチャンクを取り出します。両側に追記された末尾は `conflict_solver` に渡します。
-- `pull_container_coll` は、`.msk_container_<field>`、`.msk_adress`、`.msk_adress_offset` を `backup/` にバックアップします。受け取ったコンテナのバイト列を `.msk_container_<field>.merging` に書き込み、`os.replace()` でアトミックに入れ替えます（これにより、使用中の `mmap` での `SIGBUS` を防ぎます）。その後 `container_index_table` を消去し、再度 mmap します。競合する 32 バイトの `(container_index + prop_index)` の接頭辞は、**theirs-wins**（相手側を優先）で解決します。ローカルにしかない末尾の行を追記し、`MSKUT_OnRamTmpData` に「相手側 + ローカルのみ」のアドレスを残して、アップロードに使えるようにします。
+- `pull_container_coll` は、`.msk_container_<field>`、`.msk_address`、`.msk_address_offset` を `backup/` にバックアップします。受け取ったコンテナのバイト列を `.msk_container_<field>.merging` に書き込み、`os.replace()` でアトミックに入れ替えます（これにより、使用中の `mmap` での `SIGBUS` を防ぎます）。その後 `container_index_table` を消去し、再度 mmap します。競合する 32 バイトの `(container_index + prop_index)` の接頭辞は、**theirs-wins**（相手側を優先）で解決します。ローカルにしかない末尾の行を追記し、`MSKUT_OnRamTmpData` に「相手側 + ローカルのみ」のアドレスを残して、アップロードに使えるようにします。
 
 ---
 
@@ -230,11 +230,11 @@ sequenceDiagram
     end
     W->>DO: POST /lock/acquire（"MSK_submission"、ttl=65s）
     DO-->>W: token
-    W->>R2: .msk_container_<field>、.msk_adress、.msk_adress_offset をダウンロード
+    W->>R2: .msk_container_<field>、.msk_address、.msk_address_offset をダウンロード
     W->>L: merge_msk.pull_container_coll()（MSKUT_OnRamTmpData を埋める）
     W->>L: 新しい MSK_Container に書き込みを適用し、新しいアドレスを MSKUT_OnRamTmpData にコピー
     W->>DO: token_match と remainingMs > 20,000ms を確認
-    W->>R2: MSKUT_OnRamTmpData の .msk_adress と .msk_adress_offset をアップロード
+    W->>R2: MSKUT_OnRamTmpData の .msk_address と .msk_address_offset をアップロード
     W->>R2: ローカルの .msk_container_<field> をアップロード（アドレスの後）
     W->>L: MSKUT_OnRamTmpData.clear_all()
     W->>DO: POST /lock/release（token）
@@ -242,7 +242,7 @@ sequenceDiagram
 
 このトランザクションの重要な設計上の不変条件は次のとおりです。
 1. **大きなプロジェクトファイルは、ロックの前にアップロードします**。こうすると、65 秒のロックが覆うのは、速いメタデータの同期だけになります。
-2. **ローカルの `.msk_adress` を直接アップロードしてはいけません**: ローカルのアドレスファイルには、無関係なフィールドで他のユーザーが作ったアドレスが欠けています。代わりに、`MSKUT_OnRamTmpData`（リモートのアドレスと、新しく書き込んだローカルのアドレスをマージしたもの）をアップロードします。
+2. **ローカルの `.msk_address` を直接アップロードしてはいけません**: ローカルのアドレスファイルには、無関係なフィールドで他のユーザーが作ったアドレスが欠けています。代わりに、`MSKUT_OnRamTmpData`（リモートのアドレスと、新しく書き込んだローカルのアドレスをマージしたもの）をアップロードします。
 3. **アドレスをコンテナより先にアップロードします**: まだ R2 に存在しないアドレスのインデックスを参照するコンテナを、他のユーザーが pull することを防ぎます。
 4. **失敗時のロールバック**: 書き込みやアップロードの途中で例外が起きた場合、書き込み前のスナップショットからローカルのファイルを復元し、RAM と mmap のキャッシュを読み直します。
 

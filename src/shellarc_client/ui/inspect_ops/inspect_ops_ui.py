@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 MAX_LINES = 20000   # a QLabel with a huge text freezes the UI; longer files are cut with a notice
-PAGE_SLOTS = 120000  # slots per page of '.msk_adress_offset' (8 bytes each)
+PAGE_SLOTS = 120000  # slots per page of '.msk_address_offset' (8 bytes each)
 
 
 def _hex(b: bytes) -> str:
@@ -72,7 +72,7 @@ def _parse_field(raw: bytes, off: bytes | None) -> list[list[str]]:
     return rows                           # name, (property, type) pairs...
 
 
-def _parse_adress(raw: bytes, _off: bytes | None) -> list[list[str]]:
+def _parse_address(raw: bytes, _off: bytes | None) -> list[list[str]]:
     rows, pos = [], 0
     while pos + 40 <= len(raw):           # index 16 + type 16 + value length 8 + value
         (n,) = struct.unpack("<Q", raw[pos + 32:pos + 40])
@@ -81,7 +81,7 @@ def _parse_adress(raw: bytes, _off: bytes | None) -> list[list[str]]:
     return rows                           # index, type, value
 
 
-def _parse_adress_offset(raw: bytes, _off: bytes | None) -> list[list[str]]:
+def _parse_address_offset(raw: bytes, _off: bytes | None) -> list[list[str]]:
     rows = []
     for p in range(len(raw) // (PAGE_SLOTS * 8)):
         vals = _u64_list(raw[p * PAGE_SLOTS * 8:(p + 1) * PAGE_SLOTS * 8])
@@ -119,13 +119,15 @@ def decode_msk_file(path: Path) -> str:
 
     if name.startswith(".msk_container_"):
         parser = _parse_container
-    elif name == ".msk_adress_offset":
-        parser = _parse_adress_offset
+    # For backward compatibility: ".msk_adress" / ".msk_adress_offset" are the names before the rename
+    elif name in (".msk_address_offset", ".msk_adress_offset"):
+        parser = _parse_address_offset
     elif name.endswith("_offset"):
         parser = _parse_offsets
     else:
         parser = {".msk_type": _parse_type, ".msk_property": _parse_property,
-                  ".msk_field": _parse_field, ".msk_adress": _parse_adress}.get(name, _parse_unknown)
+                  ".msk_field": _parse_field, ".msk_address": _parse_address,
+                  ".msk_adress": _parse_address}.get(name, _parse_unknown)
     try:
         rows = parser(raw, off)
     except (struct.error, ValueError):    # unexpected layout: fall back to a plain hex view

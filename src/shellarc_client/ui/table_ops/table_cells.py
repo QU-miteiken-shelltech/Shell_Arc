@@ -15,7 +15,7 @@ from PySide6.QtCore import Qt
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_engine.tables.table_cell import TableCell
 if TYPE_CHECKING:
     from shellarc_client.ui.table_ops.table_ops_ui import MSK_TableView
@@ -116,14 +116,14 @@ class CellEditDialog(QDialog):
                    ) -> None:
         coll = MSK_ContainerCollection(field_name=self.cell.field_name)
         address = MSK_Address(
-            adress_type=prop.prop_type,
-            adress_value=self.value_edit_input.text()
+            address_type=prop.prop_type,
+            address_value=self.value_edit_input.text()
         )
         print(self.value_edit_input.text() + " new")
         new_entity = coll.write_entity(
             container_index=container_index,
             prop=prop,
-            adress=address,
+            address=address,
             do_override=True
         )
         self.cell.metanode[cell_index_in_metanode].entity = new_entity

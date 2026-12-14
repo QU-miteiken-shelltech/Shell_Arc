@@ -9,16 +9,16 @@ class MSKUT_OnRamData:
     # True: the tables live only in memory. MSK objects using this class never read them from
     # the local files and never write them back (see MSK_Address).
     on_memory_only : bool = False
-    # adress / property / type are append-only: kept as bytearray so that += does not copy
-    adress_bin : Optional[bytearray] = None
-    adress_offset_bin : Optional[bytearray] = None
+    # address / property / type are append-only: kept as bytearray so that += does not copy
+    address_bin : Optional[bytearray] = None
+    address_offset_bin : Optional[bytearray] = None
     field_bin : Optional[bytes] = None
     field_offset_bin : Optional[bytes] = None
     property_bin : Optional[bytearray] = None
     property_offset_bin : Optional[bytearray] = None
     type_bin : Optional[bytearray] = None
     type_offset_bin : Optional[bytearray] = None
-    veradress_bin: Optional[bytearray] = None
+    veraddress_bin: Optional[bytearray] = None
     # container index -> row numbers (48-byte rows) in that container's file
     container_index_table : dict[MSK_HexIndex, list[int]] = {}
 
@@ -27,29 +27,29 @@ class MSKUT_OnRamTmpData:
     # Holds the tables of the other side (theirs) during a pull. They are not the local files:
     # they are set by the caller, changed in memory only, and never written to the local files.
     on_memory_only : bool = True
-    adress_bin : Optional[bytearray] = None
-    adress_offset_bin : Optional[bytearray] = None
+    address_bin : Optional[bytearray] = None
+    address_offset_bin : Optional[bytearray] = None
     field_bin : Optional[bytes] = None
     field_offset_bin : Optional[bytes] = None
     property_bin : Optional[bytearray] = None
     property_offset_bin : Optional[bytearray] = None
     type_bin : Optional[bytearray] = None
     type_offset_bin : Optional[bytearray] = None
-    veradress_bin: Optional[bytearray] = None
+    veraddress_bin: Optional[bytearray] = None
     container_index_table : dict[MSK_HexIndex, list[int]] = {}
 
     @classmethod
     def clear_all(cls) -> None:
         """Reset all temporary in-memory binary tables and index mappings."""
-        cls.adress_bin = None
-        cls.adress_offset_bin = None
+        cls.address_bin = None
+        cls.address_offset_bin = None
         cls.field_bin = None
         cls.field_offset_bin = None
         cls.property_bin = None
         cls.property_offset_bin = None
         cls.type_bin = None
         cls.type_offset_bin = None
-        cls.veradress_bin = None
+        cls.veraddress_bin = None
         cls.container_index_table = {}
 
 

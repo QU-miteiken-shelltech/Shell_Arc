@@ -4,7 +4,7 @@ from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.type_obj import MSK_Type
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
@@ -82,7 +82,7 @@ def create_property(prop_type: MSK_Type,
 def create_entity(field_name: str, 
                   container_index: MSK_HexIndex,
                   prop: MSK_Property,
-                  adress: MSK_Address,
+                  address: MSK_Address,
                   is_override: bool
                   ):
     """Write an entity onto a specific container in an MSK field.
@@ -91,14 +91,14 @@ def create_entity(field_name: str,
         field_name: Target MSK field name.
         container_index: Hex index identifying the target container.
         prop: Property under which to store the value.
-        adress: Address value to write.
+        address: Address value to write.
         is_override: Whether to overwrite an existing entity for ``prop``.
     """
     coll = MSK_ContainerCollection(field_name=field_name)
     coll.write_entity(
         container_index=container_index,
         prop=prop,
-        adress=adress,
+        address=address,
         do_override=is_override
     )
 
@@ -129,9 +129,9 @@ def create_by_filter(field_name: str,
     container = containers[0]
     for condition in conditions:
         prop = condition[0]
-        adress = condition[1]
+        address = condition[1]
         container.write_entity(
             prop=prop,
-            adress=adress,
+            address=address,
             do_override=is_override
         )

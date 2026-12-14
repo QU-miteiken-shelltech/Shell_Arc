@@ -4,7 +4,7 @@ from typing import Optional
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskex.msk_objerror import MSKObject_NoneCreationError
 
@@ -61,7 +61,7 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
             return
         return super().append(object)
 
-    def request_adress(self,
+    def request_address(self,
                        requesting_prop: MSK_Property
                        ) -> MSK_Address:
         """Return the address bound to `requesting_prop` in this container.
@@ -76,7 +76,7 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
             if entity.prop == requesting_prop:
                 return entity.address
 
-        return MSK_Address(adress_index=MSK_HexIndex(value=None))
+        return MSK_Address(address_index=MSK_HexIndex(value=None))
 
     def request_entity(self,
                        requesting_prop: MSK_Property
@@ -172,7 +172,7 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
 
     def write_entity(self,
                      prop: MSK_Property,
-                     adress: Optional[MSK_Address]=None,
+                     address: Optional[MSK_Address]=None,
                      proceed_step: Optional[int]=None,
                      is_absolute_step: bool=False,
                      do_override: bool=False
@@ -184,10 +184,10 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
 
         Args:
             prop: Target `MSK_Property` to write or step.
-            adress: Explicit `MSK_Address` to assign (mutually exclusive with
+            address: Explicit `MSK_Address` to assign (mutually exclusive with
                 `proceed_step`).
             proceed_step: Relative or absolute step in `prop`'s literal list
-                (mutually exclusive with `adress`).
+                (mutually exclusive with `address`).
             is_absolute_step: If `True`, treat `proceed_step` as an absolute
                 index in `type_literals`. Defaults to `False`.
             do_override: If `True`, allow writing properties undefined in the
@@ -197,7 +197,7 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
             super()._internal_write_entity(
                 container_index=self.container_index,
                 prop=prop,
-                adress=adress,
+                address=address,
                 proceed_step=proceed_step,
                 is_absolute_step=is_absolute_step,
                 do_override=do_override,
@@ -207,7 +207,7 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
             super().write_entity(
                 container_index=self.container_index,
                 prop=prop,
-                adress=adress,
+                address=address,
                 proceed_step=proceed_step,
                 is_absolute_step=is_absolute_step,
                 do_override=do_override

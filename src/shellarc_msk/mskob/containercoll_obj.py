@@ -5,7 +5,7 @@ from shellarc_msk.mskut.on_ram_data import MSKUT_OnRamData, MSKUT_OnRamMmap
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_msk.mskex.msk_objerror import (
@@ -159,7 +159,7 @@ class MSK_ContainerCollection:
             unit_comparer = (
                 (b'\x00' * 16) +
                 condition[0].prop_index.to_bytes() +
-                condition[1].adress_index.to_bytes()
+                condition[1].address_index.to_bytes()
             )
             rows = self._masking_comparison(
                 unit_comparer=unit_comparer,
@@ -225,7 +225,7 @@ class MSK_ContainerCollection:
     def write_entity(self,
                      container_index: MSK_HexIndex,
                      prop: MSK_Property,
-                     adress: MSK_Address,
+                     address: MSK_Address,
                      do_override: bool=False
                      ) -> MSK_Entity:
         ...
@@ -243,7 +243,7 @@ class MSK_ContainerCollection:
     def write_entity(self,
                      container_index: MSK_HexIndex,
                      prop: MSK_Property,
-                     adress: Optional[MSK_Address]=None,
+                     address: Optional[MSK_Address]=None,
                      proceed_step: Optional[int]=None,
                      is_absolute_step: bool=False,
                      do_override: bool=False
@@ -253,10 +253,10 @@ class MSK_ContainerCollection:
         Args:
             container_index: Target container's `MSK_HexIndex`.
             prop: Property of the entity to write or step.
-            adress: Explicit `MSK_Address` to assign (mutually exclusive with
+            address: Explicit `MSK_Address` to assign (mutually exclusive with
                 `proceed_step`).
             proceed_step: Relative or absolute step within `prop.prop_type.type_literals`
-                (mutually exclusive with `adress`).
+                (mutually exclusive with `address`).
             is_absolute_step: If `True`, treat `proceed_step` as an absolute
                 index in `type_literals`. Defaults to `False`.
             do_override: If `True`, allow writing properties not registered in
@@ -267,18 +267,18 @@ class MSK_ContainerCollection:
             is `True` and the existing literal index already equals `proceed_step`.
 
         Raises:
-            MSKObject_QueryLogicError: If neither or both of `adress` and
+            MSKObject_QueryLogicError: If neither or both of `address` and
                 `proceed_step` are given, if stepping a non-existent entity or a
                 type without literals, or if the target literal index is out of range.
             MSKObject_ValidationError: If `(prop, prop.prop_type)` is not in the
-                field without `do_override`, if `prop.prop_type != adress.type`, or
-                if `adress` is absent from `prop.prop_type.type_literals`.
+                field without `do_override`, if `prop.prop_type != address.type`, or
+                if `address` is absent from `prop.prop_type.type_literals`.
             MSKObject_FormatError: If the constructed entity binary is not 48 bytes.
         """
         return self._internal_write_entity(
             container_index=container_index,
             prop=prop,
-            adress=adress,
+            address=address,
             proceed_step=proceed_step,
             is_absolute_step=is_absolute_step,
             do_override=do_override,
@@ -288,17 +288,17 @@ class MSK_ContainerCollection:
     def _internal_write_entity(self,
                      container_index: MSK_HexIndex,
                      prop: MSK_Property,
-                     adress: Optional[MSK_Address]=None,
+                     address: Optional[MSK_Address]=None,
                      proceed_step: Optional[int]=None,
                      is_absolute_step: bool=False,
                      do_override: bool=False,
                      force_append: bool=False
                      ) -> MSK_Entity:
-        if adress is None and proceed_step is None:
+        if address is None and proceed_step is None:
             raise MSKObject_QueryLogicError(
                 msg="An address or an proceed_step is required for writing an entity"
             )
-        if adress is not None and proceed_step is not None:
+        if address is not None and proceed_step is not None:
             raise MSKObject_QueryLogicError(
                 msg="Write entity by either using an address or by indicating a proceed_step, not both"
             )
@@ -307,17 +307,17 @@ class MSK_ContainerCollection:
             raise MSKObject_ValidationError(
                 msg="Properties undefined in Field shall only be defined as overrides"
             )
-        if adress is not None:
-            if prop.prop_type != adress.type:
+        if address is not None:
+            if prop.prop_type != address.type:
                 raise MSKObject_ValidationError(msg="Type unmatch")
             if (prop.prop_type.type_literals is not None and 
-                adress.adress_index not in prop.prop_type.type_literals):
+                address.address_index not in prop.prop_type.type_literals):
                 raise MSKObject_ValidationError(msg="Type Literals Validation Failed")
         
             new_entity_binary = (
                 container_index.to_bytes() + 
                 prop.prop_index.to_bytes() + 
-                adress.adress_index.to_bytes()
+                address.address_index.to_bytes()
             )
             if len(new_entity_binary) != 48:
                 raise MSKObject_FormatError(
@@ -329,7 +329,7 @@ class MSK_ContainerCollection:
         ) if not force_append else -1
         
         if pos == -1:
-            if adress is None:
+            if address is None:
                 raise MSKObject_QueryLogicError(
                     msg="There is no proceedable value (It is a new entity)"
                 )
@@ -348,7 +348,7 @@ class MSK_ContainerCollection:
             if proceed_step is not None:
                 type_literals = prop.prop_type.type_literals
                 current_entity = MSK_Entity(entity_chunk=self.container_bin[pos : pos + 48])
-                current_address_index = current_entity.address.adress_index
+                current_address_index = current_entity.address.address_index
                 if not type_literals:
                     raise MSKObject_QueryLogicError(
                         msg=f"Requested property {prop.prop_name} of container {container_index} "
@@ -371,11 +371,11 @@ class MSK_ContainerCollection:
                             msg=f"Literal out of range (literal at index {new_literal_index} is requested "
                             f"but the literal list only has a length of {len(type_literals)})"
                         )
-                adress = MSK_Address(adress_index=type_literals[new_literal_index]) 
+                address = MSK_Address(address_index=type_literals[new_literal_index]) 
             new_entity_binary = (
                 container_index.to_bytes() + 
                 prop.prop_index.to_bytes() + 
-                adress.adress_index.to_bytes()
+                address.address_index.to_bytes()
              )
             self.container_bin[pos : pos + 48] = new_entity_binary
             self._write_container_binaries()

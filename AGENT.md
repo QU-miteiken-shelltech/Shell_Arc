@@ -69,7 +69,7 @@ It consists of five Python packages under `src/` plus a TypeScript Cloudflare Wo
 └── workflows_o/                    # Gitignored; obsolete legacy workflow scripts
 ```
 
-**Important packaging detail:** Subpackages inside `shellarc_msk` and `shellarc_engine` have **no `__init__.py`** (PEP 420 namespace packages). Always import via full module paths (e.g., `from shellarc_msk.mskob.adress_obj import MSK_Address`).
+**Important packaging detail:** Subpackages inside `shellarc_msk` and `shellarc_engine` have **no `__init__.py`** (PEP 420 namespace packages). Always import via full module paths (e.g., `from shellarc_msk.mskob.address_obj import MSK_Address`).
 
 **Gitignored local files:** `.env`, `.secret/`, `cloudflare/wrangler.toml`, `workflows/`, `workflows_o/`, `test.py`, `test1.py`, `mypy_audit.txt`, `*.diff`, and root HTML files are gitignored. Never commit credentials or tokens.
 
@@ -155,16 +155,16 @@ Resolved by `MSKUT_PathSolver` (`src/shellarc_msk/mskut/path_solver.py`): uses c
 - **`MSK_HexIndex(str)`**: 128-bit hex string `"0x" + 32 hex chars` (16 raw bytes). Null sentinel: `"0x" + "0"*32`.
   - `MSK_Type`: `MD5(type_name)`
   - `MSK_Property`: `MD5(f"{type_name}::{prop_name}")`
-  - `MSK_Address`: `MD5(f"{type_name}::{adress_value}")`
+  - `MSK_Address`: `MD5(f"{type_name}::{address_value}")`
   - `MSK_Container` (new via `do_make=True`): random `UUIDv4`
 - **`MSK_Type`**: Named type with optional enum-like `type_literals: list[MSK_HexIndex]`.
 - **`MSK_Property`**: Named property bound to an `MSK_Type`.
-- **`MSK_Address`** (`adress_obj.py`): Interned `(MSK_Type, str)` value. **Has no `allow_make` flag** — constructing with `(adress_type, adress_value)` always creates and persists on miss. Supports `on_ram_data_cls=MSKUT_OnRamTmpData` for in-memory-only tables without touching local disk.
+- **`MSK_Address`** (`address_obj.py`): Interned `(MSK_Type, str)` value. **Has no `allow_make` flag** — constructing with `(address_type, address_value)` always creates and persists on miss. Supports `on_ram_data_cls=MSKUT_OnRamTmpData` for in-memory-only tables without touching local disk.
 - **`MSK_Field`**: Schema mapping `field_name -> list[(MSK_Property, MSK_Type)]`. Raises `MSKObject_ExistenceError` on miss when `allow_make=False` (unlike Type/Property/Address, which return null-index instances).
-- **`MSK_Entity`**: Fixed 48-byte record `(container_index, prop_index, adress_index)` with `@cached_property` resolution of `prop` (always local `MSKUT_OnRamData`) and `address` (uses `self.on_ram_data_cls`).
-- **`MSK_ContainerCollection`**: Field-scoped collection over `.msk_container_<field_name>` backed by `mmap`. Supports `entities_iter()`, `container_iter()`, AND-intersection `filter_container(conditions, max_count, do_make)`, `request_container()`, and `write_entity(container_index, prop, adress=..., proceed_step=..., is_absolute_step=..., do_override=...)`.
+- **`MSK_Entity`**: Fixed 48-byte record `(container_index, prop_index, address_index)` with `@cached_property` resolution of `prop` (always local `MSKUT_OnRamData`) and `address` (uses `self.on_ram_data_cls`).
+- **`MSK_ContainerCollection`**: Field-scoped collection over `.msk_container_<field_name>` backed by `mmap`. Supports `entities_iter()`, `container_iter()`, AND-intersection `filter_container(conditions, max_count, do_make)`, `request_container()`, and `write_entity(container_index, prop, address=..., proceed_step=..., is_absolute_step=..., do_override=...)`.
   - Note: `write_entity(..., do_override=True)` still requires `MSK_Field(field_name)` to exist; it only bypasses the `(prop, prop_type) in field_ls` schema check.
-- **`MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection)`**: Single container's entities with `request_adress`, `request_entity`, `request_entity_from_str`, `get_existing_properties`, and `write_entity`.
+- **`MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection)`**: Single container's entities with `request_address`, `request_entity`, `request_entity_from_str`, `get_existing_properties`, and `write_entity`.
 
 ### On-Disk Binary Layout (`<MSK_ROOT>/msk/`)
 All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices are **16 raw bytes**; strings are **UTF-8**.
@@ -174,7 +174,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 | `.msk_type`, `.msk_type_offset` | Append-only records: `type_idx(16B) \| name_len(8B) \| name \| literal_idx(16B)*`; offset table stores 8B record start offsets. |
 | `.msk_property`, `.msk_property_offset` | Append-only records: `prop_idx(16B) \| type_idx(16B) \| name(to next offset)`; offset table stores 8B start offsets. |
 | `.msk_field`, `.msk_field_offset` | Records: `name_len(8B) \| name \| (prop_idx(16B) \| type_idx(16B))*`; `def_field()` splices 32B in-place, shifts subsequent offsets by +32, and rewrites both files. |
-| `.msk_adress`, `.msk_adress_offset` | `.msk_adress` is append-only: `addr_idx(16B) \| type_idx(16B) \| val_len(8B) \| value`. `.msk_adress_offset` is a **paged open-addressing hash table**: each page is `120,000 * 8 = 960,000` bytes (`slot 0` = filled count; `slots 1..119,999` = `record_offset + 1`, `0` = empty; primary slot = `int(idx, 0) % 119999`; adds new page when `min(filled_counts) >= 80,000`). |
+| `.msk_address`, `.msk_address_offset` | `.msk_address` is append-only: `addr_idx(16B) \| type_idx(16B) \| val_len(8B) \| value`. `.msk_address_offset` is a **paged open-addressing hash table**: each page is `120,000 * 8 = 960,000` bytes (`slot 0` = filled count; `slots 1..119,999` = `record_offset + 1`, `0` = empty; primary slot = `int(idx, 0) % 119999`; adds new page when `min(filled_counts) >= 80,000`). |
 | `.msk_container_<field>` | Headerless flat stream of **48-byte** `MSK_Entity` chunks: `container_idx(16B) \| prop_idx(16B) \| addr_idx(16B)`. Memory-mapped via `MSKUT_OnRamMmap`; existing entity updates overwrite in-place, new entities append and re-mmap. |
 
 ### Hypergraph (`mskdn/`), Caching (`mskcc/`), RAM State (`mskut/`), and Diff/Merge (`mskdf/`)
@@ -221,8 +221,8 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 - **`workflows.py`** dispatches named actions from `client_config.json["call_actions"]` by dynamically loading `<MSK_ROOT>/client/workflows/<filepath>` via `importlib`.
 - **Distributed sync protocol (`workflows/{up,dl,appr}_workflow.py`):**
   1. Upload large production stage files **before** acquiring the 65s lock (ASCII-safe segment encoding with `"B64" + base64(..., altchars=b"-~")`).
-  2. Acquire `LockRemote`, download `.msk_container_<field>`, `.msk_adress`, `.msk_adress_offset`, run `merge_msk.pull_container_coll`, perform writes on fresh `MSK_Container` handles, copy newly written addresses into `MSKUT_OnRamTmpData`, verify `match_token()` and `remainingMs > 20_000`.
-  3. Upload **addresses before container**: `MSKUT_OnRamTmpData.adress_bin` (`.msk_adress`), `MSKUT_OnRamTmpData.adress_offset_bin` (`.msk_adress_offset`), then local `.msk_container_<field>`. Never upload local address tables directly (they lack addresses added by other users in other fields).
+  2. Acquire `LockRemote`, download `.msk_container_<field>`, `.msk_address`, `.msk_address_offset`, run `merge_msk.pull_container_coll`, perform writes on fresh `MSK_Container` handles, copy newly written addresses into `MSKUT_OnRamTmpData`, verify `match_token()` and `remainingMs > 20_000`.
+  3. Upload **addresses before container**: `MSKUT_OnRamTmpData.address_bin` (`.msk_address`), `MSKUT_OnRamTmpData.address_offset_bin` (`.msk_address_offset`), then local `.msk_container_<field>`. Never upload local address tables directly (they lack addresses added by other users in other fields).
   4. Always call `MSKUT_OnRamTmpData.clear_all()` in `finally`; on exception during write/upload, restore pre-write bytes and reload RAM/mmap.
 
 ---
@@ -250,7 +250,7 @@ Subdirectories of `<MSK_ROOT>/packages/` containing `sa_package.ini` are loaded 
 
 Do **not** rename these identifiers/filenames casually without updating every cross-package caller and on-disk schema:
 
-- **Single-`d` `adress`**: `shellarc_msk/mskob/adress_obj.py`, `.msk_adress`, `.msk_adress_offset`, `adress_index`, `adress_type`, `adress_value`, `request_adress`, `adress=` kwarg in `write_entity`, `MSKUT_OnRamData.adress_bin` / `adress_offset_bin` (contrasted with class `MSK_Address` and `MSK_Entity.address` which use double-`d`).
+- **Address table filenames**: the current names are `.msk_address` / `.msk_address_offset`. Workspaces written before the rename still use `.msk_adress` / `.msk_adress_offset`. Read paths accept both through `resolve_address_files` in `address_obj.py`, which keeps the legacy fallback for backward compatibility. Do **not** remove that fallback. All Python identifiers use the standard `address` spelling.
 - **`derivitive`** (not `derivative`): `MSKDN_AbstEdge.derivitive`, `arrow_info["derivitive"]` in `tables/` and `table_view.py`.
 - **`eluminate_duplication` / `eluminate_none`**: kwargs on `read_msk.get_entities_by_property`.
 - **`arror_info`**: parameter name on `table_capture.set_cell_setters` (whereas `set_cell_expanders` uses `arrow_info`).
@@ -267,7 +267,7 @@ Keep these active hazards in mind when modifying or debugging the codebase:
 1. **Process-global mutable state in `shellarc_msk`**: `MSKUT_OnRamData`, `MSKUT_OnRamTmpData`, `MSKUT_OnRamMmap.container_bins`, and `MSKCC_CACHE` are process-wide globals. Calling `MSKUT_PathSolver.set_root()` does **not** clear them. `container_index_table` is keyed only by `MSK_HexIndex` across all fields.
 2. **Stale `container_bin` mmap references**: `MSK_ContainerCollection.__init__` caches `self.container_bin`. Appending an entity re-registers a new `mmap` without updating other live `MSK_ContainerCollection` / `MSK_Container` instances; always instantiate fresh handles after writes/pulls.
 3. **`MSKCC_CACHE` behavior**: Re-hashes the entire `source_bin` with `xxh3_64` on every call; keys by function object (not `on_ram_data_cls`), so alternating lookups between `MSKUT_OnRamData` and `MSKUT_OnRamTmpData` thrashes the cache.
-4. **Address table performance**: `MSK_Address._search_target_adress` does not stop linear probing on empty slots (a miss scans all `119,999 * num_pages` slots), and every new address insertion rewrites the entire `.msk_adress_offset` file (`>= 960 KB`).
+4. **Address table performance**: `MSK_Address._search_target_address` does not stop linear probing on empty slots (a miss scans all `119,999 * num_pages` slots), and every new address insertion rewrites the entire `.msk_address_offset` file (`>= 960 KB`).
 5. **`ReadClientConfig` & `mount_file_manager` import-time side effects**: Importing `read_config.py` immediately resolves `MSKUT_PathSolver().mskfs_client` (fails if `MSK_ROOT` is unset and freezes the path). Importing `mount_file_manager.py` freezes `mounted_dir` at import time. `ReadClientConfig.write_config_item()` mutates cached `cls.CLIENT_CONFIG` without reloading from disk first, and missing keys return `{}` (causing `TypeError` when callers expect `list`).
 
 ### Active Bugs Worth Knowing Before Touching Related Code
@@ -281,7 +281,7 @@ Keep these active hazards in mind when modifying or debugging the codebase:
   - `mskdf/diff_solver.py`: `mmap.mmap == bytearray` is always `False` in `identity_diff()` (convert `ours` to `bytearray` first); `parallel_diff()` does not validate `previous_checked % chunk_size == 0`.
 - **`shellarc_engine` & `workflows/`**:
   - `transfer/transfer_base.py:18`: Uses `Path(__file__).resolve().parents[4] / ".secret/.env"` (one directory **above** repo root instead of `parents[3]`).
-  - `workflows/*.py` (and `workflows_o/*.py`): Reference stale `paths.mskfs_tmp` and `paths.mskfs_space` attributes (renamed to `mskfs_tmp_` and `mskfs_msk` in `MSKUT_PathSolver`).
+  - `workflows/*.py`: Fixed to use `mskfs_tmp_` and `mskfs_msk`, and to map local address files through `resolve_address_files`. R2 object names stay `msk_adress` / `msk_adress_offset` (shared protocol). `workflows_o/*.py` still references the stale `mskfs_tmp` / `mskfs_space` attributes and the old `adress` names.
   - `tables/build_header.py`: Header-writing loops are nested inside `if current_{col,row}_num < start_pos + len(iterator):`, so headers are skipped whenever the grid already has enough columns/rows.
   - `tables/table_cell.py`: On `item_display` compile error, resets `self.item_display = "VAL"` without updating local `code_str` before `eval()`.
   - `tables/build_table_from_file.py:92`: Invalid `raise("Target property not exist")` (`TypeError`); drops `item_display`/`nodes_display` from `cell_setters` and passes `max_metanode_num` as `str`.
@@ -295,7 +295,7 @@ Keep these active hazards in mind when modifying or debugging the codebase:
   - `ui/config_ops/config_ops_ui.py`: `_import_workflow()` executes the selected `.py` file in-process via `importlib` just to inspect its functions; workflow actions and `indicators_settings_input` are not persisted in `_write_to_config()`.
   - `ui/editor_ops/expr_editor.py`: Runs unsandboxed `exec()` after naive substring replacement; each `set_*` overwrites the full widget stylesheet.
   - `ui/table_ops/` & `ui/task_ops/`: `HeaderEditDialog`, `BuildAbstEdgeDialog`, and `TagCreatorDialog` rely on fragile `parentWidget()` chain lookups.
-  - `dev/debugger.py`: References removed `MSK_VersionedAdress` for `"Ref"`-typed cells.
+  - `dev/debugger.py`: References removed `MSK_VersionedAddress` for `"Ref"`-typed cells.
 
 ### Security Notes
 - `data_ops_ui.py` (restricted `eval`), `table_cell.py` (`eval` on JSON `item_display`), `expr_editor.py` (`exec` on tag/node expressions), `config_ops_ui.py` (executes imported workflow `.py` on import), and `transfer/workflows.py` execute dynamic Python code—treat workspace configs/workflows as trusted or harden before exposing to untrusted inputs.

@@ -2,7 +2,7 @@ from functools import cached_property
 
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskut.on_ram_data import MSKUT_OnRamData
 from shellarc_msk.mskex.msk_objerror import MSKObject_FormatError
 
@@ -38,13 +38,13 @@ class MSK_Entity:
     def address(self) -> MSK_Address:
         if self.entity_chunk is None:
             return MSK_Address(
-                adress_index=MSK_HexIndex(value=None),
+                address_index=MSK_HexIndex(value=None),
                 on_ram_data_cls=self.on_ram_data_cls
             )
         else:
-            adress_index = MSK_HexIndex.from_bytes(self.entity_chunk[32 :])
+            address_index = MSK_HexIndex.from_bytes(self.entity_chunk[32 :])
             return MSK_Address(
-                adress_index=adress_index,
+                address_index=address_index,
                 on_ram_data_cls=self.on_ram_data_cls
             )
 

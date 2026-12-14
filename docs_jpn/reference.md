@@ -300,9 +300,9 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 | `.msk_property_offset` | `[record_offset: 8B <Q]` の繰り返し |
 | `.msk_field` | `[name_len: 8B <Q][field_name: name_len B]([prop_index: 16B][type_index: 16B]) * N` の繰り返し |
 | `.msk_field_offset` | `[record_offset: 8B <Q]` の繰り返し |
-| `.msk_adress` | `[adress_index: 16B][type_index: 16B][value_len: 8B <Q][value: value_len B]` の繰り返し |
-| `.msk_adress_offset` | ページ単位のオープンアドレス法ハッシュテーブル: `P` ページ × `120,000` 個の `<Q` スロット（1 ページ `960,000` バイト）。スロット `0` = `filled_count`、スロット `1..119,999` = `record_offset + 1`（`0` = 空）。第一候補のスロット = `int(adress_index, 0) % 119999`。`min(filled_count) >= 80,000` になると新しいページを追加します。 |
-| `.msk_container_<field>` | 48 バイトのレコードの平らな並び: `[container_index: 16B][prop_index: 16B][adress_index: 16B]` |
+| `.msk_address` | `[address_index: 16B][type_index: 16B][value_len: 8B <Q][value: value_len B]` の繰り返し |
+| `.msk_address_offset` | ページ単位のオープンアドレス法ハッシュテーブル: `P` ページ × `120,000` 個の `<Q` スロット（1 ページ `960,000` バイト）。スロット `0` = `filled_count`、スロット `1..119,999` = `record_offset + 1`（`0` = 空）。第一候補のスロット = `int(address_index, 0) % 119999`。`min(filled_count) >= 80,000` になると新しいページを追加します。 |
+| `.msk_container_<field>` | 48 バイトのレコードの平らな並び: `[container_index: 16B][prop_index: 16B][address_index: 16B]` |
 
 ---
 
@@ -312,11 +312,11 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 - `shellarc_msk.mskob.hexindex_obj.MSK_HexIndex(value=None, do_make=False)` — `.to_bytes()`、`.from_bytes(raw)`
 - `shellarc_msk.mskob.type_obj.MSK_Type(type_index=None, type_name=None, type_literals=None, allow_make=False)` — `.list_types()`
 - `shellarc_msk.mskob.property_obj.MSK_Property(prop_index=None, prop_type=None, prop_name=None, allow_make=False)` — `.list_properties()`
-- `shellarc_msk.mskob.adress_obj.MSK_Address(adress_index=None, adress_type=None, adress_value=None, on_ram_data_cls=MSKUT_OnRamData)`
+- `shellarc_msk.mskob.address_obj.MSK_Address(address_index=None, address_type=None, address_value=None, on_ram_data_cls=MSKUT_OnRamData)`
 - `shellarc_msk.mskob.field_obj.MSK_Field(field_name, allow_make=False)` — `.field_names()`、`.def_field(prop, type)`
 - `shellarc_msk.mskob.entity_obj.MSK_Entity(entity_chunk, on_ram_data_cls=MSKUT_OnRamData)` — `.container_index`、`.prop`、`.address`、`.general_eq(other)`
-- `shellarc_msk.mskob.containercoll_obj.MSK_ContainerCollection(field_name)` — `.entities_iter()`、`.container_iter()`、`.filter_container(conditions, max_count=1, do_make=False)`、`.request_container(container_index)`、`.write_entity(container_index, prop, adress=None, proceed_step=None, is_absolute_step=False, do_override=False)`
-- `shellarc_msk.mskob.container_obj.MSK_Container(field_name, container_index=None, container_offset_counts=None)` — `.request_adress(prop)`、`.request_entity(prop)`、`.request_entity_from_str(prop_name, type_name)`、`.get_existing_properties(get_name=False)`、`.write_entity(...)`
+- `shellarc_msk.mskob.containercoll_obj.MSK_ContainerCollection(field_name)` — `.entities_iter()`、`.container_iter()`、`.filter_container(conditions, max_count=1, do_make=False)`、`.request_container(container_index)`、`.write_entity(container_index, prop, address=None, proceed_step=None, is_absolute_step=False, do_override=False)`
+- `shellarc_msk.mskob.container_obj.MSK_Container(field_name, container_index=None, container_offset_counts=None)` — `.request_address(prop)`、`.request_entity(prop)`、`.request_entity_from_str(prop_name, type_name)`、`.get_existing_properties(get_name=False)`、`.write_entity(...)`
 - `shellarc_msk.mskdn.hypergraph.MSKDN_Hypergraph(field_name)` — `.get_abstract_edge(upstream_metanodes, target_prop, max_count=1)`
 - `shellarc_msk.mskut.path_solver.MSKUT_PathSolver` — `.set_root(root)`、`.mskfs_msk`、`.mskfs_client`、`.mskfs_backup`、`.mskfs_packages`、`.mskfs_dcc`、`.mskfs_tmp_`、`.mskfs_logs_`
 - `shellarc_msk.mskdf.diff_solver.MSKDF_DiffSolver(ours, theirs, previous_checked, chunk_size=None)` — `.identity_diff()`、`.parallel_diff(ignore_exceeding=None)`、`.excessive_diff(exceeding="ours", conflict_solver=None)`

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.type_obj import MSK_Type
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
@@ -337,7 +337,7 @@ class DataOpsUi(QWidget):
                 prop_type=prop_type,
                 prop_name=prop_item.text()
             )
-            init_lists[prop] = [MSK_Address(adress_type=prop_type, adress_value=v) for v in init_list]
+            init_lists[prop] = [MSK_Address(address_type=prop_type, address_value=v) for v in init_list]
         new_field_name = self.create_field_input.text()
         if not new_field_name:
             return

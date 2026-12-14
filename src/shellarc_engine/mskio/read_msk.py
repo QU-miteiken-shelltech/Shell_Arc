@@ -3,7 +3,7 @@ import re
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskdn.metanode import MSKDN_Metanode
 from shellarc_msk.mskdn.hypergraph import MSKDN_Hypergraph

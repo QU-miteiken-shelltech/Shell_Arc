@@ -48,7 +48,7 @@ uv run python -m shellarc_cli status
 ### Package & Import Rules
 1. **PEP 420 subpackages**: Subpackages under `src/shellarc_msk/` and `src/shellarc_engine/` intentionally omit `__init__.py`. Always import concrete modules by full path:
    ```python
-   from shellarc_msk.mskob.adress_obj import MSK_Address
+   from shellarc_msk.mskob.address_obj import MSK_Address
    from shellarc_engine.mskio import read_msk
    ```
 2. **Client/CLI RPyC hook ordering**: `shellarc_client.engine_hook.install_shellarc_engine()` **must** run before any `shellarc_engine` or `shellarc_msk` module is imported. In `shellarc_cli`, keep engine/MSK imports deferred inside functions; in `shellarc_client/main.py`, keep `install_shellarc_engine()` at the top before importing UI modules.
@@ -60,7 +60,7 @@ uv run python -m shellarc_cli status
 
 ### Preserved Spelling & API Quirks
 Several historical spellings are part of the live binary schema, JSON format, or cross-package API. **Do not rename them in isolation** without a coordinated migration across all packages and existing workspaces:
-- Single-`d` `adress`: `adress_obj.py`, `.msk_adress`, `.msk_adress_offset`, `adress_index`, `adress_type`, `adress_value`, `request_adress`, `write_entity(..., adress=...)`, `MSKUT_OnRamData.adress_bin`.
+- Address table filenames are `.msk_address` and `.msk_address_offset`. Workspaces written before the rename use `.msk_adress` and `.msk_adress_offset`. Read paths accept both through `resolve_address_files` in `address_obj.py`. Keep that legacy fallback. Python identifiers use `address`.
 - `derivitive`: `MSKDN_AbstEdge.derivitive`, `arrow_info["derivitive"]` in `tables/` and `table_view.py`.
 - `eluminate_duplication` / `eluminate_none` in `read_msk.get_entities_by_property`.
 - `arror_info` in `table_capture.set_cell_setters`.

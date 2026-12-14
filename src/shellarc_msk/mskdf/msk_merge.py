@@ -6,7 +6,7 @@ from collections import defaultdict
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_msk.mskut.on_ram_data import MSKUT_OnRamData, MSKUT_OnRamMmap, MSKUT_OnRamTmpData
 from shellarc_msk.mskdf.diff_solver import MSKDF_DiffSolver
-from shellarc_msk.mskob.adress_obj import MSK_Address
+from shellarc_msk.mskob.address_obj import MSK_Address, resolve_address_files
 from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 
@@ -45,9 +45,8 @@ def pull_container_coll(field_name: str,
     backup_dir = mskfs_pathsolver.mskfs_backup
     print("[msk_merge] creating backups")
     container_path = mskfs_pathsolver.mskfs_msk / f".msk_container_{field_name}"
-    adress_path = mskfs_pathsolver.mskfs_msk / ".msk_adress"
-    adress_offset_path = mskfs_pathsolver.mskfs_msk / ".msk_adress_offset"
-    for src_file in [container_path, adress_path, adress_offset_path]:
+    address_path, address_offset_path = resolve_address_files(mskfs_pathsolver.mskfs_msk)
+    for src_file in [container_path, address_path, address_offset_path]:
            shutil.copy2(src=src_file, dst=backup_dir)
     print("[msk_merge] backups created")
 
@@ -73,8 +72,8 @@ def pull_container_coll(field_name: str,
         chunk_size=48
     )
     # set before the identity check: with no difference, theirs tables are still what is uploaded
-    MSKUT_OnRamTmpData.adress_bin = incoming_address_bin
-    MSKUT_OnRamTmpData.adress_offset_bin = incoming_address_offset_bin
+    MSKUT_OnRamTmpData.address_bin = incoming_address_bin
+    MSKUT_OnRamTmpData.address_offset_bin = incoming_address_offset_bin
 
     print("[msk_merge] checking for differences")
     if container_bin_diff_solver.identity_diff():
@@ -119,19 +118,19 @@ def pull_container_coll(field_name: str,
     coll = MSK_ContainerCollection(field_name=field_name)
     for entity in diff_entities_theirs:
         new_address = MSK_Address(
-            adress_type=entity.address.type,
-            adress_value=entity.address.value
+            address_type=entity.address.type,
+            address_value=entity.address.value
         )
     for entity in excessive_diff_entities_ours:
         coll.write_entity(
             container_index=entity.container_index,
             prop=entity.prop,
-            adress=entity.address,
+            address=entity.address,
             do_override=True
         )
         MSK_Address(
-            adress_type=entity.address.type,
-            adress_value=entity.address.value,
+            address_type=entity.address.type,
+            address_value=entity.address.value,
             on_ram_data_cls=MSKUT_OnRamTmpData
         )
     print("[msk_merge] merge complete (temporary data left for the caller to upload and clear)")
@@ -172,9 +171,8 @@ def merge_container_coll(field_name: str,
     backup_dir = mskfs_pathsolver.mskfs_backup
     print("[msk_merge] creating backups")
     container_path = mskfs_pathsolver.mskfs_msk / f".msk_container_{field_name}"
-    adress_path = mskfs_pathsolver.mskfs_msk / ".msk_adress"
-    adress_offset_path = mskfs_pathsolver.mskfs_msk / ".msk_adress_offset"
-    for src_file in [container_path, adress_path, adress_offset_path]:
+    address_path, address_offset_path = resolve_address_files(mskfs_pathsolver.mskfs_msk)
+    for src_file in [container_path, address_path, address_offset_path]:
            shutil.copy2(src=src_file, dst=backup_dir)
     print("[msk_merge] backups created")
 
@@ -205,8 +203,8 @@ def merge_container_coll(field_name: str,
         print("[msk_merge] no differences found")
         return 1
     
-    MSKUT_OnRamTmpData.adress_bin = incoming_address_bin
-    MSKUT_OnRamTmpData.adress_offset_bin = incoming_address_offset_bin
+    MSKUT_OnRamTmpData.address_bin = incoming_address_bin
+    MSKUT_OnRamTmpData.address_offset_bin = incoming_address_offset_bin
     print("[msk_merge] calculating parallel differences")
     parallel_diffs = container_bin_diff_solver.parallel_diff(
         ignore_exceeding="both"
@@ -243,13 +241,13 @@ def merge_container_coll(field_name: str,
         entity_type = entity.address.type
         entity_prop = entity.prop
         new_address = MSK_Address(
-            adress_type=entity_type,
-            adress_value=entity_value
+            address_type=entity_type,
+            address_value=entity_value
         )
         coll.write_entity(
             container_index=entity_container_index,
             prop=entity_prop,
-            adress=new_address,
+            address=new_address,
             do_override=True
         )
     print("[msk_merge] clearing temporary data")
