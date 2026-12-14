@@ -23,6 +23,18 @@ class _RemotePackagesFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         self._remote_modules = {}
 
     def find_spec(self, fullname: str, path=None, target=None):
+        """Find a module spec for remote engine packages.
+
+        Args:
+            fullname: Fully qualified module name being imported.
+            path: Parent package search path, if any.
+            target: Target module object when reloading, if any.
+
+        Returns:
+            A package ModuleSpec backed by this loader if ``fullname`` belongs
+            to ``TARGET_PACKAGES`` and exists on the remote connection, or
+            ``None`` otherwise.
+        """
         if fullname.split(".")[0] not in TARGET_PACKAGES:
             return None
         try:
@@ -32,9 +44,26 @@ class _RemotePackagesFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
 
     def create_module(self, spec):
+        """Use Python's default module creation for the given spec.
+
+        Args:
+            spec: Module specification to create a module for.
+
+        Returns:
+            ``None`` to delegate module object creation to the import system.
+        """
         return None
 
     def exec_module(self, module):
+        """Bind dynamic attribute forwarding onto the imported module.
+
+        Installs a module-level ``__getattr__`` that delegates attribute lookups
+        to the corresponding remote module while guarding against re-entrant
+        lookups.
+
+        Args:
+            module: Newly created module object to populate.
+        """
         remote = self._remote_modules[module.__name__]
         busy = set()
 
@@ -77,6 +106,14 @@ def _connect():
     ) from error
 
 def install_shellarc_engine():
+    """Install the remote package meta-path finder if not already installed.
+
+    Connects to the running ShellArc engine server and inserts
+    ``_RemotePackagesFinder`` at the front of ``sys.meta_path`` on first call.
+
+    Raises:
+        ConnectionError: If no reachable ShellArc engine server is found.
+    """
     global _INSTALLED
     if _INSTALLED:
         return

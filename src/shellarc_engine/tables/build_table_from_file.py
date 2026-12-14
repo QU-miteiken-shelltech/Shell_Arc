@@ -98,7 +98,14 @@ class TableBuilder:
             cells_setter.expand_cell_solution()
 
     def build_table_from_file(self) -> TableGrid:
+        """Populate ``self.table`` from the loaded table JSON specification.
 
+        Applies vertical and horizontal headers, ``cell_setters``, and
+        ``cell_expanders`` in order.
+
+        Returns:
+            The populated ``TableGrid`` instance.
+        """
         for pos, info in self.table_solutions.get("headers", {}).get("vertical", {}).items():
             self._set_header(header_pos=int(pos), info=info, is_vertical=True)
         for pos, info in self.table_solutions.get("headers", {}).get("horizontal", {}).items():

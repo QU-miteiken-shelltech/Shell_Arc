@@ -69,6 +69,12 @@ class MSK_Property:
 
     @classmethod
     def list_properties(cls) -> list[Self]:
+        """Decode and return all properties stored in the in-memory property tables.
+
+        Returns:
+            List of `MSK_Property` instances decoded from `MSKUT_OnRamData.property_bin`
+            and `MSKUT_OnRamData.property_offset_bin`.
+        """
         num_chunks = len(MSKUT_OnRamData.property_offset_bin) // 8
         property_list = []
         for i in range(0, num_chunks):

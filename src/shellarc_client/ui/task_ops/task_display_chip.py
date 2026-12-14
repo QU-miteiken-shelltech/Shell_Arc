@@ -28,6 +28,11 @@ class FileHyperline(QLabel):
         self.file_path = file_path
 
     def mouseDoubleClickEvent(self, event: QMouseEvent):
+        """Emit ``file_hyperlink_clicked`` when double-clicked with the left button.
+
+        Args:
+            event: Mouse double-click event passed by Qt.
+        """
         if event.button() == Qt.MouseButton.LeftButton:
             self.file_hyperlink_clicked.emit(self.file_path)
         super().mouseDoubleClickEvent(event)
@@ -199,6 +204,7 @@ class TaskDisplayChip(QWidget):
         )
 
     def browse_file_to_bind(self):
+        """Open a file dialog to select a file for binding."""
         filename, _ = QFileDialog.getOpenFileName(self, self.tr("Open"), "", self.tr("All files (*)"))
         if filename:
             pass

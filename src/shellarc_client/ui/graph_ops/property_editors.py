@@ -22,10 +22,20 @@ class BlockLabelDropArea(QWidget):
         self.setAcceptDrops(True)
 
     def dragEnterEvent(self, event: QDragEnterEvent):
+        """Accept drag-enter events originating from a ``BlockLabel`` widget.
+
+        Args:
+            event: Qt drag-enter event.
+        """
         if isinstance(event.source(), BlockLabel):
             event.acceptProposedAction()
 
     def dropEvent(self, event: QDropEvent):
+        """Emit ``label_dropped_signal`` with the dropped ``BlockLabel`` metadata.
+
+        Args:
+            event: Qt drop event.
+        """
         block_label = event.source()
         if isinstance(block_label, BlockLabel):
             self.label_dropped_signal.emit(block_label.info)

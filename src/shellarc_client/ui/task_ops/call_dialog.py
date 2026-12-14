@@ -45,5 +45,6 @@ class TaskCallDialog(QDialog):
         return "\n".join([f"{e.prop.prop_name} - {e.address.value}" for e in self.affiliation])
 
     def call_workflow(self):
+        """Placeholder hook for invoking a task workflow."""
         pass
 

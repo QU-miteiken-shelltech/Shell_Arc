@@ -16,6 +16,12 @@ BACKGROUND = "#1b1d22"      # shown until the page is drawn
 
 
 def main() -> int:
+    """Parse CLI arguments and display the specified HTML file in a pywebview window.
+
+    Returns:
+        Process exit code: ``0`` on normal exit, or ``2`` if the target HTML
+        file does not exist.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("html", type=Path)
     parser.add_argument("--title", default="ShellArc 2027 - Web")

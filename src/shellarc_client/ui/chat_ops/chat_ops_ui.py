@@ -17,8 +17,14 @@ from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi
 from shellarc_client.style.widgets import muted_label
 
 def pivot_property_names() -> tuple[str, str]:
-    """(property name, type name) of the property whose value is the channel_pivot of a channel:
-    chat_ops.pivot_property in client_config.json. ("", "") when it is not set."""
+    """Return the configured pivot property name and type name for chat channels.
+
+    Reads ``chat_ops.pivot_property`` from ``client_config.json``, which
+    identifies the property whose value serves as a channel's ``channel_pivot``.
+
+    Returns:
+        A ``(property_name, type_name)`` tuple, or ``("", "")`` when not set.
+    """
     prop = ReadClientConfig.get_config_item("chat_ops", "pivot_property")
     return (str(prop[0]), str(prop[1])) if prop else ("", "")
 
@@ -60,6 +66,15 @@ class ChatGraphPanel(QWidget):
         return -1
 
     def set_pivot(self, pivot: str):
+        """Update the graph panel for the given channel pivot value.
+
+        Refreshes available pivot values and metanodes, updates the panel title,
+        switches to or creates the ``MSKDN_NodeScene`` for ``pivot``, and
+        enables the graph view only when the pivot exists in the data.
+
+        Args:
+            pivot: Pivot value identifying the active channel cut.
+        """
         graph = self.graph
         index = -1
         with QSignalBlocker(graph.pivot_value_combo):
@@ -93,15 +108,28 @@ class ChatTaskChips(TaskOpsUi):
         self.pivot = ""
 
     def set_pivot(self, pivot: str):
+        """Set the active channel pivot and rebuild chips if visible.
+
+        Args:
+            pivot: Pivot value identifying the active channel cut.
+        """
         self.pivot = pivot
         if self.isVisible():
             self.build_ui()
 
     def showEvent(self, event):
+        """Rebuild the chip list when the widget becomes visible.
+
+        Ensures tracking file changes made in the Task tab are reflected.
+
+        Args:
+            event: Qt show event.
+        """
         super().showEvent(event)
         self.build_ui()     # the files may have been changed in the Task tab
 
     def build_ui(self):
+        """Rebuild the scrollable list of task chips for the current pivot."""
         self._clear_layout(self.lo)
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)

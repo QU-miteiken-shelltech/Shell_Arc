@@ -189,7 +189,17 @@ class TableOpsUi(QWidget):
             self.table_capture_status_label.setText(current_status_text)
 
     def change_row_num(self, new_val):
+        """Update the number of rows in the underlying table view.
+
+        Args:
+            new_val: New row count to apply to the table view.
+        """
         self.msk_table_view.change_row_num(new_num=new_val)
 
     def change_col_num(self, new_val):
+        """Update the number of columns in the underlying table view.
+
+        Args:
+            new_val: New column count to apply to the table view.
+        """
         self.msk_table_view.change_col_num(new_num=new_val)

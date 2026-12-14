@@ -37,11 +37,28 @@ class DccInfo:
 
 
 def extract_version_from_path(path_str: str) -> str:
+    """Extract the last version-like token from a filesystem path string.
+
+    Args:
+        path_str: Path string to inspect for version numbers.
+
+    Returns:
+        The last matched version string, or an empty string if none is found.
+    """
     matches = re.findall(r"(?:UE_|v)?(\d+(?:\.\d+)+(?:[a-zA-Z]\d+)?|\d{4}(?:\.\d+)?)", path_str)
     return matches[-1] if matches else ""
 
 
 def get_binary_version(exe_path: str, current_os: str) -> str:
+    """Retrieve the product or bundle version string of an executable.
+
+    Args:
+        exe_path: Path to the executable or macOS ``.app`` bundle.
+        current_os: Platform name (e.g., ``"Darwin"`` or ``"Windows"``).
+
+    Returns:
+        The detected version string, or an empty string if unavailable.
+    """
     p = Path(exe_path)
     try:
         if current_os == "Darwin" and p.suffix == ".app":
@@ -66,6 +83,15 @@ def get_binary_version(exe_path: str, current_os: str) -> str:
 
 
 def resolve_macos_app_executable(app_path: str) -> str:
+    """Resolve the inner binary path of a macOS ``.app`` bundle.
+
+    Args:
+        app_path: Path to an application bundle or regular executable.
+
+    Returns:
+        Path to ``Contents/MacOS/<CFBundleExecutable>`` if ``app_path`` is a valid
+        ``.app`` bundle whose executable exists; otherwise ``app_path`` unchanged.
+    """
     p = Path(app_path)
     if p.suffix != ".app":
         return app_path
@@ -85,6 +111,13 @@ def resolve_macos_app_executable(app_path: str) -> str:
 
 
 def get_custom_epic_unreal_paths() -> list[str]:
+    """Discover Unreal Engine executables registered by the Epic Games Launcher.
+
+    Returns:
+        List of existing Unreal Editor executable or ``.app`` paths found in
+        ``LauncherInstalled.dat`` on Windows or macOS, or an empty list on other
+        platforms or if unreadable.
+    """
     paths = []
     system = platform.system()
     if system == "Windows":
@@ -114,6 +147,12 @@ def get_custom_epic_unreal_paths() -> list[str]:
 
 
 def get_custom_unity_paths() -> list[str]:
+    """Discover Unity Editor installations in Unity Hub's secondary install path.
+
+    Returns:
+        List of matching Unity Editor executable or ``.app`` paths, or an empty
+        list if no secondary install configuration is found.
+    """
     paths = []
     system = platform.system()
     if system == "Windows":
@@ -139,6 +178,20 @@ def get_custom_unity_paths() -> list[str]:
 
 
 def normalize_tool_spec(raw_spec) -> dict:
+    """Normalize a raw tool configuration entry into a canonical dictionary.
+
+    Args:
+        raw_spec: Tool specification from config (``None``, a version scalar, or
+            a configuration mapping).
+
+    Returns:
+        Dictionary containing ``"version"``, ``"strict"``, ``"override_paths"``,
+        and ``"launch"`` keys.
+
+    Raises:
+        ValueError: If ``raw_spec`` is not ``None``, ``str``, ``int``, ``float``,
+            or ``dict``.
+    """
     if raw_spec is None:
         return {"version": None, "strict": False, "override_paths": None, "launch": {}}
     if isinstance(raw_spec, (str, int, float)):
@@ -156,6 +209,16 @@ def normalize_tool_spec(raw_spec) -> dict:
 
 
 def extract_override_patterns(override_paths, current_os: str) -> list[str]:
+    """Extract path glob patterns for the target OS from an override config.
+
+    Args:
+        override_paths: Either a list of glob patterns shared across platforms or
+            a mapping from OS name to a list of patterns.
+        current_os: Current platform name as returned by ``platform.system()``.
+
+    Returns:
+        List of glob pattern strings for ``current_os``.
+    """
     if isinstance(override_paths, list):
         return override_paths
     if isinstance(override_paths, dict):
@@ -164,6 +227,16 @@ def extract_override_patterns(override_paths, current_os: str) -> list[str]:
 
 
 def version_matches(detected_ver: str, target_ver: str) -> bool:
+    """Check whether a detected version string satisfies a target version prefix.
+
+    Args:
+        detected_ver: Version string detected for a binary.
+        target_ver: Requested version string or prefix.
+
+    Returns:
+        ``True`` if both strings are non-empty and ``detected_ver`` equals or
+        starts with ``target_ver``, ``False`` otherwise.
+    """
     if not detected_ver or not target_ver:
         return False
     return (
@@ -174,7 +247,19 @@ def version_matches(detected_ver: str, target_ver: str) -> bool:
 
 
 def resolve_config_path(value: str, base_dir: Path) -> str:
-    """A value starting with "./" or "../" is a path relative to the folder of dcc_config.json."""
+    """Resolve a path relative to the ``dcc_config.json`` folder when prefixed.
+
+    A value starting with ``"./"``, ``"../"``, ``".\\"``, or ``"..\\"`` is
+    resolved relative to ``base_dir``.
+
+    Args:
+        value: Raw path or argument string from configuration.
+        base_dir: Directory containing ``dcc_config.json``.
+
+    Returns:
+        Normalized resolved path if ``value`` has a relative dot prefix,
+        otherwise ``value`` unchanged.
+    """
     if value.startswith(("./", "../", ".\\", "..\\")):
         return os.path.normpath(os.path.join(base_dir, value))
     return value
@@ -183,6 +268,21 @@ def resolve_config_path(value: str, base_dir: Path) -> str:
 def build_launch_plan(
     selected: DetectedBinary | None, launch_cfg: dict, current_os: str, base_dir: Path
 ) -> LaunchPlan | None:
+    """Construct a launch plan with resolved arguments, environment, and cwd.
+
+    Args:
+        selected: Selected binary metadata, or ``None`` if no binary was chosen.
+        launch_cfg: Launch configuration dict supporting ``"args"``, ``"env"``,
+            and ``"cwd"`` entries with ``{exe}``, ``{app}``, ``{version}``,
+            ``{pathsep}``, and ``{<ENV_VAR>}`` placeholders.
+        current_os: Current platform name as returned by ``platform.system()``.
+        base_dir: Directory containing ``dcc_config.json`` for resolving relative
+            paths.
+
+    Returns:
+        A populated ``LaunchPlan`` instance, or ``None`` if ``selected`` is
+        ``None``.
+    """
     if not selected:
         return None
 
@@ -246,6 +346,14 @@ def _resolve_cwd(cwd: str | None, base_dir: Path) -> str | None:
 
 
 def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
+    """Discover, match, and prepare launch plans for all tools in a config file.
+
+    Args:
+        config_path: Path to the ``dcc_config.json`` configuration file.
+
+    Returns:
+        Mapping from canonical tool name to its resolved ``DccInfo`` record.
+    """
     current_os = platform.system()
     base_dir = Path(config_path).absolute().parent
     with open(config_path, "r", encoding="utf-8") as f:
@@ -341,8 +449,18 @@ def resolve_tools(config_path: str | Path) -> dict[str, DccInfo]:
 
 
 def set_override_path(config_path: str | Path, tool_name: str, exec_path: str) -> None:
-    """Write the executable of one tool, for the current OS, to dcc_config.json.
-    A file inside the config folder is written as a "./" path, any other as it is."""
+    """Write the executable of one tool for the current OS to ``dcc_config.json``.
+
+    A file inside the config folder is stored as a ``"./"`` relative path, while
+    any other path is stored as an absolute glob-escaped path. Existing
+    list-based overrides are expanded per OS so other platforms retain theirs.
+
+    Args:
+        config_path: Path to ``dcc_config.json``.
+        tool_name: Tool key name (matched case-insensitively against existing
+            entries).
+        exec_path: Path to the executable to record for the current OS.
+    """
     config_path = Path(config_path).absolute()
     with open(config_path, "r", encoding="utf-8") as f:
         config = json.load(f)
@@ -375,6 +493,15 @@ def set_override_path(config_path: str | Path, tool_name: str, exec_path: str) -
 
 
 def launch_tool(launch_plan: LaunchPlan) -> subprocess.Popen:
+    """Spawn a subprocess according to a prepared launch plan.
+
+    Args:
+        launch_plan: Launch plan specifying arguments, extra environment
+            variables, and working directory.
+
+    Returns:
+        The running ``subprocess.Popen`` process handle.
+    """
     merged_env = os.environ.copy()
     merged_env.update(launch_plan.env)
 

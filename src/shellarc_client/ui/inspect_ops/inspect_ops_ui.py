@@ -99,7 +99,19 @@ def _parse_unknown(raw: bytes, _off: bytes | None) -> list[list[str]]:
 
 
 def decode_msk_file(path: Path) -> str:
-    """Readable text of one MSK binary file: elements split by a space, items by a line break."""
+    """Decode an MSK binary file into readable text.
+
+    Elements within each record are separated by a space and items are
+    separated by a line break. Falls back to a plain 16-byte hex layout if
+    the binary layout raises a parsing error, and truncates output beyond
+    ``MAX_LINES`` with a notice.
+
+    Args:
+        path: Path to the MSK binary file to decode.
+
+    Returns:
+        Formatted text representation of the file contents.
+    """
     raw = path.read_bytes()
     name = path.name
     off_path = path.with_name(name + "_offset")
@@ -129,8 +141,18 @@ CONTAINER_PREFIX = ".msk_container_"
 
 
 def interpret_container(field_name: str) -> str:
-    """Container file read through the MSK objects: '<container id> <property name> <address value>'.
-    A null address (absent value) is shown as 'null'."""
+    """Interpret a container file through MSK objects into readable lines.
+
+    Formats each entry as ``'<container id> <property name> <address value>'``,
+    showing an absent (null) address value as ``'null'``. Output is capped at
+    ``MAX_LINES`` entries with a notice appended if truncated.
+
+    Args:
+        field_name: Name of the field whose container collection is inspected.
+
+    Returns:
+        Newline-separated string of interpreted container entries.
+    """
     from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 
     coll = MSK_ContainerCollection(field_name)
@@ -145,6 +167,14 @@ def interpret_container(field_name: str) -> str:
 
 
 def list_msk_files(space_dir: Path) -> list[Path]:
+    """List all MSK binary files in the given workspace directory.
+
+    Args:
+        space_dir: Directory containing ``.msk_*`` binary files.
+
+    Returns:
+        Sorted list of matching file paths.
+    """
     return sorted(p for p in space_dir.glob(".msk_*") if p.is_file())
 
 

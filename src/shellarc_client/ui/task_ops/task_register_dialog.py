@@ -162,6 +162,11 @@ class RegisterTaskDialog(QDialog):
         self.setLayout(self.dialog_lo)
 
     def childEvent(self, event):
+        """Close the dialog automatically when the last ``RegisterFileItem`` is removed.
+
+        Args:
+            event: Child widget change event passed by Qt.
+        """
         super().childEvent(event)
         if event.type() == QEvent.Type.ChildRemoved:
             if isinstance(event.child(), RegisterFileItem):
@@ -181,5 +186,10 @@ class RegisterTaskDialog(QDialog):
             self.accept()
 
     def closeEvent(self, arg__1):
+        """Persist remaining detected items without calling accept before closing.
+
+        Args:
+            arg__1: Close event passed by Qt.
+        """
         self._close_dialog(do_accept=False)
         return super().closeEvent(arg__1)

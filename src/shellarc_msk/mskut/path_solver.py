@@ -14,6 +14,11 @@ class MSKUT_PathSolver:
 
     @classmethod
     def set_root(cls, root: str | Path) -> None:
+        """Set the class-level MSK data root directory.
+
+        Args:
+            root: Directory path to expand, resolve, and store as `cls.root`.
+        """
         cls.root = Path(root).expanduser().resolve()
 
     def __init__(self):
@@ -28,6 +33,14 @@ class MSKUT_PathSolver:
         self.root_dir = Path(env_root).expanduser().resolve()
 
     def mskfs_path(self, *args) -> Path:
+        """Build a path relative to `self.root_dir`.
+
+        Args:
+            *args: Path segments joined beneath `self.root_dir`.
+
+        Returns:
+            Resolved `Path` under `self.root_dir`.
+        """
         return self.root_dir / "/".join(list(args))
 
     @property
@@ -81,4 +94,12 @@ class MSKUT_PathSolver:
         return dcc_root_dir
 
     def mskfs_ref(self, ref: str) -> Path:
+        """Placeholder stub for resolving an MSK reference path.
+
+        Args:
+            ref: Reference identifier to resolve.
+
+        Returns:
+            Currently `None` (unimplemented stub).
+        """
         return

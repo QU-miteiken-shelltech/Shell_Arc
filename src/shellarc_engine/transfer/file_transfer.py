@@ -14,6 +14,16 @@ class FileTransfer(TransferBase):
                     r2_key_prefix: RemoteKeyPrefix,
                     r2_filename: str,
                     ) -> str:
+        """Upload a local file to remote R2 storage via presigned URL.
+
+        Args:
+            local_file_path: Path to the local file to upload.
+            r2_key_prefix: Remote object key prefix.
+            r2_filename: Remote filename appended to ``r2_key_prefix``.
+
+        Returns:
+            The resulting remote object key confirmed by ``/upload/complete``.
+        """
         if isinstance(local_file_path, str):
             local_file_path = Path(local_file_path)
         content_type = mimetypes.guess_type(local_file_path.name)[0] or "appliction/octet-stream"
@@ -54,6 +64,21 @@ class FileTransfer(TransferBase):
                       r2_filename: str,
                       local_destination_path: Path | str
                       ) -> Path:
+        """Download a file from remote R2 storage via presigned URL.
+
+        Args:
+            r2_key_prefix: Remote object key prefix.
+            r2_filename: Remote filename appended to ``r2_key_prefix``.
+            local_destination_path: Local file path where the downloaded bytes
+                are written.
+
+        Returns:
+            ``Path`` to the downloaded local file.
+
+        Raises:
+            ValueError: If ``local_destination_path`` points to an existing
+                directory.
+        """
         if isinstance(local_destination_path, str):
             local_destination_path = Path(local_destination_path)
         if local_destination_path.is_dir():

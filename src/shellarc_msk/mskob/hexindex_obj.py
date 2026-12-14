@@ -46,11 +46,27 @@ class MSK_HexIndex(str):
         return self
 
     def to_bytes(self):
+        """Convert this hexadecimal index into its 16-byte binary representation.
+
+        Returns:
+            16-byte `bytes` representation decoded from the hex digits after `'0x'`.
+        """
         bytes_rep = bytes.fromhex(self[2:])
         return bytes_rep
 
     @classmethod
     def from_bytes(cls, raw: bytes):
+        """Construct an `MSK_HexIndex` from a 16-byte raw binary value.
+
+        Args:
+            raw: Exactly 16 raw bytes representing a 128-bit index.
+
+        Returns:
+            A new `MSK_HexIndex` formatted as `'0x'` followed by 32 hex digits.
+
+        Raises:
+            MSKObject_FormatError: If `len(raw) != 16`.
+        """
         if len(raw) != 16:
             raise MSKObject_FormatError(
                 msg="MSK_HexIndex.from_bytes needs exactly 16 bytes"

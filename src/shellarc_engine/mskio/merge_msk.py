@@ -7,6 +7,18 @@ from shellarc_msk.mskdf import msk_merge
 CONTAINER_CHUNK_SIZE = 48
 
 def resolve_previous_checked(field_name: str) -> int:
+    """Resolve the validated previously checked byte offset for a field.
+
+    Reads the ``msk_merge`` record for ``field_name`` from ``client_config.json``
+    and validates its timestamp and chunk-aligned ``checked_length``.
+
+    Args:
+        field_name: Name of the MSK field being merged or pulled.
+
+    Returns:
+        Validated ``checked_length`` byte offset, or ``0`` if no valid record
+        exists.
+    """
     record = ReadClientConfig.get_config_item("msk_merge", field_name)
     if not isinstance(record, dict) or not record:
         return 0
@@ -25,6 +37,21 @@ def merge_container_coll(field_name: str,
                          incoming_address_bin: bytearray,
                          incoming_address_offset_bin: bytearray
                          ) -> int:
+    """Merge incoming container and address binaries into a local field.
+
+    Resolves ``previous_checked`` from ``client_config.json`` and, on success,
+    records the merge timestamp and the resulting local container length in
+    ``client_config.json``.
+
+    Args:
+        field_name: Name of the target MSK field.
+        incoming_container_bin: Raw incoming container table bytes.
+        incoming_address_bin: Raw incoming address table bytes.
+        incoming_address_offset_bin: Raw incoming address offset table bytes.
+
+    Returns:
+        Result status code returned by ``msk_merge.merge_container_coll``.
+    """
     # Decides previous_checked from client_config.json, and on success records
     # the merge datetime and the merged container length there.
     previous_checked = resolve_previous_checked(field_name)
@@ -53,6 +80,28 @@ def pull_container_coll(field_name: str,
                         incoming_address_bin: bytearray,
                         incoming_address_offset_bin: bytearray
                         ) -> int:
+    """Pull remote container and address binaries into a local field.
+
+    Resolves ``previous_checked`` from ``client_config.json``, runs
+    ``msk_merge.pull_container_coll``, and records the pull timestamp and the
+    downloaded remote container length (``len(incoming_container_bin)``) in
+    ``client_config.json``. Storing the remote length rather than the local
+    post-pull length prevents ``previous_checked`` from running past the remote
+    if uploading the extra local rows fails or does not occur.
+
+    After this call, ``MSKUT_OnRamTmpData`` holds the address tables to upload
+    (remote rows plus rows only present locally); the caller is responsible for
+    uploading them and clearing ``MSKUT_OnRamTmpData.clear_all()``.
+
+    Args:
+        field_name: Name of the target MSK field.
+        incoming_container_bin: Raw remote container table bytes as downloaded.
+        incoming_address_bin: Raw remote address table bytes.
+        incoming_address_offset_bin: Raw remote address offset table bytes.
+
+    Returns:
+        Result status code returned by ``msk_merge.pull_container_coll``.
+    """
     # Decides previous_checked from client_config.json, runs msk_merge.pull_container_coll,
     # and on success records the pull datetime and the checked length there.
     # The checked length is the length of THEIRS (the remote container as downloaded): after the

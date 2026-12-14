@@ -163,11 +163,23 @@ class CliGuiToolDialog(QDialog):
         return cmd_args
 
     def composed_cmd(self):
+        """Build and return the CLI command arguments from the dialog inputs.
+
+        Returns:
+            List of command-line tokens starting with the root command
+            followed by flags and values entered in the dialog.
+        """
         cmd_args = self._build_command_args()
         return cmd_args
           
 
 def podman_is_running() -> bool:
+    """Check whether the Podman CLI is installed and its daemon/machine is running.
+
+    Returns:
+        True if ``podman`` is on PATH and ``podman ps -q`` succeeds within the
+        timeout; False otherwise.
+    """
     if shutil.which("podman") is None:
         return False
     try:    # "ps" fails when the Podman machine is not running

@@ -92,6 +92,7 @@ class GraphOpsUi(QWidget):
             )
 
     def switch_pivot_property(self):
+        """Reload pivot value choices for the currently selected pivot property."""
         pivot_property : MSK_Property = self.pivot_property_combo.currentData()
         self.pivot_property = pivot_property
         entities = read_msk.get_entities_by_property(
@@ -109,6 +110,7 @@ class GraphOpsUi(QWidget):
             )
 
     def switch_pivot_value(self):
+        """Rebuild ``available_metanodes`` matching the selected pivot property and value."""
         pivot_property : MSK_Property = self.pivot_property_combo.currentData()
         pivot_value_entity = self.pivot_value_combo.currentData()
         self.available_metanodes: list[MSKDN_Metanode] = [
@@ -122,6 +124,7 @@ class GraphOpsUi(QWidget):
         ]
 
     def switch_display_property(self):
+        """Set each available metanode's primary node to the selected display property."""
         if not hasattr(self, "available_metanodes") or not self.available_metanodes:
             print("available_metanodes not created")
             return

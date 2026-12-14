@@ -69,6 +69,12 @@ def _palette(c: dict[str, str]) -> QPalette:
 
 
 def apply_theme(app: QApplication, dark: bool=True) -> None:
+    """Apply the Fusion style, palette, and QSS stylesheet to the application.
+
+    Args:
+        app: Qt application instance to style.
+        dark: Whether to apply the dark theme; uses the light theme if False.
+    """
     app.setStyle("Fusion")      # looks the same on macOS, Windows and Linux
     # also for what the OS draws, e.g. the title bar
     app.styleHints().setColorScheme(Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light)

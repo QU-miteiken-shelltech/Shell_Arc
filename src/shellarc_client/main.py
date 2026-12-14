@@ -16,6 +16,13 @@ from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 
 def main():
+    """Launch the ShellArc client application.
+
+    Parses CLI options, initializes Qt theming and translations, ensures the
+    MSK root directory is configured, registers a debug-mode backup recovery
+    hook if applicable, displays the splash screen, and enters the Qt event
+    loop.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("-c", "--clean", action="store_true", help="Clean start")
     parser.add_argument("-i", "--inspect", action="store_true", help="Inspector mode")
@@ -61,6 +68,15 @@ def main():
     sys.exit(app.exec())
 
 def recover_space(root: Path):
+    """Interactively restore the ``msk`` directory from its backup copy.
+
+    Prompts on standard input to confirm restoring ``root / "msk_1"`` back to
+    ``root / "msk"`` and removes the backup directory if confirmed.
+
+    Args:
+        root: Root workspace directory containing the ``msk`` and ``msk_1``
+            directories.
+    """
     backup = root / "msk_1"
     confirmation = str(input(f"Recover from backup dir ({backup})?"))
     if confirmation in ["Y", "y"]:

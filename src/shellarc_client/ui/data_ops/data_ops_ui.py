@@ -174,17 +174,34 @@ class DataOpsUi(QWidget):
 
     # ------------------------------------------------------------------ view helpers (no store access)
     def set_field_choices(self, names):
+        """Replace the items in the field selector combo box.
+
+        Signals are blocked during the update so changing items does not emit
+        selection-change callbacks.
+
+        Args:
+            names: Sequence of field names to display in ``field_combo``.
+        """
         self.field_combo.blockSignals(True)
         self.field_combo.clear()
         self.field_combo.addItems(names)
         self.field_combo.blockSignals(False)
 
     def set_type_choices(self, names):
+        """Replace the items in the property type selector combo box.
+
+        Args:
+            names: Sequence of type names to display in ``property_type_combo``.
+        """
         self.property_type_combo.clear()
         self.property_type_combo.addItems(names)
 
     def set_field_definition(self, defs):
-        """defs: list of (property name, type name)"""
+        """Populate the field definition table with property and type pairs.
+
+        Args:
+            defs: Sequence of ``(property_name, type_name)`` tuples to display.
+        """
         self.field_def_table.setRowCount(len(defs))
         for r, (prop, typ) in enumerate(defs):
             self._set_field_def_row(r, prop, typ)
@@ -198,7 +215,17 @@ class DataOpsUi(QWidget):
         self.field_def_table.setItem(row, 2, QTableWidgetItem(init_text))
 
     def set_table(self, columns, rows):
-        """columns: property column labels; rows: list of (container id, [cell texts])."""
+        """Populate the container table with property columns and container rows.
+
+        Blocks table signals while populating so ``_on_cell_changed`` is not
+        triggered, makes the container ID column read-only, and resizes columns
+        to fit their contents.
+
+        Args:
+            columns: Sequence of property column header labels.
+            rows: Sequence of ``(container_id, cell_texts)`` tuples where
+                ``cell_texts`` aligns with ``columns``.
+        """
         t = self.container_table
         t.blockSignals(True)       # filling the table must not fire on_cell_changed
         t.clear()
@@ -216,6 +243,7 @@ class DataOpsUi(QWidget):
 
     # ------------------------------------------------------------------ callbacks (print only)
     def browse_folder(self):
+        """Handle folder-browsing requests (currently logs a placeholder message)."""
         print("browse_folder")
 
     def _check_folder(self):

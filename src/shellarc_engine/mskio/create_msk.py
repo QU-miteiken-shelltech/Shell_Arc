@@ -13,6 +13,11 @@ from shellarc_msk.mskdn.hypergraph import MSKDN_Hypergraph
 from shellarc_msk.mskdn.abstract_edge import MSKDN_AbstEdge
 
 def create_field(new_field_name: str):
+    """Create a new MSK field.
+
+    Args:
+        new_field_name: Name of the field to create.
+    """
     field = MSK_Field(
         field_name=new_field_name,
         allow_make=True
@@ -22,6 +27,13 @@ def add_field_def(field_name: str,
                   new_type: MSK_Type, 
                   new_property: MSK_Property
                   ):
+    """Register a property and type definition on an existing MSK field.
+
+    Args:
+        field_name: Target MSK field name.
+        new_type: Type definition to associate with the property.
+        new_property: Property definition to add to the field.
+    """
     MSK_Field(
         field_name=field_name,
     ).def_field(
@@ -32,6 +44,15 @@ def add_field_def(field_name: str,
 def create_type(type_name: str,
                 type_literals: Optional[list[str]]=None
                 ) -> MSK_Type:
+    """Create and return an MSK type object.
+
+    Args:
+        type_name: Name of the type to create.
+        type_literals: Optional list of allowed literal values for the type.
+
+    Returns:
+        The created ``MSK_Type`` instance.
+    """
     new_type = MSK_Type(
         type_name=type_name,
         type_literals=type_literals,
@@ -42,6 +63,15 @@ def create_type(type_name: str,
 def create_property(prop_type: MSK_Type,
                     prop_name: str
                     ) -> MSK_Property:
+    """Create and return an MSK property object.
+
+    Args:
+        prop_type: ``MSK_Type`` defining the property's value type.
+        prop_name: Name of the property to create.
+
+    Returns:
+        The created ``MSK_Property`` instance.
+    """
     new_property = MSK_Property(
         prop_type=prop_type,
         prop_name=prop_name,
@@ -55,6 +85,15 @@ def create_entity(field_name: str,
                   adress: MSK_Address,
                   is_override: bool
                   ):
+    """Write an entity onto a specific container in an MSK field.
+
+    Args:
+        field_name: Target MSK field name.
+        container_index: Hex index identifying the target container.
+        prop: Property under which to store the value.
+        adress: Address value to write.
+        is_override: Whether to overwrite an existing entity for ``prop``.
+    """
     coll = MSK_ContainerCollection(field_name=field_name)
     coll.write_entity(
         container_index=container_index,
@@ -67,6 +106,18 @@ def create_by_filter(field_name: str,
                      conditions: list[tuple[MSK_Property, MSK_Address]],
                      is_override: bool
                      ):
+    """Find or create a unique container matching conditions and write entities.
+
+    Args:
+        field_name: Target MSK field name.
+        conditions: Sequence of ``(property, address)`` pairs used both to match
+            (or create) the target container and to write entity values.
+        is_override: Whether to overwrite existing entity values on the
+            container.
+
+    Raises:
+        ValueError: If more than one container matches ``conditions``.
+    """
     coll = MSK_ContainerCollection(field_name=field_name)
     containers = coll.filter_container(
         conditions=conditions,

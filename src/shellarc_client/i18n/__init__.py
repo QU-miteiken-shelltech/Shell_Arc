@@ -14,8 +14,20 @@ I18N_DIR = Path(__file__).resolve().parent
 
 
 def install_translators(app: QApplication, language: str | None = None) -> QLocale:
-    """Translate into `language` (e.g. "ja"), or into the language of the OS.
-    Call before any widget is made. Without a translation the English texts are shown."""
+    """Install Qt and application translators onto the application.
+
+    Translates into ``language`` (e.g., "ja"), or into the language of the OS
+    when omitted. Must be called before any widget is made; without a matching
+    translation, the English texts are shown.
+
+    Args:
+        app: Qt application instance to install the translators on.
+        language: Target language code (e.g., "ja"), or None to use the system
+            locale.
+
+    Returns:
+        The resolved QLocale set as the default locale.
+    """
     locale = QLocale(language) if language else QLocale.system()
     QLocale.setDefault(locale)
     qt_dir = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)

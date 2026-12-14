@@ -42,10 +42,21 @@ class MSK_ContainerCollection:
             yield chunk
 
     def entities_iter(self):
+        """Iterate over all entities stored in this collection.
+
+        Yields:
+            `MSK_Entity` objects decoded sequentially from 48-byte chunks.
+        """
         for chunk in self._chunks_iter():
             yield MSK_Entity(entity_chunk=chunk)
 
     def container_iter(self):
+        """Iterate over unique containers in this collection.
+
+        Returns:
+            A generator yielding one `MSK_Container` per distinct 16-byte
+            container ID in order of first appearance.
+        """
         from shellarc_msk.mskob.container_obj import MSK_Container
 
         rows_by_id: dict[bytes, list[int]] = {}
@@ -118,6 +129,19 @@ class MSK_ContainerCollection:
                          max_count: int=1,
                          do_make: bool=False
                          ) -> list[MSK_Container]:
+        """Filter containers that satisfy all `(property, address)` conditions.
+
+        Args:
+            conditions: List of `(MSK_Property, MSK_Address)` pairs that every
+                matched container must contain.
+            max_count: Maximum number of matching containers to return. Defaults to `1`.
+            do_make: If `True` and no containers match, return a single newly
+                allocated `MSK_Container`. Defaults to `False`.
+
+        Returns:
+            List of matching `MSK_Container` objects, or a single newly created
+            `MSK_Container` when none match and `do_make` is `True`.
+        """
         # local import: container_obj imports this module (circular)
         from shellarc_msk.mskob.container_obj import MSK_Container
 
@@ -170,6 +194,14 @@ class MSK_ContainerCollection:
     def request_container(self,
                           container_index: MSK_HexIndex
                           ) -> MSK_Container:
+        """Load a container by its `MSK_HexIndex` from this collection.
+
+        Args:
+            container_index: 128-bit index of the requested container.
+
+        Returns:
+            The `MSK_Container` corresponding to `container_index`.
+        """
         from shellarc_msk.mskob.container_obj import MSK_Container
         return MSK_Container(
             field_name=self.field_name,
@@ -216,6 +248,33 @@ class MSK_ContainerCollection:
                      is_absolute_step: bool=False,
                      do_override: bool=False
                      ) -> MSK_Entity:
+        """Write a new entity or update an existing entity in the collection.
+
+        Args:
+            container_index: Target container's `MSK_HexIndex`.
+            prop: Property of the entity to write or step.
+            adress: Explicit `MSK_Address` to assign (mutually exclusive with
+                `proceed_step`).
+            proceed_step: Relative or absolute step within `prop.prop_type.type_literals`
+                (mutually exclusive with `adress`).
+            is_absolute_step: If `True`, treat `proceed_step` as an absolute
+                index in `type_literals`. Defaults to `False`.
+            do_override: If `True`, allow writing properties not registered in
+                the field definition. Defaults to `False`.
+
+        Returns:
+            The written or updated `MSK_Entity`, or `None` when `is_absolute_step`
+            is `True` and the existing literal index already equals `proceed_step`.
+
+        Raises:
+            MSKObject_QueryLogicError: If neither or both of `adress` and
+                `proceed_step` are given, if stepping a non-existent entity or a
+                type without literals, or if the target literal index is out of range.
+            MSKObject_ValidationError: If `(prop, prop.prop_type)` is not in the
+                field without `do_override`, if `prop.prop_type != adress.type`, or
+                if `adress` is absent from `prop.prop_type.type_literals`.
+            MSKObject_FormatError: If the constructed entity binary is not 48 bytes.
+        """
         return self._internal_write_entity(
             container_index=container_index,
             prop=prop,

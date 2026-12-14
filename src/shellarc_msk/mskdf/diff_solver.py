@@ -19,12 +19,35 @@ class MSKDF_DiffSolver:
         self.chunk_size = chunk_size
 
     def identity_diff(self) -> bool:
+        """Check whether `ours` and `theirs` are byte-for-byte identical.
+
+        Returns:
+            `True` if `self.ours` equals `self.theirs`, otherwise `False`.
+        """
         return self.ours == self.theirs
 
     def parallel_diff(
             self,
             ignore_exceeding: Optional[Literal["ours", "theirs", "both"]] = None
             ) -> list[tuple[bytes, bytes]]:
+        """Find differing fixed-size chunks up to `previous_checked`.
+
+        Args:
+            ignore_exceeding: Policy specifying which side is permitted to exceed
+                `self.previous_checked` (`"ours"`, `"theirs"`, `"both"`, or `None`).
+
+        Returns:
+            List of `(ours_chunk, theirs_chunk)` byte pairs for chunks within
+            `self.previous_checked` that differ.
+
+        Raises:
+            MSKDiff_NonComparableError: If `self.chunk_size` is `None`.
+            MSKDiff_SettingsContradictionError: If either buffer is shorter than
+                `self.previous_checked`, or if lengths differ and `ignore_exceeding`
+                forbids the exceeding side.
+            MSKObject_FormatError: If either buffer length is not a multiple of
+                `self.chunk_size`.
+        """
         if self.chunk_size is None:
             raise MSKDiff_NonComparableError(
                 msg="identical chunk size is required for parallel diff"
@@ -75,6 +98,29 @@ class MSKDF_DiffSolver:
             exceeding: Literal["ours", "theirs", "both"]="ours",
             conflict_solver: Optional[Callable]=None
             ) -> dict[Literal["ours", "theirs"], list[bytes]] | bytearray:
+        """Extract or resolve data appended past `previous_checked`.
+
+        Args:
+            exceeding: Which side may have bytes beyond `self.previous_checked`
+                (`"ours"`, `"theirs"`, or `"both"`). Defaults to `"ours"`.
+            conflict_solver: Callable taking `{"ours": list[bytes], "theirs": list[bytes]}`
+                to resolve chunks when both sides exceed `self.previous_checked`
+                and `self.chunk_size` is set.
+
+        Returns:
+            A chunk dictionary `{"ours": ..., "theirs": ...}` (or `conflict_solver`
+            result) when `self.chunk_size` is set or neither side exceeds
+            `self.previous_checked`; otherwise a `bytearray` slice (or concatenated
+            excess slices when both sides exceed) when `self.chunk_size` is `None`.
+
+        Raises:
+            MSKDiff_InsufficientConfigError: If `exceeding == "both"` and
+                `conflict_solver` is `None`.
+            MSKDiff_SettingsContradictionError: If either buffer is shorter than
+                `self.previous_checked`, if an unexpected side exceeds
+                `self.previous_checked`, or if `self.chunk_size` is set and either
+                buffer length is not a multiple of `self.chunk_size`.
+        """
         if exceeding == "both" and conflict_solver is None:
             raise MSKDiff_InsufficientConfigError(
                 msg="A callable conflict solver method is needed to solver multiple exceeding pairs"

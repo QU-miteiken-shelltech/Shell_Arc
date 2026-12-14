@@ -24,6 +24,17 @@ class BuildHeader:
                      max_count: Optional[int]=None,
                      do_sort_by_num: bool=True
                      ) -> list[MSK_Entity]:
+        """Collect unique non-``None`` entities for a header key property.
+
+        Args:
+            key_property: Property whose entity values form the header labels.
+            max_count: Optional maximum number of header entities to return.
+            do_sort_by_num: Whether to sort entities numerically when a single
+                number is present rather than lexicographically.
+
+        Returns:
+            List of header ``MSK_Entity`` values.
+        """
         iterator = read_msk.get_entities_by_property(
             target_field_name=self.field_name,
             requested_property=key_property,
@@ -41,6 +52,23 @@ class BuildHeader:
                      step: int,
                      iterator: list[MSK_Entity]
                      ) -> int:
+        """Write header cells into ``self.table`` along a row or column.
+
+        Populates row ``header_pos`` when ``self.is_vertical`` is ``True``, or
+        column ``header_pos`` when ``False``, expanding the grid if needed and
+        recording ``header_pos`` in ``self.header_pos``.
+
+        Args:
+            header_pos: Row index (vertical) or column index (horizontal) at
+                which to place the header.
+            start_pos: Starting column or row index for the first header item.
+            step: Stride between consecutive header cells.
+            iterator: Ordered list of ``MSK_Entity`` values to write.
+
+        Returns:
+            The next available position index after the written header items
+            (``writing_pos + step``).
+        """
         writing_pos = start_pos
         if self.is_vertical:
             current_col_num = self.table.column_count()

@@ -40,6 +40,7 @@ class MSKUT_OnRamTmpData:
 
     @classmethod
     def clear_all(cls) -> None:
+        """Reset all temporary in-memory binary tables and index mappings."""
         cls.adress_bin = None
         cls.adress_offset_bin = None
         cls.field_bin = None
@@ -57,6 +58,19 @@ class MSKUT_OnRamMmap:
 
     @classmethod
     def register(cls, field_name: str, filepath: str):
+        """Register a memory-mapped view of a container binary file for `field_name`.
+
+        Stores an empty `b""` placeholder when the target file has zero length,
+        and registers `cls._close_all` with `atexit` on the first registration.
+
+        Args:
+            field_name: Name of the field whose container binary is being mapped.
+            filepath: Filesystem path to the container binary file.
+
+        Raises:
+            Exception: Re-raises any error encountered while inspecting, opening,
+                or memory-mapping `filepath`.
+        """
         if cls.container_bins is None:
             cls.container_bins = {}
             atexit.register(cls._close_all)

@@ -70,6 +70,7 @@ class InlineExpressionExecutorMixin(_MixinBase):
             print(working_expression)
 
     def set_base(self):
+        """Apply the default QLabel stylesheet using ``self.base_color``."""
         self.setStyleSheet(
             "QLabel {"
             f"   background-color: {self.base_color};"
@@ -80,22 +81,47 @@ class InlineExpressionExecutorMixin(_MixinBase):
         )
 
     def set_color(self, hex_code: str):
+        """Set the background color via stylesheet.
+
+        Args:
+            hex_code: CSS color string (for example, a hex color code).
+        """
         self.setStyleSheet(
             f"background-color: {hex_code};"
         )
 
     def set_fontcolor(self, hex_code: str):
+        """Set the foreground text color via stylesheet.
+
+        Args:
+            hex_code: CSS color string (for example, a hex color code).
+        """
         self.setStyleSheet(
             f"color: {hex_code};"
         )
 
     def set_text(self, text: str):
+        """Set the displayed text on the widget.
+
+        Args:
+            text: Text string to display.
+        """
         self.setText(text)
 
     def set_fontsize(self, fontsize: int):
+        """Set the font size in pixels via stylesheet.
+
+        Args:
+            fontsize: Font size in pixels.
+        """
         self.setStyleSheet(f"font-size: {fontsize}px;")
 
     def set_padding(self, fontsize: int):
+        """Set the widget padding in pixels via stylesheet.
+
+        Args:
+            fontsize: Padding size in pixels.
+        """
         self.setStyleSheet(f"padding: {fontsize}px;")
 
 
@@ -113,9 +139,22 @@ class CompletionPlainTextEdit(QPlainTextEdit):
         self._completer: Optional[QCompleter] = None
 
     def set_completer(self, completer: QCompleter) -> None:
+        """Attach a completer whose popup keys should be intercepted.
+
+        Args:
+            completer: Completer instance associated with this editor.
+        """
         self._completer = completer
 
     def keyPressEvent(self, event: QKeyEvent):
+        """Defer navigation/confirmation keys to an active completer popup.
+
+        Ignores Return, Enter, Tab, Backtab, and Escape when the completer popup
+        is visible; otherwise forwards the event to ``QPlainTextEdit``.
+
+        Args:
+            event: Qt key press event.
+        """
         completer = self._completer
         if (
             completer is not None

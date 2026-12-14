@@ -34,6 +34,16 @@ def update_info(
         field_name: str | None=None,
         container_index: MSK_HexIndex | None=None
         ) -> None:
+    """Write a new string value for a property on an MSK container.
+
+    Args:
+        prop: Target ``MSK_Property`` to update.
+        new_value: New value string to store as an ``MSK_Address``.
+        container: Optional ``MSK_Container`` instance to update directly.
+        field_name: Field name used when ``container`` is ``None``.
+        container_index: Hex index of the target container used when
+            ``container`` is ``None``.
+    """
     if container is None:
         coll = MSK_ContainerCollection(field_name=field_name)
         coll.write_entity(
@@ -80,6 +90,18 @@ def proceed_info(
         field_name: str | None=None,
         container_index: MSK_HexIndex | None=None
         ) -> None:
+    """Advance or set an enumerated property value by step on a container.
+
+    Args:
+        prop: Target ``MSK_Property`` to update.
+        proceed_step: Step delta or absolute index to apply.
+        is_absolute_step: If ``True``, treat ``proceed_step`` as an absolute
+            step index rather than a relative offset.
+        container: Optional ``MSK_Container`` instance to update directly.
+        field_name: Field name used when ``container`` is ``None``.
+        container_index: Hex index of the target container used when
+            ``container`` is ``None``.
+    """
     if container is None:
         coll = MSK_ContainerCollection(field_name=field_name)
         coll.write_entity(

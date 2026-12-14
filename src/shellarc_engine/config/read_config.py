@@ -20,6 +20,15 @@ class ReadClientConfig:
 
     @classmethod
     def get_config_item(cls, *args) -> Any:
+        """Reload ``client_config.json`` and retrieve a nested configuration item.
+
+        Args:
+            *args: Sequence of nested dictionary keys to traverse.
+
+        Returns:
+            The value at the specified key path, or an empty dict if any key
+            is absent.
+        """
         with open(cls.client_config_path, "r", encoding="utf-8") as f:
             cls.CLIENT_CONFIG = json.load(f, object_hook=lambda d: defaultdict(_recursive_defaultdict, d))
         current_checking = cls.CLIENT_CONFIG
@@ -31,6 +40,16 @@ class ReadClientConfig:
 
     @classmethod
     def write_config_item(cls, val, *args) -> None:
+        """Update a nested key in ``CLIENT_CONFIG`` and persist ``client_config.json``.
+
+        Args:
+            val: Value to store at the target key path.
+            *args: Sequence of nested dictionary keys identifying the target
+                entry.
+
+        Returns:
+            The updated ``CLIENT_CONFIG`` mapping.
+        """
         reduce(operator.getitem, args[:-1], cls.CLIENT_CONFIG)[args[-1]] = val
         with open(cls.client_config_path, "w", encoding="utf-8") as f:
             json.dump(cls.CLIENT_CONFIG, f, ensure_ascii=False, indent=3)
@@ -38,4 +57,9 @@ class ReadClientConfig:
 
     @classmethod
     def get_mounted_dir(cls) -> Path:
+        """Return the configured mounted directory path.
+
+        Returns:
+            ``Path`` constructed from the ``"mounted_dir"`` config entry.
+        """
         return Path(cls.get_config_item("mounted_dir"))

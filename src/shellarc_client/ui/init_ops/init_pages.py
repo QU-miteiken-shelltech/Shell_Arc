@@ -70,6 +70,12 @@ class RootPage(QDialog):
             self.path_edit.setText(chosen_root_dir)
 
     def accept(self) -> None:
+        """Create, apply, and optionally persist the selected MSK root directory.
+
+        Does nothing if the path input is blank or if creating the directory
+        fails. Persistence failures show a warning but still accept the dialog
+        so the folder remains usable for the current session.
+        """
         if not self.path_edit.text().strip():
             return
         root_path = Path(self.path_edit.text().strip()).expanduser()
@@ -173,6 +179,7 @@ class MountSettingPage(QDialog):
         return not mount_dir_error
 
     def accept(self) -> None:
+        """Validate the mount directory, store its resolved path, and accept the dialog."""
         if not self._validate_mount_dir():    
             return
         self.mount_dir = str(Path(self.path_edit.text().strip()).expanduser().resolve())
@@ -306,6 +313,13 @@ class ProfilePage(QDialog):
         self.dialog_lo.addLayout(btn_lo)
 
     def accept(self) -> None:
+        """Install the specified profile or initialize defaults, then accept the dialog.
+
+        If a profile URL is provided, downloads and installs it before writing
+        the mount directory configuration; aborts acceptance if installation is
+        cancelled or fails. When the URL is empty, initializes the default
+        profile instead.
+        """
         url = self.url_edit.text().strip()
         if url:
             is_profile_installed = self._install_profile(url)

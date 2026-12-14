@@ -25,6 +25,7 @@ class TaskOpsUi(QWidget):
         self.setLayout(self.lo)
 
     def build_ui(self):
+        """Rebuild the task operations UI with current tracking, detected, and untracked files."""
         self._clear_layout(self.lo)
 
         scan_lo = QHBoxLayout()

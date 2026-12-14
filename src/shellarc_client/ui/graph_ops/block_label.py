@@ -41,11 +41,21 @@ class BlockLabel(QLabel):
         self._drag_start: QPoint | None = None
 
     def mousePressEvent(self, event: QMouseEvent):
+        """Record the drag start position on a left mouse press.
+
+        Args:
+            event: Qt mouse press event.
+        """
         if event.button() == Qt.MouseButton.LeftButton:
             self._drag_start = event.position().toPoint()
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event: QMouseEvent):
+        """Start a drag operation once movement exceeds the drag threshold.
+
+        Args:
+            event: Qt mouse move event.
+        """
         if event.buttons() & Qt.MouseButton.LeftButton and self._drag_start is not None:
             moved = (event.position().toPoint() - self._drag_start).manhattanLength()
             if moved >= QApplication.startDragDistance():
@@ -56,6 +66,11 @@ class BlockLabel(QLabel):
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event: QMouseEvent):
+        """Clear any stored drag start position and forward the release event.
+
+        Args:
+            event: Qt mouse release event.
+        """
         self._drag_start = None
         super().mouseReleaseEvent(event)
 

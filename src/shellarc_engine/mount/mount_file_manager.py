@@ -8,8 +8,14 @@ from shellarc_engine.config.read_config import ReadClientConfig
 mounted_dir = ReadClientConfig.get_mounted_dir()
 
 def remove_missing_files() -> list[str]:
-    """Drop detected / untracked files which no longer exist from the config.
-    Missing tracking files are kept in the config and returned so the caller can warn about them."""
+    """Drop non-existent detected and untracked files from the client config.
+
+    Missing tracked files are retained in the configuration and returned so the
+    caller can warn about them.
+
+    Returns:
+        List of missing file paths that remain under ``"tracking"``.
+    """
     managed_files_info = ReadClientConfig.get_config_item("managed_files")
     unrecorded_files = [
         f
@@ -23,6 +29,15 @@ def remove_missing_files() -> list[str]:
     return missing_tracking_files
 
 def scan_mounted_dir() -> dict:
+    """Scan the mounted directory for new, modified, and missing managed files.
+
+    Lists ``mounted_dir`` before mutating config so an unreachable directory
+    raises before entries are removed.
+
+    Returns:
+        Dictionary with ``"detected"``, ``"edited"``, and ``"missing"`` lists
+        of file path strings.
+    """
     # list the directory first: if it is unreachable, this raises before anything is removed from the config
     mounted_files = list(mounted_dir.iterdir())
     missing_files = remove_missing_files()
@@ -47,8 +62,16 @@ def scan_mounted_dir() -> dict:
     return rtn
 
 def get_mount_file_info() -> dict:
-    """The managed files. A file is listed in one place only: tracking, then untracked,
-    then detected (a config saved by an older version may hold it in more than one)."""
+    """Return managed files partitioned into tracking, detected, and untracked.
+
+    Each file appears in at most one category with precedence ``tracking`` >
+    ``untracked`` > ``detected``, deduplicating older configs that may list a
+    file in multiple places.
+
+    Returns:
+        Dictionary with ``"tracking"`` (dict), ``"detected"`` (list), and
+        ``"untracked"`` (list) entries.
+    """
     info = ReadClientConfig.get_config_item("managed_files")
     tracking = info.get("tracking", {})
     untracked = [f for f in dict.fromkeys(info.get("untracked", [])) if f not in tracking]
@@ -57,11 +80,21 @@ def get_mount_file_info() -> dict:
     return {"tracking": tracking, "detected": detected, "untracked": untracked}
 
 def update_scanned_time():
+    """Update the ``last_scanned`` timestamp for every tracked file to now."""
     managed_files_info = ReadClientConfig.get_config_item("managed_files")
     for tracking_file in managed_files_info["tracking"]:
         ReadClientConfig.write_config_item(str(time.time()), "managed_files", "tracking", tracking_file, "last_scanned")
 
 def get_tag_info(file_path) -> Optional[dict[str, str]]:
+    """Retrieve custom tag definitions configured for a tracked file.
+
+    Args:
+        file_path: Path string identifying the tracked file.
+
+    Returns:
+        Dictionary mapping tag titles to their metadata, or an empty dict if
+        unset.
+    """
     tag_info = ReadClientConfig.get_config_item("managed_files", "tracking", file_path, "custom_tags")
     return tag_info
 
@@ -70,6 +103,14 @@ def write_tag_info(
         new_tag_title: str, 
         new_tag_expression: str,
         new_tag_basecolor: str):
+    """Save or update a custom tag definition for a tracked file.
+
+    Args:
+        file_path: Path string identifying the tracked file.
+        new_tag_title: Name of the custom tag.
+        new_tag_expression: Expression string associated with the tag.
+        new_tag_basecolor: Base color string associated with the tag.
+    """
     ReadClientConfig.write_config_item(
         {
             "expression" : new_tag_expression,
@@ -79,6 +120,12 @@ def write_tag_info(
     )
 
 def delete_tag_info(file_path: str, tag_title: str):
+    """Delete a custom tag definition from a tracked file if present.
+
+    Args:
+        file_path: Path string identifying the tracked file.
+        tag_title: Name of the custom tag to remove.
+    """
     current_tag_info = get_tag_info(file_path=file_path)
     if tag_title in current_tag_info:
         del current_tag_info[tag_title]
@@ -91,6 +138,16 @@ def check_container_duplication(
         container_index: str,
         extra_source: Optional[dict]=None
         ) -> str | None:
+    """Find whether a container index is already affiliated with a tracked file.
+
+    Args:
+        container_index: Container identifier to search for.
+        extra_source: Optional additional mapping of file paths to metadata
+            dicts containing ``"affiliation"`` keys to check after config.
+
+    Returns:
+        The matching file path string if found, or ``None`` otherwise.
+    """
     managed_files_info = ReadClientConfig.get_config_item("managed_files")
     current_tracking_files = managed_files_info["tracking"]
     for file_path, file_info in current_tracking_files.items():
@@ -103,8 +160,18 @@ def check_container_duplication(
     return None
 
 def write_file_status(info: dict):
-    """Move files between tracking / detected / untracked (a file is in one of them only).
-    info: {"tracked": {filepath : {"affiliation": ""}}, "untracked": [], "detected": [], "remove": []}"""
+    """Move files across ``tracking``, ``detected``, ``untracked``, or remove them.
+
+    Each file is kept in only one category. When a file is tracked with a
+    non-empty affiliation, any file previously bound to that container
+    affiliation is moved back to ``detected``.
+
+    Args:
+        info: Status update dict with optional keys ``"tracked"``
+            (``{filepath: {"affiliation": str}}``), ``"untracked"`` (list of
+            paths), ``"detected"`` (list of paths), and ``"remove"`` (list of
+            paths).
+    """
     managed_files_info = get_mount_file_info()
     tracking = managed_files_info["tracking"] # dict[filepath : {affiliation: "", last_scanned: ""}]
     detected = managed_files_info["detected"]
@@ -144,6 +211,11 @@ def write_file_status(info: dict):
     ReadClientConfig.write_config_item(managed_files_info, "managed_files")
 
 def copy_to_mount(src_filepath: str):
+    """Copy a file into the configured mounted directory preserving metadata.
+
+    Args:
+        src_filepath: Path to the source file to copy.
+    """
     shutil.copy2(src=src_filepath, dst=mounted_dir)
 
 

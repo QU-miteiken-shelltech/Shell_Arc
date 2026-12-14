@@ -71,6 +71,12 @@ class MSK_Type:
 
     @classmethod
     def list_types(cls) -> list[Self]:
+        """Load type tables if needed and return all registered `MSK_Type` objects.
+
+        Returns:
+            List of `MSK_Type` instances found in the type tables, or an empty
+            list if the `.msk_type` or `.msk_type_offset` files do not exist.
+        """
         if MSKUT_OnRamData.type_bin is None or MSKUT_OnRamData.type_offset_bin is None:
             mskfs_pathsolver = MSKUT_PathSolver()
             type_bin_file = mskfs_pathsolver.mskfs_msk / ".msk_type"

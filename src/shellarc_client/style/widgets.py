@@ -6,7 +6,14 @@ from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 
 def muted_label(text: str) -> QLabel:
-    """A label for secondary information."""
+    """Create a label styled for secondary information.
+
+    Args:
+        text: Text to display in the label.
+
+    Returns:
+        A QLabel with its ``role`` property set to ``"muted"``.
+    """
     label = QLabel(text)
     label.setProperty("role", "muted")
     return label

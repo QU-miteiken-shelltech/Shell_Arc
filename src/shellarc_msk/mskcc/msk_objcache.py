@@ -10,6 +10,20 @@ from shellarc_msk.mskex.msk_objerror import MSKObject_CachingError
 MASTER_COUNT = 0
 
 def mskcc_object_cache(source: Callable[[Any], Any] | bytearray):
+    """Create a decorator that caches method results in `MSKCC_CACHE`.
+
+    The wrapped method must receive an `allow_make` keyword argument and, when
+    `allow_make` is falsy, a non-`None` `*_index` keyword argument (raising
+    `MSKObject_CachingError` otherwise). Cache entries are invalidated whenever
+    the `xxh3_64` hash of `source` changes.
+
+    Args:
+        source: Backing `bytearray` or callable accepting `self` that returns
+            binary data (or `None`) used to compute the cache invalidation hash.
+
+    Returns:
+        A decorator wrapping a bound method with cache lookup and storage.
+    """
     def decorator(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):

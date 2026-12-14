@@ -131,6 +131,11 @@ class CellEditDialog(QDialog):
 
 
     def set_nodes_display(self) -> None:
+        """Update the cell's display expressions from the dialog inputs and refresh it.
+
+        Does nothing if the cell has no derived property, upstream cells, or
+        nodes display template.
+        """
         if (self.cell.derived_property is None or
             self.cell.upstream_cells is None or 
             self.cell.nodes_display is None):
@@ -172,10 +177,20 @@ class BuildAbstEdgeDialog(QDialog):
         self.setLayout(self.dialog_lo)
 
     def get_derived_property(self) -> MSK_Property:
+        """Return the target property selected in the dialog combo box.
+
+        Returns:
+            The selected ``MSK_Property`` from the parent field's members.
+        """
         target_property = self.parentWidget().parentWidget().field_members[self.property_combo.currentIndex()][0]
         return target_property
 
     def get_max_length(self) -> int:
+        """Return the maximum metanode length entered in the dialog.
+
+        Returns:
+            Positive integer parsed from the max length input field.
+        """
         return int(self.max_length_input.text())
 
 

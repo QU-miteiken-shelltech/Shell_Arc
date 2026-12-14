@@ -21,9 +21,20 @@ from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 
 def ensure_msk_root(force_set: bool = False) -> bool:
-    """Use MSK_ROOT when it names an existing folder; otherwise run the initial settings.
-    A root already set in this process (e.g. by a test) is kept as is.
-    Returns False when the user cancelled."""
+    """Ensure a valid MSK data root is configured, running initial settings if needed.
+
+    Uses ``MSK_ROOT`` when it names an existing folder; otherwise displays the
+    initial settings pages in order. A root already set in this process (for
+    example, by a test) is kept as is unless ``force_set`` is True.
+
+    Args:
+        force_set: Whether to run the initial settings wizard even if a root is
+            already set or usable.
+
+    Returns:
+        True if a root was configured or already available; False if the user
+        cancelled any setup page.
+    """
     if not force_set:
         if MSKUT_PathSolver.root is not None:
             return True

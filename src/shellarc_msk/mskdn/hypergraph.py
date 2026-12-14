@@ -13,6 +13,20 @@ class MSKDN_Hypergraph(MSK_ContainerCollection):
                           target_prop: MSK_Property,
                           max_count: int=1
                           ) -> MSKDN_AbstEdge:
+        """Derive an abstract hyperedge from upstream metanodes to a target property.
+
+        Filters containers matching the `(prop, address)` pair of each upstream
+        metanode's primary node and extracts `target_prop` into a derived metanode.
+
+        Args:
+            upstream_metanodes: Upstream metanodes whose primary nodes form filter
+                conditions.
+            target_prop: Property requested from each matching container.
+            max_count: Maximum number of matching containers to include. Defaults to `1`.
+
+        Returns:
+            An `MSKDN_AbstEdge` connecting `upstream_metanodes` to the derived metanode.
+        """
         target_containers = self.filter_container(
             conditions=[
                 (metanode.get_prim_node().prop, metanode.get_prim_node().address) 

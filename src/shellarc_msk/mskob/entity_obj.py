@@ -67,6 +67,15 @@ class MSK_Entity:
         return rtn_str
 
     def general_eq(self, other):
+        """Compare two entities by property and address, ignoring container index.
+
+        Args:
+            other: Object to compare against.
+
+        Returns:
+            `True` if `other` is an `MSK_Entity` with matching `(prop, address)`,
+            `False` if unequal, or `NotImplemented` if `other` is not an `MSK_Entity`.
+        """
         if not isinstance(other, MSK_Entity):
             return NotImplemented
         return (self.prop, self.address) == (other.prop, other.address)

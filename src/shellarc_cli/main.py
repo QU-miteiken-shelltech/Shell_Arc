@@ -19,6 +19,11 @@ class CliError(Exception):
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the command-line argument parser for shellarc_cli.
+
+    Returns:
+        Configured top-level argument parser with all command groups and actions.
+    """
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="Print the result as JSON")
 
@@ -94,11 +99,27 @@ def build_parser() -> argparse.ArgumentParser:
 # What the server returns are proxies: they are turned into plain str / list / dict here.
 
 def field_names() -> list[str]:
+    """Return the names of all existing MSK fields.
+
+    Returns:
+        List of field names as plain strings.
+    """
     from shellarc_msk.mskob.field_obj import MSK_Field
     return [str(name) for name in MSK_Field.field_names()]
 
 
 def require_field(name: str) -> str:
+    """Verify that a field exists and return its name.
+
+    Args:
+        name: Field name to validate before opening its container collection.
+
+    Returns:
+        The validated field name.
+
+    Raises:
+        CliError: If no field with the given name exists.
+    """
     # checked first: opening the containers of an unknown field would create its file
     if name not in field_names():
         raise CliError(f"No such field: {name}")
@@ -106,16 +127,37 @@ def require_field(name: str) -> str:
 
 
 def field_properties(field_name: str) -> list:
+    """Return the property objects defined on a field.
+
+    Args:
+        field_name: Name of the field to inspect.
+
+    Returns:
+        List of property proxy objects associated with the field.
+
+    Raises:
+        CliError: If the field does not exist.
+    """
     from shellarc_msk.mskob.field_obj import MSK_Field
     return [prop for prop, _ in MSK_Field(field_name=require_field(field_name)).field_ls]
 
 
 def all_types() -> list:
+    """Return all registered MSK types.
+
+    Returns:
+        List of MSK type proxy objects.
+    """
     from shellarc_msk.mskob.type_obj import MSK_Type
     return list(MSK_Type.list_types())
 
 
 def all_properties() -> list:
+    """Return all registered MSK properties.
+
+    Returns:
+        List of MSK property proxy objects loaded from the server.
+    """
     from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
     from shellarc_msk.mskob.property_obj import MSK_Property
     # list_properties() does not read the files itself: looking up any id makes the server read them
@@ -124,11 +166,34 @@ def all_properties() -> list:
 
 
 def prop_label(prop) -> str:
+    """Format a property proxy as ``NAME:TYPE``.
+
+    Args:
+        prop: Property proxy object with ``prop_name`` and ``prop_type``.
+
+    Returns:
+        Formatted ``NAME:TYPE`` label string.
+    """
     return f"{prop.prop_name}:{prop.prop_type.type_name}"
 
 
 def pick_property(spec: str, candidates: list, override: bool = False):
-    """NAME or NAME:TYPE among candidates (with override: among all properties too)."""
+    """Resolve a property specified as NAME or NAME:TYPE among candidates.
+
+    With ``override`` enabled, falls back to searching across all registered
+    properties if no candidate matches.
+
+    Args:
+        spec: Property specification as ``NAME`` or ``NAME:TYPE``.
+        candidates: Candidate property proxy objects to search first.
+        override: Whether to fall back to all properties when no candidate matches.
+
+    Returns:
+        The matching property proxy object.
+
+    Raises:
+        CliError: If no matching property is found or if ``spec`` is ambiguous.
+    """
     def matching(props):
         return [p for p in props if spec in (str(p.prop_name), prop_label(p))]
 
@@ -141,6 +206,17 @@ def pick_property(spec: str, candidates: list, override: bool = False):
 
 
 def split_pair(text: str) -> tuple[str, str]:
+    """Split a ``PROP=VALUE`` string into property spec and value.
+
+    Args:
+        text: Input string expected to contain ``PROP=VALUE``.
+
+    Returns:
+        A ``(name, value)`` tuple parsed around the first ``=``.
+
+    Raises:
+        CliError: If ``=`` is missing or the property name is empty.
+    """
     name, sep, value = text.partition("=")
     if not sep or not name:
         raise CliError(f"Expected PROP=VALUE: {text}")
@@ -148,7 +224,18 @@ def split_pair(text: str) -> tuple[str, str]:
 
 
 def make_address(prop, value: str):
-    """The address of a value that is to be written."""
+    """Build the address of a value that is to be written for a property.
+
+    Args:
+        prop: Target property proxy object.
+        value: String representation of the value to encode.
+
+    Returns:
+        An ``MSK_Address`` instance for ``value`` under ``prop.prop_type``.
+
+    Raises:
+        CliError: If ``prop.prop_type`` defines literals and ``value`` is not among them.
+    """
     from shellarc_msk.mskob.adress_obj import MSK_Address
     literals = prop.prop_type.type_literals
     address = MSK_Address(adress_type=prop.prop_type, adress_value=value)
@@ -158,12 +245,35 @@ def make_address(prop, value: str):
 
 
 def container_ids(field_name: str) -> list:
+    """Return all container objects in a field.
+
+    Args:
+        field_name: Name of the field whose containers to list.
+
+    Returns:
+        List of container proxy objects in the field.
+
+    Raises:
+        CliError: If the field does not exist.
+    """
     from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
     collection = MSK_ContainerCollection(field_name=require_field(field_name))
     return [container for container in collection.container_iter()]
 
 
 def find_container(field_name: str, id_prefix: str):
+    """Locate a single container in a field by its hex id prefix.
+
+    Args:
+        field_name: Name of the field to search.
+        id_prefix: Full or leading prefix of the container index (with or without ``0x``).
+
+    Returns:
+        The uniquely matching container proxy object.
+
+    Raises:
+        CliError: If no container matches or multiple containers share the prefix.
+    """
     prefix = id_prefix.lower()
     prefix = prefix if prefix.startswith("0x") else "0x" + prefix
     found = [c for c in container_ids(field_name) if str(c.container_index).startswith(prefix)]
@@ -175,7 +285,16 @@ def find_container(field_name: str, id_prefix: str):
 
 
 def container_values(container) -> dict[str, str]:
-    """The current value of every property of the container."""
+    """Return the current value of every property of the container.
+
+    Duplicate property names are disambiguated using ``NAME:TYPE`` labels.
+
+    Args:
+        container: Container proxy object to inspect.
+
+    Returns:
+        Mapping from property name (or ``NAME:TYPE`` label on collision) to string value.
+    """
     values = {}
     for prop in container.get_existing_properties():
         values[str(prop.prop_name) if str(prop.prop_name) not in values else prop_label(prop)] = \
@@ -184,16 +303,36 @@ def container_values(container) -> dict[str, str]:
 
 
 def describe(containers) -> list[dict]:
+    """Convert container proxies into plain serializable dictionaries.
+
+    Args:
+        containers: Iterable of container proxy objects.
+
+    Returns:
+        List of dictionaries each containing ``id`` and ``values``.
+    """
     return [{"id": str(c.container_index), "values": container_values(c)} for c in containers]
 
 
 def print_containers(result: list[dict]) -> None:
+    """Print described container records in human-readable single-line format.
+
+    Args:
+        result: List of container dictionaries produced by ``describe``.
+    """
     for item in result:
         values = "  ".join(f"{k}={v}" for k, v in item["values"].items())
         print(f"{item['id']}  {values}")
 
 
 def emit(args, data, show) -> None:
+    """Output command results either as JSON or via a human-readable formatter.
+
+    Args:
+        args: Parsed CLI namespace containing the ``json`` flag.
+        data: JSON-serializable command result payload.
+        show: Callable invoked with ``data`` when ``args.json`` is false.
+    """
     if args.json:
         print(json.dumps(data, ensure_ascii=False, indent=2))
     else:
@@ -201,6 +340,11 @@ def emit(args, data, show) -> None:
 
 
 def print_lines(lines) -> None:
+    """Print each item from an iterable on its own line.
+
+    Args:
+        lines: Iterable of items to print sequentially.
+    """
     for line in lines:
         print(line)
 
@@ -208,22 +352,45 @@ def print_lines(lines) -> None:
 # --- commands ---------------------------------------------------------------
 
 def cmd_status(args):
+    """Check and report connection status and the MSK root directory.
+
+    Args:
+        args: Parsed CLI arguments for the ``status`` command.
+    """
     from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
     emit(args, {"server": "connected", "root": str(MSKUT_PathSolver().root_dir)},
          lambda d: print(f"Connected. MSK root: {d['root']}"))
 
 
 def cmd_field_list(args):
+    """List all existing fields.
+
+    Args:
+        args: Parsed CLI arguments for ``field list``.
+    """
     emit(args, field_names(), print_lines)
 
 
 def cmd_field_show(args):
+    """Show the properties and types defined on a field.
+
+    Args:
+        args: Parsed CLI arguments for ``field show``.
+    """
     result = [{"property": str(p.prop_name), "type": str(p.prop_type.type_name)}
               for p in field_properties(args.field)]
     emit(args, result, lambda d: print_lines(f"{i['property']}:{i['type']}" for i in d))
 
 
 def cmd_field_create(args):
+    """Create a new MSK field.
+
+    Args:
+        args: Parsed CLI arguments for ``field create``.
+
+    Raises:
+        CliError: If a field with the requested name already exists.
+    """
     from shellarc_engine.mskio import create_msk
     if args.field in field_names():
         raise CliError(f"Field already exists: {args.field}")
@@ -232,6 +399,14 @@ def cmd_field_create(args):
 
 
 def cmd_field_add_prop(args):
+    """Attach an existing property to a field.
+
+    Args:
+        args: Parsed CLI arguments for ``field add-prop``.
+
+    Raises:
+        CliError: If the field or property does not exist, or the property spec is ambiguous.
+    """
     from shellarc_engine.mskio import create_msk
     require_field(args.field)
     prop = pick_property(args.prop, all_properties())
@@ -241,6 +416,11 @@ def cmd_field_add_prop(args):
 
 
 def cmd_type_list(args):
+    """List all registered types and their optional literal values.
+
+    Args:
+        args: Parsed CLI arguments for ``type list``.
+    """
     from shellarc_msk.mskob.adress_obj import MSK_Address
     result = [{
         "type": str(t.type_name),
@@ -252,6 +432,14 @@ def cmd_type_list(args):
 
 
 def cmd_type_create(args):
+    """Create a new MSK type with optional ordered literals.
+
+    Args:
+        args: Parsed CLI arguments for ``type create``.
+
+    Raises:
+        CliError: If a type with the requested name already exists.
+    """
     from shellarc_engine.mskio import create_msk
     if any(str(t.type_name) == args.name for t in all_types()):
         raise CliError(f"Type already exists: {args.name}")
@@ -260,11 +448,24 @@ def cmd_type_create(args):
 
 
 def cmd_prop_list(args):
+    """List all registered properties and their types.
+
+    Args:
+        args: Parsed CLI arguments for ``prop list``.
+    """
     result = [{"property": str(p.prop_name), "type": str(p.prop_type.type_name)} for p in all_properties()]
     emit(args, result, lambda d: print_lines(f"{i['property']}:{i['type']}" for i in d))
 
 
 def cmd_prop_create(args):
+    """Create a new property of an existing type.
+
+    Args:
+        args: Parsed CLI arguments for ``prop create``.
+
+    Raises:
+        CliError: If the target type does not exist or the property already exists.
+    """
     from shellarc_engine.mskio import create_msk
     prop_type = next((t for t in all_types() if str(t.type_name) == args.type), None)
     if prop_type is None:
@@ -277,16 +478,39 @@ def cmd_prop_create(args):
 
 
 def cmd_container_list(args):
+    """List all containers and their values in a field.
+
+    Args:
+        args: Parsed CLI arguments for ``container list``.
+    """
     emit(args, describe(container_ids(args.field)), print_containers)
 
 
 def cmd_container_show(args):
+    """Show the id and property values of a single container.
+
+    Args:
+        args: Parsed CLI arguments for ``container show``.
+    """
     result = describe([find_container(args.field, args.id)])[0]
     emit(args, result, lambda d: print_lines(
         [d["id"], *(f"  {k} = {v}" for k, v in d["values"].items())]))
 
 
 def matching_containers(field_name: str, pairs: list[str]) -> list:
+    """Find containers in a field matching all ``PROP=VALUE`` criteria.
+
+    Args:
+        field_name: Name of the field to search.
+        pairs: List of ``PROP=VALUE`` condition strings.
+
+    Returns:
+        List of matching container proxy objects.
+
+    Raises:
+        CliError: If the field does not exist, a pair is malformed, or a property
+            cannot be uniquely resolved.
+    """
     wanted = []
     for text in pairs:
         name, value = split_pair(text)
@@ -297,10 +521,27 @@ def matching_containers(field_name: str, pairs: list[str]) -> list:
 
 
 def cmd_container_find(args):
+    """Find and display containers matching ``PROP=VALUE`` filters.
+
+    Args:
+        args: Parsed CLI arguments for ``container find``.
+    """
     emit(args, describe(matching_containers(args.field, args.where)), print_containers)
 
 
 def cmd_container_set(args):
+    """Write property values into an existing or newly created container.
+
+    Resolves all property specifications and addresses before performing any write
+    so that invalid inputs leave the store unchanged.
+
+    Args:
+        args: Parsed CLI arguments for ``container set``.
+
+    Raises:
+        CliError: If multiple containers match ``--where``, a target container or
+            property cannot be resolved, or a literal value is invalid.
+    """
     from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
     from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
     defined = field_properties(args.field)
@@ -337,6 +578,15 @@ def cmd_container_set(args):
 
 
 def cmd_container_step(args):
+    """Step a container's property value along the literals of its type.
+
+    Args:
+        args: Parsed CLI arguments for ``container step``.
+
+    Raises:
+        CliError: If the target container or property is not found, or the property's
+            type defines no literals to step through.
+    """
     from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
     container = find_container(args.field, args.id)
     prop = pick_property(args.prop, list(container.get_existing_properties()))
@@ -350,6 +600,12 @@ def cmd_container_step(args):
 
 
 def managed_files() -> dict:
+    """Collect tracking, detected, and untracked files from the mount manager.
+
+    Returns:
+        Dictionary with ``tracking``, ``detected``, and ``untracked`` entries
+        converted to plain strings.
+    """
     from shellarc_engine.mount import mount_file_manager
     info = mount_file_manager.get_mount_file_info()
     return {
@@ -361,6 +617,11 @@ def managed_files() -> dict:
 
 
 def cmd_files_list(args):
+    """List managed files grouped by tracking, detected, and untracked status.
+
+    Args:
+        args: Parsed CLI arguments for ``files list``.
+    """
     def show(data):
         for item in data["tracking"]:
             print(f"tracking   {item['path']}" + (f"  ({item['container']})" if item["container"] else ""))
@@ -371,7 +632,14 @@ def cmd_files_list(args):
 
 
 def cmd_files_scan(args):
-    """Like the Scan button with every new file held: they are recorded as detected."""
+    """Scan the mounted directory for new, edited, and missing files.
+
+    Behaves like the GUI Scan button with every new file held, recording new
+    files as detected and updating the scan timestamp when edited files exist.
+
+    Args:
+        args: Parsed CLI arguments for ``files scan``.
+    """
     from shellarc_engine.mount import mount_file_manager
     scanned = mount_file_manager.scan_mounted_dir()
     result = {key: [str(path) for path in scanned[key]] for key in ("detected", "edited", "missing")}
@@ -382,6 +650,15 @@ def cmd_files_scan(args):
 
 
 def cmd_files_track(args):
+    """Associate an existing file on disk with a container as tracked.
+
+    Args:
+        args: Parsed CLI arguments for ``files track``.
+
+    Raises:
+        CliError: If the resolved path is not an existing file or the container
+            already tracks a different file.
+    """
     from pathlib import Path
     from shellarc_engine.mount import mount_file_manager
     path = str(Path(args.path).expanduser().resolve())
@@ -395,6 +672,14 @@ def cmd_files_track(args):
 
 
 def cmd_files_untrack(args):
+    """Stop tracking or holding a managed file.
+
+    Args:
+        args: Parsed CLI arguments for ``files untrack``.
+
+    Raises:
+        CliError: If the resolved path is not currently tracked or detected.
+    """
     from pathlib import Path
     from shellarc_engine.mount import mount_file_manager
     path = str(Path(args.path).expanduser().resolve())
@@ -406,6 +691,11 @@ def cmd_files_untrack(args):
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Run the shellarc CLI entry point.
+
+    Args:
+        argv: Optional list of argument strings; defaults to ``sys.argv[1:]`` when ``None``.
+    """
     args = build_parser().parse_args(argv)
     try:
         install_shellarc_engine()

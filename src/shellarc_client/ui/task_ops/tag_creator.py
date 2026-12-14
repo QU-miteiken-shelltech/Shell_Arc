@@ -31,6 +31,11 @@ class CustomTag(InlineExpressionExecutorMixin, QLabel):
         )
 
     def mouseDoubleClickEvent(self, event):
+        """Open the tag editor dialog on double-click and emit a change signal if accepted.
+
+        Args:
+            event: Mouse double-click event passed by Qt.
+        """
         result = TagCreatorDialog(
             title=self.title, 
             expression=self.expression,

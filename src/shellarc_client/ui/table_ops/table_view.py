@@ -74,6 +74,11 @@ class MSK_TableView(QTableWidget):
         return index.column(), index.row()
 
     def mousePressEvent(self, event):
+        """Start tracking a cell-linking arrow on left mouse button press.
+
+        Args:
+            event: Mouse press event passed by Qt.
+        """
         if event.button() == Qt.MouseButton.LeftButton:
             pos = event.position().toPoint()
             cell = self._cell_at(pos)
@@ -122,6 +127,11 @@ class MSK_TableView(QTableWidget):
             capture_signal.capture_buffer_updated_signal.emit("Cell Expander")
 
     def mouseMoveEvent(self, event):
+        """Update the active arrow's endpoint while dragging and repaint the viewport.
+
+        Args:
+            event: Mouse move event passed by Qt.
+        """
         if self._arrow_info:
             self._arrow_info[-1] = (
                 self._arrow_info[-1][0],
@@ -132,6 +142,15 @@ class MSK_TableView(QTableWidget):
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
+        """Finalize or discard the dragged arrow when the left mouse button is released.
+
+        Discards the arrow if the release position is outside valid cells, matches
+        the start cell, disagrees with an existing multi-arrow endpoint, or
+        duplicates a previous start cell.
+
+        Args:
+            event: Mouse release event passed by Qt.
+        """
         if event.button() == Qt.MouseButton.LeftButton and self._arrow_info:
             start_cell = self._arrow_info[-1][2]
             end_cell = self._cell_at(event.position().toPoint())
@@ -154,6 +173,14 @@ class MSK_TableView(QTableWidget):
         super().mouseReleaseEvent(event)
 
     def keyPressEvent(self, event):
+        """Confirm or cancel pending cell-linking arrows via Return or Escape.
+
+        Pressing Return links the drawn upstream cells to the target cell and
+        clears pending arrows; pressing Escape cancels and clears them.
+
+        Args:
+            event: Key press event passed by Qt.
+        """
         if event.key() == Qt.Key.Key_Return and self._arrow_info:
             arrow_info = {
                 "upstreams" : [], # list[tuple[int, int]]
@@ -177,6 +204,11 @@ class MSK_TableView(QTableWidget):
         super().keyPressEvent(event)
 
     def paintEvent(self, event):
+        """Paint the table contents and any active cell-linking arrows.
+
+        Args:
+            event: Paint event passed by Qt.
+        """
         super().paintEvent(event) 
         if not self._arrow_info:
             return

@@ -31,6 +31,12 @@ class TableCell:
             self.set_display()
 
     def set_display(self):
+        """Format and update ``self.text`` from ``self.metanode`` and display templates.
+
+        Evaluates ``self.item_display`` (falling back to ``"VAL"`` if invalid)
+        against each node's address value and substitutes numeric placeholders
+        (preserving ``<n>!`` as literal ``<n>``) in ``self.nodes_display``.
+        """
         code_str = self.item_display
         VAL = "compile_test"
         try:

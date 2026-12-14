@@ -51,6 +51,13 @@ class SetCells:
     def resolve_cell(self,
                      target_prop: MSK_Property,
                      max_metanode_num: int=1):
+        """Resolve and store a derivative cell from ``self.arrow_info``.
+
+        Args:
+            target_prop: Target ``MSK_Property`` to derive for the cell.
+            max_metanode_num: Maximum number of metanodes associated with the
+                resolved cell.
+        """
         field_name = self.field_name
         self._link_cell(
             field_name= field_name,
@@ -61,6 +68,17 @@ class SetCells:
         )
 
     def expand_cell_solution(self):
+        """Expand a template cell's derivation rule across a rectangular range.
+
+        Copies the derivation settings from ``self.arrow_info["upstreams"][0]``
+        and applies them to every cell between ``upstreams[0]`` and
+        ``derivitive[0]``, shifting upstream coordinates relative to row and
+        column headers. Individual cell linking failures are logged and skipped.
+
+        Raises:
+            ValueError: If a referenced upstream cell lies in overlapping row
+                and column headers.
+        """
         field_name = self.field_name
         if self.arrow_info["upstreams"][0] is None:
             return

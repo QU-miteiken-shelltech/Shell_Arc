@@ -17,6 +17,25 @@ def pull_container_coll(field_name: str,
                         incoming_address_offset_bin: bytearray,
                         previous_checked: int
                         ) -> int:
+    """Pull remote container and address tables into the local collection.
+
+    Backs up the local container and address files, swaps `incoming_container_bin`
+    in as the local container, registers incoming addresses, and appends local-only
+    excessive entities back into the collection. `MSKUT_OnRamTmpData` is set to
+    the incoming address tables plus any local-only addresses to upload, and is
+    left populated for the caller to upload and clear via
+    `MSKUT_OnRamTmpData.clear_all()` (including on failure).
+
+    Args:
+        field_name: Name of the container collection field to pull.
+        incoming_container_bin: Remote (`theirs`) container binary payload.
+        incoming_address_bin: Remote (`theirs`) address binary table.
+        incoming_address_offset_bin: Remote (`theirs`) address offset table.
+        previous_checked: Byte offset up to which both sides were last synced.
+
+    Returns:
+        `0` if differences were found and merged, or `1` if no differences exist.
+    """
     # return 0: have diff / 1: no diff
     # MSKUT_OnRamTmpData: set here to theirs address tables, and after the pull it holds
     # theirs + the addresses only ours has (the address tables to upload). It is NOT cleared here:
@@ -130,6 +149,23 @@ def merge_container_coll(field_name: str,
                          incoming_address_offset_bin: bytearray,
                          previous_checked: int
                          ) -> int:
+    """Merge an incoming container collection into the local field state.
+
+    Backs up local container and address files, swaps `incoming_container_bin`
+    in as the local container, diffs against the previous local binary, applies
+    local parallel diffs and non-conflicting incoming excessive entities, and
+    clears `MSKUT_OnRamTmpData` when finished.
+
+    Args:
+        field_name: Name of the container collection field to merge.
+        incoming_container_bin: Incoming (`theirs`) container binary payload.
+        incoming_address_bin: Incoming (`theirs`) address binary table.
+        incoming_address_offset_bin: Incoming (`theirs`) address offset table.
+        previous_checked: Byte offset up to which both sides were last synced.
+
+    Returns:
+        `0` if differences were found and merged, or `1` if no differences exist.
+    """
     # return 0: have diff / 1: no diff
     print(f"[msk_merge] start: field_name={field_name}")
     mskfs_pathsolver = MSKUT_PathSolver()

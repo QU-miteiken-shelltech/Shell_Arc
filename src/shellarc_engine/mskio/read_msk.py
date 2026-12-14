@@ -18,6 +18,25 @@ def get_entities_by_property(
         eluminate_none: bool=True,
         sort_flag: int=1 #0: no-sort 1: sort-by-str 2: sort-by-num
         ) -> list[MSK_Entity]:
+    """Collect entities for a property across all containers in a field.
+
+    Args:
+        target_field_name: Name of the MSK field to scan.
+        requested_property: Property to read from each container.
+        eluminate_duplication: Whether to drop entities with duplicate address
+            values.
+        eluminate_none: Whether to drop entities whose address value is
+            ``None``.
+        sort_flag: Ordering mode: ``0`` for unsorted, ``1`` to sort by string
+            value, or ``2`` to sort numerically when a single integer appears in
+            the value.
+
+    Returns:
+        List of matching ``MSK_Entity`` objects ordered per ``sort_flag``.
+
+    Raises:
+        AssertionError: If ``sort_flag`` is not ``0``, ``1``, or ``2``.
+    """
     assert sort_flag in [0, 1, 2], "sort flag can only be 0(no-sort), 1(sort-as-str), or 2(sort-as-num-if-found)"
     
     entities = []
@@ -55,6 +74,16 @@ def filter_container_by_entity(
         filter_property: MSK_Property,
         filter_entity: MSK_Entity 
         ) -> list[MSK_Container]:
+    """Return containers whose entity for a property matches a target entity.
+
+    Args:
+        target_field_name: Name of the MSK field to search.
+        filter_property: Property to inspect on each container.
+        filter_entity: Reference entity compared via ``general_eq``.
+
+    Returns:
+        List of matching ``MSK_Container`` instances.
+    """
     rtn = []
     for container in MSK_ContainerCollection(field_name=target_field_name).container_iter():
         entity = container.request_entity(requesting_prop=filter_property)
@@ -68,6 +97,17 @@ def solve_abst_edge(
         target_prop: MSK_Property,
         max_count: int=10
         ) -> MSKDN_AbstEdge:
+    """Resolve an abstract hypergraph edge toward a target property.
+
+    Args:
+        field_name: Name of the MSK field backing the hypergraph.
+        upstream_metanodes: Upstream ``MSKDN_Metanode`` inputs for derivation.
+        target_prop: Target ``MSK_Property`` to derive.
+        max_count: Maximum number of candidate matches to consider.
+
+    Returns:
+        Resolved ``MSKDN_AbstEdge`` from ``MSKDN_Hypergraph``.
+    """
     abst_edge = MSKDN_Hypergraph(field_name=field_name).get_abstract_edge(
         upstream_metanodes=upstream_metanodes,
         target_prop=target_prop,
@@ -80,6 +120,16 @@ def filter_container(
         conditions: list[tuple[MSK_Property, MSK_Address]],
         max_count: int=1
         ) -> list[MSK_Container]:
+    """Filter containers in a field matching property-address conditions.
+
+    Args:
+        field_name: Name of the MSK field to search.
+        conditions: Sequence of ``(property, address)`` filter conditions.
+        max_count: Maximum number of matching containers to return.
+
+    Returns:
+        List of matching ``MSK_Container`` instances.
+    """
     containers = MSK_ContainerCollection(field_name=field_name).filter_container(
         conditions=conditions,
         max_count=max_count

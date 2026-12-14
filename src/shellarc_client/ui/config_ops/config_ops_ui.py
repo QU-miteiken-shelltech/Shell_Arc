@@ -27,11 +27,21 @@ class PropertyCards(QLabel):
         self.drag_start_pos = QPoint()
 
     def mousePressEvent(self, event):
+        """Record the drag start position on a left mouse press.
+
+        Args:
+            event: Qt mouse press event.
+        """
         if event.button() == Qt.MouseButton.LeftButton:
             self.drag_start_pos = event.position().toPoint()
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
+        """Initiate a copy drag carrying the property name when moved far enough.
+
+        Args:
+            event: Qt mouse move event.
+        """
         if not event.buttons() & Qt.MouseButton.LeftButton:
             return
         moved_distance = (event.position().toPoint() - self.drag_start_pos).manhattanLength()
@@ -55,14 +65,32 @@ class DroppableArea(QLineEdit):
         self.holding_prop : list[MSK_Property] = []
 
     def dragEnterEvent(self, event):
+        """Accept drag-enter events originating from a ``PropertyCards`` widget.
+
+        Args:
+            event: Qt drag-enter event.
+        """
         if isinstance(event.source(), PropertyCards):
             event.acceptProposedAction()
 
     def dragMoveEvent(self, event):
+        """Accept drag-move events originating from a ``PropertyCards`` widget.
+
+        Args:
+            event: Qt drag-move event.
+        """
         if isinstance(event.source(), PropertyCards):
             event.acceptProposedAction()
 
     def dropEvent(self, event):
+        """Store a dropped ``PropertyCards`` property and update displayed text.
+
+        Replaces any existing property when ``holds_one`` is True, otherwise
+        appends to ``holding_prop``, and accepts the drop action.
+
+        Args:
+            event: Qt drop event.
+        """
         dropped_card: PropertyCards = event.source()
         if dropped_card is not None and isinstance(dropped_card, PropertyCards):
             if self.holds_one:
@@ -97,9 +125,19 @@ class ConfigEditDialog(QDialog):
         self.setLayout(self.dialog_lo)
 
     def read_config_plaintext(self):
+        """Return the current raw text from the configuration editor.
+
+        Returns:
+            The plain-text string in ``self.editor_area``.
+        """
         return self.editor_area.toPlainText()
 
     def accept(self):
+        """Validate that the edited configuration is a JSON object before accepting.
+
+        Displays a warning dialog and keeps the dialog open if the text is not
+        valid JSON or does not decode to a JSON object (``dict``).
+        """
         config_plaintext = self.read_config_plaintext()
         try:
             is_valid = isinstance(json.loads(config_plaintext), dict)

@@ -18,9 +18,16 @@ APP_DIR_NAME = "ShellArc2027"
 
 
 def default_msk_root() -> Path:
-    """The suggested root: the OS application data folder / ShellArc2027.
-    Windows: %APPDATA%\\ShellArc2027, macOS: ~/Library/Application Support/ShellArc2027,
-    Linux: $XDG_DATA_HOME/ShellArc2027 (~/.local/share/ShellArc2027)."""
+    """Return the suggested MSK root in the OS application data folder.
+
+    Uses ``%APPDATA%\\ShellArc2027`` on Windows,
+    ``~/Library/Application Support/ShellArc2027`` on macOS, and
+    ``$XDG_DATA_HOME/ShellArc2027`` (defaulting to
+    ``~/.local/share/ShellArc2027``) on Linux.
+
+    Returns:
+        Path to the default ``ShellArc2027`` data root directory.
+    """
     if sys.platform.startswith("win"):
         base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
     elif sys.platform == "darwin":
@@ -31,13 +38,22 @@ def default_msk_root() -> Path:
 
 
 def env_msk_root() -> Optional[str]:
-    """The raw value of MSK_ROOT, or None when it is unset or empty."""
+    """Return the raw ``MSK_ROOT`` environment variable value.
+
+    Returns:
+        Trimmed ``MSK_ROOT`` string, or ``None`` when unset or empty.
+    """
     value = os.environ.get(ROOT_ENV_VAR, "").strip()
     return value if value else None
 
 
 def usable_msk_root() -> Optional[Path]:
-    """MSK_ROOT when it names an existing folder, else None."""
+    """Return the resolved ``MSK_ROOT`` path when it names an existing folder.
+
+    Returns:
+        Resolved ``Path`` if ``MSK_ROOT`` is set and points to an existing
+        directory, otherwise ``None``.
+    """
     value = env_msk_root()
     if value is None:
         return None
@@ -46,13 +62,29 @@ def usable_msk_root() -> Optional[Path]:
 
 
 def apply_msk_root(path: str | Path) -> Path:
-    """Use `path` as the root in this process (and in the processes it starts)."""
+    """Apply ``path`` as the active MSK root for this process and child processes.
+
+    Args:
+        path: Directory path to set as ``MSK_ROOT`` and configure on
+            ``MSKUT_PathSolver``.
+
+    Returns:
+        The expanded and resolved root ``Path``.
+    """
     resolved = Path(path).expanduser().resolve()
     os.environ[ROOT_ENV_VAR] = str(resolved)
     MSKUT_PathSolver.set_root(resolved)
     return resolved
 
 def profile_line(path: str | Path) -> str:
+    """Format the shell export line for ``MSK_ROOT``.
+
+    Args:
+        path: Root directory path to export.
+
+    Returns:
+        A shell-quoted ``export MSK_ROOT=...`` line.
+    """
     return f"export {ROOT_ENV_VAR}={shlex.quote(str(Path(path).expanduser().resolve()))}"
 
 
@@ -67,12 +99,20 @@ def _shell_profile_path() -> Path:
 
 
 def persist_msk_root(path: str | Path) -> str:
-    """Save MSK_ROOT for later sessions. Returns where it was saved (for showing to the user).
+    """Persist ``MSK_ROOT`` for future sessions.
 
-    macOS / Linux: one "export MSK_ROOT=..." line in the shell startup file ;
-    an existing "export MSK_ROOT=" line there is replaced, other lines are kept.
-    Windows: the user environment variable (setx).
-    Takes effect for programs started from a new terminal (Windows: newly started programs)."""
+    On macOS and Linux, writes or replaces an ``export MSK_ROOT=...`` line in
+    the shell startup file while preserving all other lines. On Windows, sets
+    the user environment variable via ``setx``. Changes take effect in new
+    terminals (or newly started programs on Windows).
+
+    Args:
+        path: Root directory path to persist.
+
+    Returns:
+        Human-readable location where ``MSK_ROOT`` was saved (shell profile
+        path or Windows user environment variable description).
+    """
     resolved = Path(path).expanduser().resolve()
     if sys.platform.startswith("win"):
         subprocess.run(["setx", ROOT_ENV_VAR, str(resolved)], check=True, capture_output=True)
@@ -93,8 +133,11 @@ def persist_msk_root(path: str | Path) -> str:
 
 
 def forget_msk_root() -> None:
-    """Undo apply_msk_root and persist_msk_root for the current root.
-    A different root saved earlier is left as it is."""
+    """Undo ``apply_msk_root`` and ``persist_msk_root`` for the current root.
+
+    Any different root previously persisted in the shell profile or user
+    environment is left unchanged.
+    """
     root = MSKUT_PathSolver().root_dir
     if sys.platform.startswith("win"):
         import winreg

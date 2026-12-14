@@ -43,6 +43,12 @@ class MSK_Field:
 
     @classmethod
     def field_names(cls) -> list[str]:
+        """Return all field names registered in the local MSK field tables.
+
+        Returns:
+            List of declared field name strings, or an empty list if the field
+            binary files do not exist.
+        """
         mskfs_pathsolver = MSKUT_PathSolver()
 
         if MSKUT_OnRamData.field_offset_bin is None:
@@ -118,6 +124,14 @@ class MSK_Field:
         self._write_binaries()
 
     def def_field(self, prop: MSK_Property, type: MSK_Type) -> None:
+        """Register a `(prop, type)` pair in this field and persist the tables.
+
+        No action is taken if `(prop, type)` is already present in `self.field_ls`.
+
+        Args:
+            prop: `MSK_Property` to register under this field.
+            type: `MSK_Type` bound to `prop` in this field.
+        """
         if (prop, type) in self.field_ls:
             return
 

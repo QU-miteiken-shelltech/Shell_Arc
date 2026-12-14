@@ -52,6 +52,11 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
         )
 
     def append(self, object):
+        """Append `object` to the container if it is an `MSK_Entity`.
+
+        Args:
+            object: Candidate item to append; non-`MSK_Entity` values are ignored.
+        """
         if not isinstance(object, MSK_Entity):
             return
         return super().append(object)
@@ -59,6 +64,14 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
     def request_adress(self,
                        requesting_prop: MSK_Property
                        ) -> MSK_Address:
+        """Return the address bound to `requesting_prop` in this container.
+
+        Args:
+            requesting_prop: Property whose address is requested.
+
+        Returns:
+            The matching `MSK_Address`, or a null `MSK_Address` if absent.
+        """
         for entity in self:
             if entity.prop == requesting_prop:
                 return entity.address
@@ -68,6 +81,15 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
     def request_entity(self,
                        requesting_prop: MSK_Property
                        ) -> MSK_Entity:
+        """Return the entity for `requesting_prop` in this container.
+
+        Args:
+            requesting_prop: Property whose entity is requested.
+
+        Returns:
+            The matching `MSK_Entity`, or an `MSK_Entity` holding a null address
+            when the property is absent.
+        """
         for entity in self:
             if entity.prop == requesting_prop:
                 return entity
@@ -85,6 +107,16 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
                                 prop_name: str,
                                 type_name: str
                                 ) -> MSK_Entity:
+        """Return an entity matching `prop_name` and `type_name`.
+
+        Args:
+            prop_name: Name of the requested property.
+            type_name: Type name of the requested property.
+
+        Returns:
+            The matching `MSK_Entity`, or a null-addressed `MSK_Entity` for the
+            resolved property if absent.
+        """
         from shellarc_msk.mskob.type_obj import MSK_Type
         for entity in self:
             if (entity.prop.prop_name == prop_name and
@@ -104,6 +136,14 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
         )
 
     def request_property_from_name(self, prop_name: str) -> list[MSK_Property]:
+        """Find all properties in this container matching `prop_name`.
+
+        Args:
+            prop_name: Property name to search for.
+
+        Returns:
+            List of `MSK_Property` objects whose `prop_name` matches.
+        """
         existing_properties = [
             entity.prop for entity in self 
             if entity.prop.prop_name == prop_name
@@ -114,6 +154,15 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
             self, 
             get_name: bool=False
             ) -> list[MSK_Property] | list[str]:
+        """List all properties present in this container.
+
+        Args:
+            get_name: If `True`, return property name strings instead of
+                `MSK_Property` objects. Defaults to `False`.
+
+        Returns:
+            List of `MSK_Property` instances or property name strings.
+        """
         existing_properties = [
             entity.prop for entity in self
         ] if not get_name else [
@@ -128,6 +177,22 @@ class MSK_Container(UserList[MSK_Entity], MSK_ContainerCollection):
                      is_absolute_step: bool=False,
                      do_override: bool=False
                      ) -> MSK_Entity:
+        """Write or update an entity for `prop` in this container.
+
+        Delegates to `MSK_ContainerCollection` using `self.container_index`,
+        forcing an append when the container currently has no entities.
+
+        Args:
+            prop: Target `MSK_Property` to write or step.
+            adress: Explicit `MSK_Address` to assign (mutually exclusive with
+                `proceed_step`).
+            proceed_step: Relative or absolute step in `prop`'s literal list
+                (mutually exclusive with `adress`).
+            is_absolute_step: If `True`, treat `proceed_step` as an absolute
+                index in `type_literals`. Defaults to `False`.
+            do_override: If `True`, allow writing properties undefined in the
+                field schema. Defaults to `False`.
+        """
         if len(self) == 0:
             super()._internal_write_entity(
                 container_index=self.container_index,

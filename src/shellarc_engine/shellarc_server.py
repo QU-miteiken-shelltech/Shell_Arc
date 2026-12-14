@@ -28,8 +28,12 @@ TEMP_INFO_PATH = Path(tempfile.gettempdir()) / f"shellarc-{getuser()}" / "server
 _captured_log_dir: Path | None = None
 
 def capture_stdouts():
-    """Send stdout and stderr of the server (and of the programs it starts) to <root>/logs/.
-    Does nothing while there is no root: it is called again when one is set."""
+    """Redirect stdout and stderr to log files under ``<root>/logs/``.
+
+    Redirects output for both the server and any child processes it starts.
+    Does nothing while no valid root directory is configured; called again
+    once a root is set.
+    """
     global _captured_log_dir
     root = MSKUT_PathSolver.root or os.environ.get(ROOT_ENV_VAR, "").strip()
     if not root or not Path(root).expanduser().is_dir():
@@ -114,6 +118,15 @@ class _InfoPublisher:
             self.written.add(path)
 
     def publish(self, info: dict) -> None:
+        """Record server connection metadata and write ``server.json``.
+
+        Writes under ``MSK_ROOT`` when a valid root directory is configured,
+        or falls back to ``TEMP_INFO_PATH``.
+
+        Args:
+            info: Dictionary containing ``"host"``, ``"port"``, and
+                ``"token"``.
+        """
         with self.lock:
             self.info = info
             root = os.environ.get(ROOT_ENV_VAR, "").strip()
@@ -123,6 +136,7 @@ class _InfoPublisher:
                 self._write(TEMP_INFO_PATH)
 
     def remove(self) -> None:
+        """Remove published ``server.json`` files matching this server's token."""
         with self.lock:
             if self.info is not None:
                 for path in self.written:
@@ -279,6 +293,7 @@ class ShellarcEngineBoot:
             MachSignals.signal(signal.SIGINT, lambda *_: self._quit_app(self.icon, None))
 
     def run(self):
+        """Start background workers, run the tray icon loop, and clean up on exit."""
         self._start_server()
         threading.Thread(target=self._watch_loop, daemon=True).start()
         # starting the machine takes a while, so the server does not wait for it

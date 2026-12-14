@@ -33,11 +33,16 @@ class _Cancelled(Exception):
 
 
 def data_dirs() -> list[str]:
-    """Folder names of the mskfs_xxx properties of MSKUT_PathSolver. A trailing "_"
-    (mskfs_tmp_) marks a folder that is not data.
+    """Return folder names for data-bearing ``mskfs_xxx`` properties of ``MSKUT_PathSolver``.
 
-    Only the names are read: calling a property would create its folder. The other
-    mskfs_ members (path, ref) are methods, not folders."""
+    Properties ending with ``"_"`` (such as ``mskfs_tmp_``) mark non-data
+    folders and are excluded. Only property names are inspected because
+    accessing a property would create its folder; ``mskfs_`` methods such as
+    ``path`` and ``ref`` are also excluded.
+
+    Returns:
+        List of data folder names derived by stripping the ``"mskfs_"`` prefix.
+    """
     return [
         name.removeprefix("mskfs_") for name, member in vars(MSKUT_PathSolver).items()
         if name.startswith("mskfs_") and isinstance(member, property) and not name.endswith("_")
@@ -59,7 +64,17 @@ def _items(root: Path) -> list[Path]:
 
 
 def existing_items(root: str) -> list[str]:
-    """Names of the files and folders in the root, without the kept folders and earlier backups."""
+    """List non-kept files and folders currently present in the root directory.
+
+    Excludes non-data kept folders (such as ``tmp/``, ``logs/``, ``.DS_Store``)
+    and earlier ``backup_<timestamp>`` directories.
+
+    Args:
+        root: Path to the MSK data root directory.
+
+    Returns:
+        Sorted list of item names found in ``root``.
+    """
     return [item.name for item in _items(Path(root))]
 
 
@@ -71,12 +86,28 @@ def _check_own_folder(root: Path) -> None:
 
 
 def clearable_dirs(root: str) -> list[str]:
-    """The folders that clear_msk_root() deletes: the data folders of MSKUT_PathSolver."""
+    """List existing data folders in ``root`` that ``clear_msk_root()`` deletes.
+
+    Args:
+        root: Path to the MSK data root directory.
+
+    Returns:
+        List of existing directory names matching ``data_dirs()``.
+    """
     return [name for name in data_dirs() if (Path(root) / name).is_dir()]
 
 
 def clear_msk_root(root: str) -> None:
-    """Delete the folders of clearable_dirs(). Everything else in the root is kept."""
+    """Delete the folders listed by ``clearable_dirs()``, keeping everything else.
+
+    Symlinks are unlinked without deleting their targets.
+
+    Args:
+        root: Path to the MSK data root directory.
+
+    Raises:
+        ProfileError: If ``root`` is or contains the user's home directory.
+    """
     _check_own_folder(Path(root))
     for name in clearable_dirs(root):
         folder = Path(root) / name
@@ -87,7 +118,17 @@ def clear_msk_root(root: str) -> None:
 
 
 def backup_root(root: str) -> str:
-    """Move what existing_items() lists to backup_<time>/ in the root. Returns that folder."""
+    """Move items listed by ``existing_items()`` into a timestamped backup folder.
+
+    Args:
+        root: Path to the MSK data root directory.
+
+    Returns:
+        Path string of the newly created ``backup_<timestamp>`` directory.
+
+    Raises:
+        ProfileError: If ``root`` is or contains the user's home directory.
+    """
     _check_own_folder(Path(root))
     items = _items(Path(root))
     dest = Path(root) / f"backup_{datetime.datetime.now():%Y%m%d%H%M%S}"
@@ -98,7 +139,18 @@ def backup_root(root: str) -> str:
 
 
 def is_profile_url(url: str) -> bool:
-    """https only: a profile can bring packages and tools that are run later."""
+    """Validate that a profile URL uses HTTPS and specifies a hostname.
+
+    Restricted to HTTPS because profiles can deliver packages and tools that
+    are executed later.
+
+    Args:
+        url: URL string to validate.
+
+    Returns:
+        ``True`` if ``url`` is an HTTPS URL with a hostname, ``False``
+        otherwise.
+    """
     try:
         parts = urlsplit(url)
         return parts.scheme == "https" and bool(parts.hostname)
@@ -107,6 +159,12 @@ def is_profile_url(url: str) -> bool:
 
 def write_mount_dir(root: str | Path, 
                     mount_dir: str | Path):
+    """Persist ``mounted_dir`` in ``<root>/client/client_config.json``.
+
+    Args:
+        root: Path to the MSK data root directory.
+        mount_dir: Path to store as ``"mounted_dir"``.
+    """
     root = Path(root)
     mount_dir = Path(mount_dir)
     with open(root / "client/client_config.json", "r", encoding="utf-8") as f:
@@ -117,6 +175,12 @@ def write_mount_dir(root: str | Path,
 
 def use_default_init_profile(root: str | Path, 
                              mount_dir: str | Path):
+    """Initialize an MSK data root from the bundled default profile template.
+
+    Args:
+        root: Destination MSK data root directory.
+        mount_dir: Mounted workspace directory to record in ``client_config.json``.
+    """
     root = Path(root)
     mount_dir = Path(mount_dir)
     moved_dir = shutil.copytree(
@@ -143,10 +207,16 @@ class ProfileInstaller:
         self._lock = threading.Lock()
 
     def start(self) -> None:
+        """Start downloading and installing the profile in a daemon thread."""
         threading.Thread(target=self._run, daemon=True).start()
 
     def cancel(self) -> bool:
-        """False when it is too late: the files are being put into the root."""
+        """Request cancellation of the in-progress profile installation.
+
+        Returns:
+            ``True`` if cancellation was recorded, or ``False`` if it is too
+            late because files are already being moved into the root.
+        """
         with self._lock:
             if self._moving:
                 return False
