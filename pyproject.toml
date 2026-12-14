@@ -13,6 +13,7 @@ dependencies = [
     "certifi>=2026.10.23",
     "matrix-nio>=0.26.0",
     "pillow>=13.0.0",
+    "pygit2>=1.21.0",
     "pyside6>=6.12.0",
     "pystray>=0.19.5",
     "python-dotenv>=1.2.4",
