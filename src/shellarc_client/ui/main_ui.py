@@ -39,10 +39,10 @@ class MainWindow(QMainWindow):
             self.tab_widget.addTab(config_ops_tab, self.tr("Config"))
             return
 
-        print("CALL")
-        from shellarc_client.ui.call_ops.call_ops_ui import CallOpsUi
-        call_ops_tab = CallOpsUi()
-        self.tab_widget.addTab(call_ops_tab, self.tr("Call"))
+        # print("CALL")
+        # from shellarc_client.ui.call_ops.call_ops_ui import CallOpsUi
+        # call_ops_tab = CallOpsUi()
+        # self.tab_widget.addTab(call_ops_tab, self.tr("Call"))
 
         print("TASK")
         from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi

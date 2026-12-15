@@ -15,7 +15,7 @@ class RemoteKeyPrefix(StrEnum):
 
 class TransferBase:
     def __init__(self):
-        load_dotenv(str(Path(__file__).resolve().parents[4] / ".secret/.env"))
+        load_dotenv(str(Path(__file__).resolve().parents[3] / ".secret/.env"))
         TOKEN = os.environ["R2_API_TOKEN"]
         self.AUTH = {"Authorization" : f"Bearer {TOKEN}"}
         self.API_URL = os.environ["API_ENTRY_URL"]
