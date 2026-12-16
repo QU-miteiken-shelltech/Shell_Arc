@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShellArc 2027 — Open source creative production pipeline</title>
-<meta name="description" content="ShellArc 2027 is an open source platform for creative production: asset and task management, a hypergraph spreadsheet, and a DCC launcher.">
+<title>ShellArc 2027 — 作品づくりのファイルと進み具合を、ひとつに</title>
+<meta name="description" content="ShellArc 2027 は、アニメ、ゲーム、イラスト、映像などをチームで作る人のための、無料のオープンソース制作管理アプリです。">
 <link rel="icon" href="assets/icon.png">
 <style>
 :root {
@@ -141,6 +141,27 @@ a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
 footer { border-top: 1px solid rgb(255 255 255 / .06); padding: 34px 0 48px; font-size: 13px; color: var(--muted); }
 footer .wrap { display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: space-between; }
 
+.timeline { display: grid; gap: 12px; max-width: 820px; }
+.moment {
+  display: grid; grid-template-columns: 46px 1fr; gap: 18px; align-items: start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
+}
+.moment b {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--violet)); color: #fff; font-size: 17px;
+}
+.moment h3 { font-size: 17px; line-height: 1.5; }
+.moment p { font-size: 14px; color: var(--muted); }
+.faq { display: grid; gap: 10px; max-width: 820px; }
+.faq details { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+.faq summary { padding: 16px 20px; cursor: pointer; font-weight: 550; }
+.faq details p { padding: 0 20px 18px; font-size: 14px; color: var(--muted); }
+.dev-divider { text-align: center; padding: 80px 24px 64px; background: var(--panel-2); border-top: 1px solid var(--border); }
+.dev-divider h2 { font-size: clamp(27px, 4vw, 38px); margin: 6px 0 8px; }
+.dev-divider p { color: var(--muted); }
+@media (max-width: 1020px) {
+  .nav nav a:not(.gh) { display: none; }
+}
 @media (max-width: 920px) {
   .nav nav a:not(.gh) { display: none; }
   .grid { grid-template-columns: 1fr 1fr; }
@@ -160,7 +181,7 @@ footer .wrap { display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: 
   (() => {
     let lang = null;
     try { lang = localStorage.getItem("shellarc-lang"); } catch {}
-    if (lang !== "ja" && lang !== "en") lang = navigator.language.startsWith("ja") ? "ja" : "en";
+    if (lang !== "ja" && lang !== "en") lang = "ja";
     document.documentElement.dataset.lang = document.documentElement.lang = lang;
   })();
 </script>
@@ -171,11 +192,11 @@ footer .wrap { display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: 
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/icon.png" alt="">ShellArc 2027</a>
     <nav>
-      <a href="#features"><span lang="ja">機能</span><span lang="en">Features</span></a>
-      <a href="#architecture"><span lang="ja">アーキテクチャ</span><span lang="en">Architecture</span></a>
-      <a href="#start"><span lang="ja">はじめる</span><span lang="en">Get started</span></a>
-      <a href="#docs"><span lang="ja">ドキュメント</span><span lang="en">Docs</span></a>
-      <a href="#contribute"><span lang="ja">貢献</span><span lang="en">Contribute</span></a>
+      <a href="#features"><span lang="ja">できること</span><span lang="en">Features</span></a>
+      <a href="#day"><span lang="ja">使い方</span><span lang="en">How it works</span></a>
+      <a href="#begin"><span lang="ja">始め方</span><span lang="en">Getting started</span></a>
+      <a href="#faq"><span lang="ja">よくある質問</span><span lang="en">FAQ</span></a>
+      <a href="#developers"><span lang="ja">開発者向け</span><span lang="en">Developers</span></a>
       <a class="gh" href="https://github.com/QU-miteiken-shelltech/Shell_Arc">GitHub</a>
     </nav>
     <button class="lang" type="button">
@@ -185,84 +206,142 @@ footer .wrap { display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: 
 </header>
 
 <div class="hero">
-  <div class="eyebrow">Open source · Apache 2.0</div>
+  <div class="eyebrow">Free &amp; Open source</div>
   <h1>ShellArc <span>2027</span></h1>
-  <p class="lead" lang="ja">アセットとタスクの管理、ハイパーグラフ型スプレッドシート、DCC ランチャーをひとつに。クリエイティブ制作のための、オープンソースのパイプラインプラットフォームです。</p>
-  <p class="lead" lang="en">Asset and task management, a hypergraph spreadsheet, and a DCC launcher in one place. An open source pipeline platform for creative production.</p>
+  <p class="lead" lang="ja">あのファイルどこ？ これ誰がやってる？ もう終わった？<br>ShellArc は、作品づくりのファイルと進み具合をひとつにまとめる、チームのための無料のアプリです。</p><p class="lead" lang="en">Where's that file? Who's on this? Is it done yet?<br>ShellArc is a free app that keeps your team's files and progress together while you make things.</p>
   <div class="actions">
-    <a class="btn primary" href="#start"><span lang="ja">はじめる</span><span lang="en">Get started</span></a>
-    <a class="btn" href="https://github.com/QU-miteiken-shelltech/Shell_Arc"><span lang="ja">GitHub で見る</span><span lang="en">View on GitHub</span></a>
+    <a class="btn primary" href="#features"><span lang="ja">できることを見る</span><span lang="en">See what it does</span></a>
+    <a class="btn" href="#begin"><span lang="ja">始め方</span><span lang="en">Getting started</span></a>
   </div>
   <div class="badges">
-    <span>Python 3.13+</span><span>PySide6</span><span>RPyC</span><span>Cloudflare Workers + R2</span>
+    <span lang="ja">アニメ・ゲーム・イラスト・映像の制作に</span><span lang="en">For animation, games, illustration and video</span>
   </div>
 </div>
+
+<section id="pains">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">For creators</div>
+      <h2><span lang="ja">こんなこと、ありませんか？</span><span lang="en">Sound familiar?</span></h2>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="tag">FILES</span>
+        <h3><span lang="ja">「最終_v2_本当に最終.psd」</span><span lang="en">"final_v2_REALLY_final.psd"</span></h3>
+        <p lang="ja">どれが最新かわからない。開いて確かめて、結局本人に聞いている。</p><p lang="en">Nobody knows which one is current. You open three, then message the artist anyway.</p>
+      </div>
+      <div class="card"><span class="tag">PROGRESS</span>
+        <h3><span lang="ja">「カット 12、今どうなってる？」</span><span lang="en">"Where are we on shot 12?"</span></h3>
+        <p lang="ja">進み具合を知るために、チャットをさかのぼったり、みんなに聞いて回ったり。</p><p lang="en">Finding out means scrolling back through chat or asking around.</p>
+      </div>
+      <div class="card"><span class="tag">HANDOFF</span>
+        <h3><span lang="ja">「データどこに送ればいい？」</span><span lang="en">"Where do I send this?"</span></h3>
+        <p lang="ja">人によって渡し方がばらばら。受け取った後の整理も毎回手作業。</p><p lang="en">Everyone hands work over differently, and someone sorts it out by hand every time.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section id="features">
   <div class="wrap">
     <div class="sec-head">
       <div class="eyebrow">Features</div>
-      <h2><span lang="ja">制作の流れを、ひとつの画面で</span><span lang="en">Your whole production, one window</span></h2>
-      <p lang="ja">同じデータを、作業に合った見方で扱えます。タスクとして、表として、グラフとして。</p>
-      <p lang="en">Work with the same data in the shape that fits the job: as tasks, as a table, or as a graph.</p>
+      <h2><span lang="ja">ShellArc でできること</span><span lang="en">What ShellArc does</span></h2>
     </div>
     <div class="grid">
-      <div class="card"><span class="tag">TASK</span>
-        <h3><span lang="ja">ファイルとタスクをつなぐ</span><span lang="en">Files tied to tasks</span></h3>
-        <p lang="ja">作業フォルダをスキャンしてファイルとコンテナを 1 対 1 で追跡。編集を検出し、式で動くカスタムタグやワークフローを使えます。</p>
-        <p lang="en">Scans your working folder, tracks files 1-to-1 with containers, detects edits, and drives custom tags and workflow actions.</p>
+      <div class="card"><span class="tag"><span lang="ja">タスク</span><span lang="en">TASKS</span></span>
+        <h3><span lang="ja">自分の作業がすぐわかる</span><span lang="en">See your work at a glance</span></h3>
+        <p lang="ja">作業ファイルとタスクを結びつけて一覧に。編集したファイルは ShellArc が気づきます。「急ぎ」のような自分たち用のタグも作れます。</p><p lang="en">Your files and tasks in one list. ShellArc notices when a file has been edited, and you can make your own tags, like “urgent”.</p>
       </div>
-      <div class="card"><span class="tag">TABLE</span>
-        <h3><span lang="ja">ハイパーグラフ型の表</span><span lang="en">Hypergraph spreadsheets</span></h3>
-        <p lang="ja">MSK のプロパティをヘッダーに、セルはハイパーグラフから導出。作った表は JSON テンプレートとして保存できます。</p>
-        <p lang="en">MSK properties become headers and cells are derived from the hypergraph. Save any layout as a JSON template.</p>
+      <div class="card"><span class="tag"><span lang="ja">受け渡し</span><span lang="en">HANDOFF</span></span>
+        <h3><span lang="ja">出す、もらう、OK を出す</span><span lang="en">Submit, fetch, approve</span></h3>
+        <p lang="ja">アップロード、ダウンロード、承認の流れが用意されています。誰が出して、誰が OK したかが記録に残ります。</p><p lang="en">Upload, download and approval workflows are included, with a record of who submitted and who signed off.</p>
       </div>
-      <div class="card"><span class="tag">GRAPH</span>
-        <h3><span lang="ja">関係をノードで見る</span><span lang="en">See the connections</span></h3>
-        <p lang="ja">コンテナのメタノードから、ノード・ポート・ワイヤーによるインタラクティブなグラフを組み立てます。</p>
-        <p lang="en">An interactive scene of nodes, ports and wires, built from container metanodes.</p>
+      <div class="card"><span class="tag"><span lang="ja">テーブル</span><span lang="en">TABLE</span></span>
+        <h3><span lang="ja">全体の進み具合を表で</span><span lang="en">The big picture, as a table</span></h3>
+        <p lang="ja">「カット × 工程」のように、見たい項目を縦と横に並べて表にできます。よく使う表は保存しておけます。</p><p lang="en">Lay out what you care about in rows and columns, such as shots by stage, and save the tables you use often.</p>
       </div>
-      <div class="card"><span class="tag">CHAT</span>
-        <h3><span lang="ja">会話の隣に文脈を</span><span lang="en">Chat with context</span></h3>
-        <p lang="ja"><code>shellarc-chatops</code> を組み込み、チャンネルごとに同期したノードグラフと、絞り込んだタスクを表示します。</p>
-        <p lang="en">Embeds <code>shellarc-chatops</code>, with a synchronized node graph and filtered task chips for each channel.</p>
+      <div class="card"><span class="tag"><span lang="ja">グラフ</span><span lang="en">GRAPH</span></span>
+        <h3><span lang="ja">つながりを図で</span><span lang="en">Connections, as a diagram</span></h3>
+        <p lang="ja">どれとどれが関係しているのかを、点と線の図で見られます。</p><p lang="en">See what relates to what as a map of dots and lines.</p>
       </div>
-      <div class="card"><span class="tag">LAUNCHER</span>
-        <h3><span lang="ja">49 種のツールを起動</span><span lang="en">49 tools, auto-detected</span></h3>
-        <p lang="ja">Blender、Maya、Houdini、CLIP STUDIO PAINT、Unreal Engine、Unity、Nuke などを自動検出。バージョン照合にも対応します。</p>
-        <p lang="en">Finds and launches Blender, Maya, Houdini, CLIP STUDIO PAINT, Unreal Engine, Unity, Nuke and more, with version matching.</p>
+      <div class="card"><span class="tag"><span lang="ja">チャット</span><span lang="en">CHAT</span></span>
+        <h3><span lang="ja">作業の話は、作業の横で</span><span lang="en">Talk next to the work</span></h3>
+        <p lang="ja">チャンネルごとに、関係するタスクを見ながら話せます。</p><p lang="en">Each channel shows the tasks it's about, right beside the conversation.</p>
       </div>
-      <div class="card"><span class="tag">PACKAGE</span>
-        <h3><span lang="ja">プラグインで拡張</span><span lang="en">Extend with packages</span></h3>
-        <p lang="ja">CLI、Qt、Web ベースのツールをパッケージとして追加できます。CLI ツールは Podman コンテナでの実行にも対応。</p>
-        <p lang="en">Add your own CLI, Qt or web-based tools as packages. CLI tools can run isolated in Podman containers.</p>
-      </div>
-      <div class="card"><span class="tag">MSK</span>
-        <h3><span lang="ja">独自のバイナリストア</span><span lang="en">Purpose-built binary store</span></h3>
-        <p lang="ja">型付きプロパティ、メモリマップドなコンテナレコード、決定的な 128 ビット ID。バイナリのまま差分とマージができます。</p>
-        <p lang="en">Typed properties, memory-mapped container records and deterministic 128-bit IDs, with native binary diff and merge.</p>
-      </div>
-      <div class="card"><span class="tag">SYNC</span>
-        <h3><span lang="ja">チームで同期</span><span lang="en">Sync as a team</span></h3>
-        <p lang="ja">Cloudflare Workers と R2 でデータを同期し、Durable Object の分散ロックで複数ユーザーの書き込みを調整します。</p>
-        <p lang="en">Syncs through Cloudflare Workers and R2, with a Durable Object lock coordinating writes from multiple users.</p>
-      </div>
-      <div class="card"><span class="tag">CLI</span>
-        <h3><span lang="ja">スクリプトから操作</span><span lang="en">Scriptable</span></h3>
-        <p lang="ja">フィールド、型、プロパティ、コンテナ、管理ファイルをコマンドラインから扱えます。<code>--json</code> 出力つき。</p>
-        <p lang="en">Drive fields, types, properties, containers and managed files from the command line, with <code>--json</code> output.</p>
+      <div class="card"><span class="tag"><span lang="ja">ランチャー</span><span lang="en">LAUNCHER</span></span>
+        <h3><span lang="ja">いつものソフトをここから</span><span lang="en">Your usual apps, one click away</span></h3>
+        <p lang="ja">CLIP STUDIO PAINT、Blender、Maya、Unity、Adobe のソフトなど 49 種類に対応。パソコンに入っているものを自動で見つけます。</p><p lang="en">Works with 49 apps, including CLIP STUDIO PAINT, Blender, Maya, Unity and Adobe’s. It finds the ones already on your computer.</p>
       </div>
     </div>
   </div>
 </section>
+
+<section id="day">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">How it works</div>
+      <h2><span lang="ja">たとえば、ある 1 日</span><span lang="en">A day with ShellArc</span></h2>
+      <p lang="ja">イラストを描くメンバーの場合です。</p><p lang="en">Say you're an illustrator on the team.</p>
+    </div>
+    <div class="timeline">
+      <div class="moment"><b>1</b><div><h3><span lang="ja">朝、ファイルを受け取る</span><span lang="en">Morning: get the file</span></h3><p lang="ja">前の工程の人が出したラフを、「ダウンロード」で自分の作業フォルダへ。</p><p lang="en">Download the rough from the previous artist straight into your working folder.</p></div></div>
+      <div class="moment"><b>2</b><div><h3><span lang="ja">いつものソフトで描く</span><span lang="en">Draw in your usual app</span></h3><p lang="ja">ランチャーから CLIP STUDIO PAINT を開いて作業。描き方は今までと何も変わりません。</p><p lang="en">Open CLIP STUDIO PAINT from the launcher. How you draw doesn't change at all.</p></div></div>
+      <div class="moment"><b>3</b><div><h3><span lang="ja">できたら、出す</span><span lang="en">Done? Submit it</span></h3><p lang="ja">「アップロード」するとファイルがチームに共有され、誰が何を出したかも記録されます。</p><p lang="en">Upload it. The file is shared with the team, along with who submitted what.</p></div></div>
+      <div class="moment"><b>4</b><div><h3><span lang="ja">ディレクターが OK を出す</span><span lang="en">The director signs off</span></h3><p lang="ja">中身を確認して「承認」。進み具合が「承認済み」になり、次の人が取りかかれます。</p><p lang="en">They check it and hit approve. It's marked approved, and the next person can start.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="begin">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Getting started</div>
+      <h2><span lang="ja">始め方</span><span lang="en">Getting started</span></h2>
+      <p lang="ja">今はまだインストーラーがなく、最初の 1 回だけコマンドの入力が必要です。</p><p lang="en">There's no installer yet, so the very first setup involves typing a few commands.</p>
+    </div>
+    <div class="two">
+      <div class="card"><span class="tag">TEAM</span>
+        <h3><span lang="ja">チームに参加する人</span><span lang="en">Joining a team</span></h3>
+        <p lang="ja">1. チームの詳しい人に、インストールを手伝ってもらう<br>2. 初回の案内画面に、チームからもらった URL を貼る<br>3. 作業に使うフォルダを選んだら、準備完了</p><p lang="en">1. Have someone technical on your team help you install it<br>2. Paste the URL your team gave you into the welcome screen<br>3. Pick the folder you'll work in, and you're set</p>
+      </div>
+      <div class="card"><span class="tag">SOLO</span>
+        <h3><span lang="ja">ひとりで試す人</span><span lang="en">Trying it solo</span></h3>
+        <p lang="ja">1. <a href="#start">インストール手順</a>に沿って入れる<br>2. 初回の案内画面で、標準の設定を選ぶ<br>3. 作業に使うフォルダを選んだら、準備完了</p><p lang="en">1. Install it with the <a href="#start">setup steps</a><br>2. Choose the default setup on the welcome screen<br>3. Pick the folder you'll work in, and you're set</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">FAQ</div>
+      <h2><span lang="ja">よくある質問</span><span lang="en">Frequently asked questions</span></h2>
+    </div>
+    <div class="faq">
+      <details><summary><span lang="ja">お金はかかりますか？</span><span lang="en">Does it cost anything?</span></summary><p lang="ja">アプリは無料です。チームでの共有には Cloudflare というクラウドサービスを使うので、使う量によってはそちらに料金がかかることがあります。</p><p lang="en">The app is free. Team sharing runs on Cloudflare, a cloud service, which may charge depending on how much you use.</p></details>
+      <details><summary><span lang="ja">プログラミングができなくても使えますか？</span><span lang="en">Do I need to know how to code?</span></summary><p lang="ja">ふだんの操作はボタンとマウスでできます。ただ、今はまだインストーラーがないので、最初の準備にはコマンドの入力が必要です。詳しい人に一度手伝ってもらうのがおすすめです。</p><p lang="en">Day-to-day use is buttons and a mouse. There's no installer yet, though, so the first setup involves typing commands. We recommend getting help from someone technical, once.</p></details>
+      <details><summary><span lang="ja">今使っているソフトをやめないといけませんか？</span><span lang="en">Do I have to give up my current tools?</span></summary><p lang="ja">いいえ。描く、作る作業は今までのソフトのままです。ShellArc が受け持つのは、ファイルと進み具合の管理です。</p><p lang="en">No. You keep making things in the same apps. ShellArc looks after the files and the progress around them.</p></details>
+      <details><summary><span lang="ja">ひとりでも使えますか？</span><span lang="en">Can I use it on my own?</span></summary><p lang="ja">使えます。タスクの整理やランチャーは、チームの共有を設定しなくても試せます。</p><p lang="en">Yes. You can try task management and the launcher without setting up team sharing.</p></details>
+      <details><summary><span lang="ja">日本語で使えますか？</span><span lang="en">Is it available in Japanese?</span></summary><p lang="ja">はい。アプリの画面は日本語と英語に対応しています。</p><p lang="en">Yes. The app is available in Japanese and English.</p></details>
+      <details><summary><span lang="ja">機能を足せますか？</span><span lang="en">Can I add features?</span></summary><p lang="ja">「パッケージ」という形でツールを足せます。たとえば、かんたんなペイントツールや、AI と話せるツールが付いています。</p><p lang="en">Yes, with “packages”. A simple paint tool and an AI chat tool come included, for example.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="dev-divider" id="developers">
+  <div class="eyebrow">For developers</div>
+  <h2><span lang="ja">開発者向け</span><span lang="en">For developers</span></h2>
+  <p lang="ja">ここから下は、インストールする人、仕組みを知りたい人、一緒に作りたい人向けです。</p><p lang="en">Everything below is for people installing ShellArc, curious how it works, or wanting to help build it.</p>
+</div>
 
 <section id="architecture">
   <div class="wrap">
     <div class="sec-head">
       <div class="eyebrow">Architecture</div>
       <h2><span lang="ja">UI とエンジンは別プロセス</span><span lang="en">UI and engine, decoupled</span></h2>
-      <p lang="ja">データを扱うのはローカルのヘッドレスなエンジンです。デスクトップアプリも CLI も、同じエンジンに RPyC で接続します。エンジンと MSK は Qt に依存しません。</p>
-      <p lang="en">A headless local engine owns the data. The desktop app and the CLI both talk to it over RPyC, and neither the engine nor MSK depends on Qt.</p>
+      <p lang="ja">データを扱うのはローカルのヘッドレスなエンジンです。デスクトップアプリも CLI も、同じエンジンに RPyC で接続します。エンジンと MSK は Qt に依存しません。データは独自のバイナリストア MSK に保存され、チームの同期は Durable Object のロックで書き込みを調整します。</p>
+      <p lang="en">A headless local engine owns the data. The desktop app and the CLI both talk to it over RPyC, and neither the engine nor MSK depends on Qt. Data lives in MSK, a purpose-built binary store, and team sync coordinates writes with a Durable Object lock.</p>
     </div>
     <div class="arch">
       <div class="layer"><code>shellarc_client<br>shellarc_cli</code>
@@ -284,7 +363,7 @@ footer .wrap { display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: 
   <div class="wrap">
     <div class="sec-head">
       <div class="eyebrow">Get started</div>
-      <h2><span lang="ja">4 ステップで動かす</span><span lang="en">Up and running in four steps</span></h2>
+      <h2><span lang="ja">インストール手順</span><span lang="en">Setup steps</span></h2>
     </div>
     <div class="steps">
       <div class="step">
