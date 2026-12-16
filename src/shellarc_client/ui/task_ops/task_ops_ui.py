@@ -175,7 +175,7 @@ class TaskOpsUi(QWidget):
                     info={"untracked": [file_path]}
                 ) 
             elif operation_type == "REMOVE":
-                ignored_dir = mount_file_manager.mounted_dir / "ignore"
+                ignored_dir = ReadClientConfig.get_mounted_dir() / "ignore"
                 if not ignored_dir.exists():
                     ignored_dir.mkdir(parents=True, exist_ok=False)
                 shutil.copy2(file_path, ignored_dir)

@@ -21,6 +21,20 @@ class MSKUT_PathSolver:
         """
         cls.root = Path(root).expanduser().resolve()
 
+        # what was read from the previous root must not be used for this one
+        from shellarc_msk.mskcc.cache_data import MSKCC_CACHE
+        from shellarc_msk.mskut.on_ram_data import (
+            MSKUT_OnRamData, MSKUT_OnRamMmap, MSKUT_OnRamTmpData
+        )
+        for data_cls in (MSKUT_OnRamData, MSKUT_OnRamTmpData):
+            for name in vars(data_cls):
+                if name.endswith("_bin"):
+                    setattr(data_cls, name, None)
+            data_cls.container_index_table = {}
+        if MSKUT_OnRamMmap.container_bins is not None:
+            MSKUT_OnRamMmap.container_bins = {}
+        MSKCC_CACHE.clear()
+
     def __init__(self):
         if MSKUT_PathSolver.root is not None:
             self.root_dir = MSKUT_PathSolver.root

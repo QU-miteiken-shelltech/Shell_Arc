@@ -19,6 +19,7 @@ from rpyc.core.service import ClassicService
 from rpyc.utils.authenticators import AuthenticationError
 from rpyc.utils.server import ThreadedServer
 
+from shellarc_engine.config.msk_root import saved_root_on_osenv
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskut.path_solver import ROOT_ENV_VAR, MSKUT_PathSolver
 
@@ -100,8 +101,8 @@ def _remove_info(path: Path, token: str) -> None:
 
 
 class _InfoPublisher:
-    """Writes server.json for the running server: under MSK_ROOT, or in the temporary
-    folder while there is no root. A root set later gets a copy."""
+    """Writes server.json for the running server: in the temporary folder, and under
+    MSK_ROOT when there is one. A root set later gets a copy."""
     def __init__(self):
         self.info: dict | None = None
         self.written: set[Path] = set()
@@ -126,8 +127,9 @@ class _InfoPublisher:
     def publish(self, info: dict) -> None:
         """Record server connection metadata and write ``server.json``.
 
-        Writes under ``MSK_ROOT`` when a valid root directory is configured,
-        or falls back to ``TEMP_INFO_PATH``.
+        Always writes ``TEMP_INFO_PATH``, so that a client whose ``MSK_ROOT`` is
+        outdated still finds the server, and also writes under ``MSK_ROOT`` when
+        a valid root directory is configured.
 
         Args:
             info: Dictionary containing ``"host"``, ``"port"``, and
@@ -135,11 +137,10 @@ class _InfoPublisher:
         """
         with self.lock:
             self.info = info
+            self._write(TEMP_INFO_PATH)
             root = os.environ.get(ROOT_ENV_VAR, "").strip()
             if root and Path(root).expanduser().is_dir():
                 self._write(Path(root).expanduser().resolve() / INFO_FILE)
-            else:
-                self._write(TEMP_INFO_PATH)
 
     def remove(self) -> None:
         """Remove published ``server.json`` files matching this server's token."""
@@ -201,6 +202,10 @@ class _TrayIcon(pystray.Icon):
 class ShellarcEngineBoot:
     def __init__(self):
         MSK_HexIndex.__str__ = str.__str__
+        # the inherited MSK_ROOT is the old one in a terminal opened before the root was changed
+        saved_root = saved_root_on_osenv()
+        if saved_root and Path(saved_root).expanduser().is_dir():
+            os.environ[ROOT_ENV_VAR] = saved_root
         capture_stdouts()     # with MSK_ROOT set, the start of the server is logged too
 
         self.server: ThreadedServer | None = None

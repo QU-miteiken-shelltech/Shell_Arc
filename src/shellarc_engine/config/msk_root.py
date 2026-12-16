@@ -132,6 +132,38 @@ def persist_msk_root(path: str | Path) -> str:
     return str(profile_path)
 
 
+def saved_root_on_osenv() -> Optional[str]:
+    """Return the root saved by ``persist_msk_root``, read from where it was saved.
+
+    Unlike ``MSK_ROOT`` in the environment, this is current even in a terminal
+    that was opened before the root was changed.
+
+    Returns:
+        The saved root, or ``None`` when nothing is saved.
+    """
+    if sys.platform.startswith("win"):
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                return str(winreg.QueryValueEx(key, ROOT_ENV_VAR)[0]).strip() or None
+        except FileNotFoundError:
+            return None
+
+    profile_path = _shell_profile_path()
+    if not profile_path.exists():
+        return None
+    prefix = f"export {ROOT_ENV_VAR}="
+    saved = None
+    for existing in profile_path.read_text(encoding="utf-8").splitlines():
+        if existing.strip().startswith(prefix):
+            try:
+                values = shlex.split(existing.strip().removeprefix(prefix), comments=True)
+            except ValueError:
+                continue
+            saved = values[0] if values else None
+    return os.path.expandvars(saved) if saved else None
+
+
 def forget_msk_root() -> None:
     """Undo ``apply_msk_root`` and ``persist_msk_root`` for the current root.
 

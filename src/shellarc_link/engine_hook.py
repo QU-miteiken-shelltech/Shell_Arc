@@ -79,7 +79,7 @@ class _RemotePackagesFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         module.__getattr__ = __getattr__
 
 def _info_paths() -> list[Path]:
-    """Under MSK_ROOT first, then the file of a server that was started without a root."""
+    """Under MSK_ROOT first, then the temporary folder, where every server writes too."""
     root = os.environ.get("MSK_ROOT", "").strip()
     paths = [Path(root).expanduser() / INFO_FILE] if root else []
     return paths + [TEMP_INFO_PATH]

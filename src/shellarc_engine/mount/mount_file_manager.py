@@ -5,8 +5,6 @@ import shutil
 
 from shellarc_engine.config.read_config import ReadClientConfig
 
-mounted_dir = ReadClientConfig.get_mounted_dir()
-
 def remove_missing_files() -> list[str]:
     """Drop non-existent detected and untracked files from the client config.
 
@@ -31,7 +29,7 @@ def remove_missing_files() -> list[str]:
 def scan_mounted_dir() -> dict:
     """Scan the mounted directory for new, modified, and missing managed files.
 
-    Lists ``mounted_dir`` before mutating config so an unreachable directory
+    Lists the mounted directory before mutating config so an unreachable directory
     raises before entries are removed.
 
     Returns:
@@ -39,7 +37,7 @@ def scan_mounted_dir() -> dict:
         of file path strings.
     """
     # list the directory first: if it is unreachable, this raises before anything is removed from the config
-    mounted_files = list(mounted_dir.iterdir())
+    mounted_files = list(ReadClientConfig.get_mounted_dir().iterdir())
     missing_files = remove_missing_files()
     rtn = {
         "detected" : get_mount_file_info()["detected"],
@@ -216,7 +214,7 @@ def copy_to_mount(src_filepath: str):
     Args:
         src_filepath: Path to the source file to copy.
     """
-    shutil.copy2(src=src_filepath, dst=mounted_dir)
+    shutil.copy2(src=src_filepath, dst=ReadClientConfig.get_mounted_dir())
 
 
     
