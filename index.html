@@ -1,1252 +1,435 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shell Arc 2026 - ドキュメント & 解説ガイド</title>
-    <style>
-        :root {
-            --primary-color: #2e7d32;
-            --primary-light: #e8f5e9;
-            --primary-dark: #1b5e20;
-            --accent-color: #a5d6a7;
-            --bg-color: #f4f7f5;
-            --chat-bg: #ffffff;
-            --text-dark: #2c3e50;
-            --text-light: #ffffff;
-            --text-muted: #7f8c8d;
-            --border-color: #e0e0e0;
-            --code-bg: #f8f9fa;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShellArc 2027 — Open source creative production pipeline</title>
+<meta name="description" content="ShellArc 2027 is an open source platform for creative production: asset and task management, a hypergraph spreadsheet, and a DCC launcher.">
+<link rel="icon" href="assets/icon.png">
+<style>
+:root {
+  --bg: #0b0b0e;
+  --panel: #15171c;
+  --panel-2: #1b1d22;
+  --border: #2d313a;
+  --border-strong: #4b5260;
+  --text: #e6e8ec;
+  --muted: #9aa2b1;
+  --accent: #5c7cfa;
+  --accent-hover: #748ffc;
+  --violet: #c05bc4;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-lang="ja"] [lang="en"], html[data-lang="en"] [lang="ja"] { display: none !important; }
+a { color: inherit; }
+code { white-space: nowrap; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+header.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: rgb(11 11 14 / .78);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(255 255 255 / .06);
+}
+.nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; background: #fff; }
+.nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+.nav nav a { color: var(--muted); text-decoration: none; }
+.nav nav a:hover { color: var(--text); }
+.lang {
+  background: none; border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); font: inherit; font-size: 13px; padding: 4px 13px; cursor: pointer;
+}
+.lang:hover { border-color: var(--border-strong); }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-dark);
-            line-height: 1.6;
-        }
+.hero {
+  position: relative; text-align: center;
+  --splash-h: calc(min(1600px, max(100vw - 16px, 760px)) * .588);
+  padding: clamp(390px, 52vw, 640px) 24px 88px;
+  background: #0b0b0e url(assets/splash.jpg) top center / min(1600px, max(100%, 760px)) auto no-repeat;
+  isolation: isolate;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to bottom, transparent calc(var(--splash-h) * .45), rgb(11 11 14 / .72) calc(var(--splash-h) * .8), var(--bg) calc(var(--splash-h) - 2px));
+}
+.eyebrow {
+  font: 12px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
+}
+.hero h1 {
+  font-size: clamp(46px, 9vw, 100px); line-height: 1.05; letter-spacing: -.035em;
+  margin: 10px 0 18px; font-weight: 650;
+}
+.hero h1 span {
+  background: linear-gradient(100deg, var(--accent-hover), var(--violet));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero p.lead { max-width: 660px; margin: 0 auto; color: #c3c8d2; font-size: clamp(16px, 2vw, 19px); }
+.actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.btn {
+  display: inline-flex; align-items: center; padding: 10px 22px; border-radius: 999px;
+  text-decoration: none; font-size: 15px; font-weight: 550;
+  border: 1px solid var(--border-strong); background: rgb(21 23 28 / .7);
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { border-color: var(--accent-hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #4c6ef5; }
+.badges { display: flex; gap: 8px 22px; justify-content: center; flex-wrap: wrap; margin-top: 34px; font: 12px var(--mono); color: var(--muted); }
 
-        header {
-            background-color: var(--primary-dark);
-            color: var(--text-light);
-            padding: 20px 0;
-            text-align: center;
-            border-bottom: 4px solid var(--accent-color);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
+section { padding: 88px 0; border-top: 1px solid rgb(255 255 255 / .06); }
+.sec-head { max-width: 680px; margin-bottom: 42px; }
+.sec-head h2 { font-size: clamp(27px, 4vw, 38px); line-height: 1.3; letter-spacing: -.015em; margin: 6px 0 12px; }
+.sec-head p { color: var(--muted); }
 
-        header h1 {
-            font-size: 1.8rem;
-            margin-bottom: 5px;
-        }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+}
+.card h3 { font-size: 19px; line-height: 1.4; margin-bottom: 8px; }
+.card p { font-size: 14px; color: var(--muted); }
+.card .tag { display: block; font: 11px var(--mono); letter-spacing: .15em; color: var(--accent-hover); margin-bottom: 10px; }
+a.card { text-decoration: none; display: block; transition: border-color .15s, transform .15s; }
+a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
 
-        header p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
+.arch { display: grid; gap: 0; max-width: 820px; margin: 0 auto; }
+.layer {
+  border: 1px solid var(--border); border-radius: 14px; background: var(--panel);
+  padding: 18px 22px; display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center;
+}
+.layer code { font: 14px var(--mono); color: var(--accent-hover); }
+.layer span { font-size: 14px; color: var(--muted); }
+.link {
+  justify-self: center; padding: 8px 0 8px 16px; border-left: 1px solid var(--border-strong);
+  font: 11px/1.4 var(--mono); color: var(--muted); min-width: 110px;
+}
 
-        /* --- 目次ナビ --- */
-        .toc-nav {
-            background-color: var(--primary-color);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-        }
-        .toc-inner {
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
-            padding: 8px;
-        }
-        .toc-inner a {
-            color: #fff;
-            text-decoration: none;
-            font-size: 0.85rem;
-            padding: 5px 12px;
-            border-radius: 6px;
-            transition: background-color 0.2s;
-        }
-        .toc-inner a:hover {
-            background-color: rgba(255,255,255,0.2);
-        }
+.steps { display: grid; gap: 16px; }
+.step {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; align-items: center;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px;
+}
+.step b { display: block; font: 12px var(--mono); color: var(--accent-hover); }
+.step h3 { font-size: 18px; }
+.step p { font-size: 14px; color: var(--muted); }
+.code { position: relative; min-width: 0; }
+.code pre {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 40px 16px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.7 var(--mono);
+}
+.copy {
+  position: absolute; top: 9px; right: 9px; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+  color: var(--muted); font: 11px var(--mono); padding: 5px 9px;
+}
+.copy:hover { color: var(--text); border-color: var(--border-strong); }
+.req { margin-top: 22px; font-size: 14px; color: var(--muted); }
 
-        .container {
-            max-width: 800px;
-            margin: 30px auto;
-            padding: 0 15px;
-        }
+.two { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+.card ul { padding-left: 1.2em; font-size: 14px; color: var(--muted); margin-top: 12px; }
+.card .more { display: inline-block; margin-top: 16px; font-size: 14px; color: var(--accent-hover); }
 
-        /* --- チャット風UIセクション --- */
-        .chat-section {
-            background-color: var(--chat-bg);
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            padding: 25px;
-            margin-bottom: 40px;
-            border: 1px solid var(--border-color);
-        }
+footer { border-top: 1px solid rgb(255 255 255 / .06); padding: 34px 0 48px; font-size: 13px; color: var(--muted); }
+footer .wrap { display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: space-between; }
 
-        .chat-title {
-            font-size: 1.2rem;
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid var(--primary-light);
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .chat-container {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .message {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            max-width: 85%;
-        }
-
-        .message.itemi {
-            align-self: flex-start;
-        }
-
-        .message.nurutaro {
-            align-self: flex-end;
-            flex-direction: row-reverse;
-        }
-
-        .avatar {
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent-color);
-            background-color: var(--primary-light);
-            flex-shrink: 0;
-        }
-
-        .message-content {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sender-name {
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-        .nurutaro .sender-name {
-            text-align: right;
-        }
-
-        .bubble {
-            padding: 12px 16px;
-            border-radius: 18px;
-            font-size: 0.95rem;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-            position: relative;
-        }
-
-        .itemi .bubble {
-            background-color: #f1f3f5;
-            color: var(--text-dark);
-            border-top-left-radius: 4px;
-        }
-
-        .nurutaro .bubble {
-            background-color: var(--primary-light);
-            color: var(--primary-dark);
-            border-top-right-radius: 4px;
-            border: 1px solid var(--accent-color);
-        }
-
-        /* --- セクション共通 --- */
-        .docs-section {
-            background-color: #ffffff;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            border: 1px solid var(--border-color);
-            margin-bottom: 40px;
-        }
-
-        .docs-section h2 {
-            color: var(--primary-dark);
-            font-size: 1.5rem;
-            margin-bottom: 25px;
-            border-left: 5px solid var(--primary-color);
-            padding-left: 12px;
-        }
-
-        .category-title {
-            font-size: 1.2rem;
-            color: var(--primary-color);
-            margin: 25px 0 15px 0;
-            padding-bottom: 5px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .command-card {
-            background-color: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            margin-bottom: 15px;
-            overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .command-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            border-color: var(--accent-color);
-        }
-
-        .command-header {
-            background-color: var(--code-bg);
-            padding: 12px 20px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .command-name {
-            font-family: "Courier New", Courier, monospace;
-            font-weight: bold;
-            color: var(--primary-dark);
-            font-size: 1.05rem;
-        }
-
-        .command-badge {
-            font-size: 0.75rem;
-            background-color: var(--primary-color);
-            color: white;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .command-badge.admin {
-            background-color: #e67e22;
-        }
-        .command-badge.dev {
-            background-color: #8e44ad;
-        }
-
-        .command-body {
-            padding: 15px 20px;
-            font-size: 0.95rem;
-            color: var(--text-dark);
-        }
-        .command-body code {
-            background-color: var(--code-bg);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: "Courier New", Courier, monospace;
-            color: var(--primary-dark);
-            font-size: 0.9em;
-        }
-
-        /* --- よく使うコマンド（強調カード） --- */
-        .intro-lead {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-        }
-        .frequent-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-        }
-        .freq-card {
-            border: 2px solid var(--accent-color);
-            border-radius: 10px;
-            padding: 18px;
-            background: linear-gradient(180deg, var(--primary-light) 0%, #ffffff 60%);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .freq-icon {
-            font-size: 1.8rem;
-        }
-        .freq-cmd {
-            font-family: "Courier New", Courier, monospace;
-            font-weight: bold;
-            color: var(--primary-dark);
-            font-size: 1.1rem;
-        }
-        .freq-desc {
-            font-size: 0.9rem;
-            color: var(--text-dark);
-        }
-        .freq-how {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            background-color: #fff;
-            border-radius: 6px;
-            padding: 6px 8px;
-            border: 1px dashed var(--border-color);
-        }
-
-        /* --- SAPYC 図解 --- */
-        .sapyc-intro {
-            background-color: var(--primary-light);
-            border-radius: 10px;
-            padding: 18px 20px;
-            margin-bottom: 25px;
-            font-size: 0.95rem;
-        }
-        .syntax-diagram {
-            background-color: #1b1b1b;
-            color: #eee;
-            border-radius: 10px;
-            padding: 20px;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 0.95rem;
-            overflow-x: auto;
-            margin: 20px 0;
-            text-align: center;
-            line-height: 2.2;
-        }
-        .syntax-diagram .tok {
-            padding: 3px 8px;
-            border-radius: 5px;
-            margin: 0 2px;
-            white-space: nowrap;
-            display: inline-block;
-        }
-        .tok-domain { background-color: #2e7d32; }
-        .tok-space  { background-color: #00838f; }
-        .tok-name   { background-color: #c2185b; }
-        .tok-sep    { color: #ffca28; font-weight: bold; }
-        .tok-arg    { background-color: #5d4037; }
-        .syntax-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 14px;
-            font-size: 0.85rem;
-        }
-        .syntax-legend span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .legend-dot {
-            width: 14px; height: 14px; border-radius: 3px; display:inline-block;
-        }
-
-        /* --- SAPYC ビルダー --- */
-        .builder {
-            border: 2px solid var(--primary-color);
-            border-radius: 12px;
-            padding: 22px;
-            margin: 25px 0;
-            background-color: #fcfdfc;
-        }
-        .builder h3 {
-            color: var(--primary-dark);
-            margin-bottom: 6px;
-            font-size: 1.15rem;
-        }
-        .builder .builder-hint {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
-        .builder label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: var(--text-dark);
-            margin: 12px 0 4px;
-        }
-        .builder select, .builder input {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 0.95rem;
-            font-family: inherit;
-        }
-        .builder input:focus, .builder select:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-        .arg-hint {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-        #argFields {
-            margin-top: 6px;
-        }
-        .builder-output {
-            margin-top: 20px;
-            background-color: #1b1b1b;
-            color: #a5d6a7;
-            border-radius: 8px;
-            padding: 16px;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 0.95rem;
-            word-break: break-all;
-            position: relative;
-            min-height: 50px;
-        }
-        .copy-btn {
-            margin-top: 12px;
-            background-color: var(--primary-color);
-            color: #fff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .copy-btn:hover { background-color: var(--primary-dark); }
-        .copy-btn.copied { background-color: #00897b; }
-
-        /* --- 表 --- */
-        .sapyc-table-wrap { overflow-x: auto; margin-top: 10px; }
-        table.sapyc-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.88rem;
-            min-width: 560px;
-        }
-        table.sapyc-table th, table.sapyc-table td {
-            border: 1px solid var(--border-color);
-            padding: 10px 12px;
-            text-align: left;
-            vertical-align: top;
-        }
-        table.sapyc-table th {
-            background-color: var(--primary-color);
-            color: #fff;
-        }
-        table.sapyc-table tr:nth-child(even) { background-color: var(--code-bg); }
-        table.sapyc-table code {
-            font-family: "Courier New", Courier, monospace;
-            color: var(--primary-dark);
-        }
-
-        .note-box {
-            border-left: 4px solid #8e44ad;
-            background-color: #f6f0fa;
-            padding: 14px 18px;
-            border-radius: 0 8px 8px 0;
-            font-size: 0.88rem;
-            margin-top: 20px;
-        }
-        .note-box strong { color: #8e44ad; }
-
-        /* --- エラーコード早見表 --- */
-        .err-group-title {
-            font-size: 0.95rem;
-            font-weight: bold;
-            color: #fff;
-            padding: 6px 12px;
-            border-radius: 6px;
-            margin: 22px 0 8px;
-            display: inline-block;
-        }
-        .err-3 { background-color: #00838f; }
-        .err-4 { background-color: #5d4037; }
-        .err-5 { background-color: #6a1b9a; }
-        .err-6 { background-color: #2e7d32; }
-        .err-7 { background-color: #c2185b; }
-        .err-8 { background-color: #ef6c00; }
-        .err-9 { background-color: #b71c1c; }
-
-        table.err-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.86rem;
-            margin-bottom: 6px;
-        }
-        table.err-table th, table.err-table td {
-            border: 1px solid var(--border-color);
-            padding: 8px 10px;
-            text-align: left;
-            vertical-align: top;
-        }
-        table.err-table th {
-            background-color: var(--code-bg);
-            color: var(--text-dark);
-        }
-        table.err-table td.code {
-            font-family: "Courier New", Courier, monospace;
-            font-weight: bold;
-            color: var(--primary-dark);
-            white-space: nowrap;
-        }
-        table.err-table td.en {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        footer {
-            text-align: center;
-            padding: 30px 0;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            border-top: 1px solid var(--border-color);
-            margin-top: 5px;
-        }
-
-        @media (max-width: 600px) {
-            .message { max-width: 95%; }
-            .container { margin: 15px auto; }
-            .docs-section { padding: 20px; }
-        }
-    </style>
+@media (max-width: 920px) {
+  .nav nav a:not(.gh) { display: none; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 620px) {
+  .grid, .two { grid-template-columns: 1fr; }
+  .layer { grid-template-columns: 1fr; gap: 4px; }
+  section { padding: 64px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+<script>
+  (() => {
+    let lang = null;
+    try { lang = localStorage.getItem("shellarc-lang"); } catch {}
+    if (lang !== "ja" && lang !== "en") lang = navigator.language.startsWith("ja") ? "ja" : "en";
+    document.documentElement.dataset.lang = document.documentElement.lang = lang;
+  })();
+</script>
 </head>
 <body>
 
-    <header>
-        <h1>Shell Arc デジタルコンテンツ制作フレームワーク</h1>
-        <p>未定研 (2026) | Discord ボット・インターフェース解説</p>
-    </header>
-
-    <nav class="toc-nav">
-        <div class="toc-inner">
-            <a href="#intro">はじめに</a>
-            <a href="#frequent">よく使うコマンド</a>
-            <a href="#all-commands">全コマンド一覧</a>
-            <a href="#sapyc">SAPYC 解説</a>
-            <a href="#errcode">エラーコード</a>
-        </div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">ShellArc 2027</a>
+    <nav>
+      <a href="#features"><span lang="ja">機能</span><span lang="en">Features</span></a>
+      <a href="#architecture"><span lang="ja">アーキテクチャ</span><span lang="en">Architecture</span></a>
+      <a href="#start"><span lang="ja">はじめる</span><span lang="en">Get started</span></a>
+      <a href="#docs"><span lang="ja">ドキュメント</span><span lang="en">Docs</span></a>
+      <a href="#contribute"><span lang="ja">貢献</span><span lang="en">Contribute</span></a>
+      <a class="gh" href="https://github.com/QU-miteiken-shelltech/Shell_Arc">GitHub</a>
     </nav>
-
-    <div class="container">
-
-        <!-- ===== イントロ（既存サイトから流用） ===== -->
-        <section class="chat-section" id="intro">
-            <div class="chat-title">
-                <span>💬</span> Shell Arc ってなに？（導入ミニ解説）
-            </div>
-            <div class="chat-container">
-
-                <div class="message itemi">
-                    <img src="itemi.png" alt="いてみ" class="avatar" onerror="this.style.backgroundColor='#a5d6a7'">
-                    <div class="message-content">
-                        <span class="sender-name">いてみちゃん</span>
-                        <div class="bubble">
-                            今年Shell ArcっていうDiscordアプリを導入したらしいけど、Shell Arcは一体なんなの？ファイル管理って、そのまま送り合えばいいんじゃん。
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message nurutaro">
-                    <img src="nurutaro.png" alt="ぬるたろう" class="avatar" onerror="this.style.backgroundColor='#2e7d32'">
-                    <div class="message-content">
-                        <span class="sender-name">ぬるたろう</span>
-                        <div class="bubble">
-                            少人数ならファイルを送りあっても確かに問題ないけど、チームが大きくなると色々と大変なのぬる。「あのカットのリンクはどこにあったかな」とか「昨日の方がやはりいいけどそのファイルが見つからない」とか、みたいなカオスになるかもぬる。
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message itemi">
-                    <img src="itemi.png" alt="いてみ" class="avatar" onerror="this.style.backgroundColor='#a5d6a7'">
-                    <div class="message-content">
-                        <span class="sender-name">いてみちゃん</span>
-                        <div class="bubble">
-                            だからShell Arcを通じて提出するんだね。
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message nurutaro">
-                    <img src="nurutaro.png" alt="ぬるたろう" class="avatar" onerror="this.style.backgroundColor='#2e7d32'">
-                    <div class="message-content">
-                        <span class="sender-name">ぬるたろう</span>
-                        <div class="bubble">
-                            そうなのぬる！Shell Arcを通したら、みんなの作品が同じ場所で管理されて、迷わなくなるのぬる〜。
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message itemi">
-                    <img src="itemi.png" alt="いてみ" class="avatar" onerror="this.style.backgroundColor='#a5d6a7'">
-                    <div class="message-content">
-                        <span class="sender-name">いてみちゃん</span>
-                        <div class="bubble">
-                            でもそれはただのファイル転送アプリじゃないの？
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message nurutaro">
-                    <img src="nurutaro.png" alt="ぬるたろう" class="avatar" onerror="this.style.backgroundColor='#2e7d32'">
-                    <div class="message-content">
-                        <span class="sender-name">ぬるたろう</span>
-                        <div class="bubble">
-                            違うよぬる！Shell Arcは厳密にはただのアプリじゃないの。Shell Arcは未定研で開発された、オープンソースデジタルコンテンツ制作フレームワークだぬる。Shell Arcという安全な枠組みの中で、クリエーターのみんなさんが安心して制作できるためのものだよぬる〜。
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message itemi">
-                    <img src="itemi.png" alt="いてみ" class="avatar" onerror="this.style.backgroundColor='#a5d6a7'">
-                    <div class="message-content">
-                        <span class="sender-name">いてみちゃん</span>
-                        <div class="bubble">
-                            未定研発…とは？
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message nurutaro">
-                    <img src="nurutaro.png" alt="ぬるたろう" class="avatar" onerror="this.style.backgroundColor='#2e7d32'">
-                    <div class="message-content">
-                        <span class="sender-name">ぬるたろう</span>
-                        <div class="bubble">
-                            Shell Arcの中心は、ShellArc のワークフローを支えるライブラリ「ShellArc Core」、独自のバージョン管理コア「Git Subsystem for ShellArc」、制作進行補助とスケジュリングサーバー「Itemi Action」、そしてShellArcのコア機能に直接かつ安全にアクセスできるエクスプレッション「ShellArc Command Set」から構成されているぬる。そしてそれらの機能をクリエーターが簡単に使えるために、さまざまなインターフェースがあるのぬる。Discord ボットは、そのインターフェースの一つだぬる。
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message itemi">
-                    <img src="itemi.png" alt="いてみ" class="avatar" onerror="this.style.backgroundColor='#a5d6a7'">
-                    <div class="message-content">
-                        <span class="sender-name">いてみちゃん</span>
-                        <div class="bubble">
-                            なるほど、つまりアニメじゃなくても使えるの？
-                        </div>
-                    </div>
-                </div>
-
-                <div class="message nurutaro">
-                    <img src="nurutaro.png" alt="ぬるたろう" class="avatar" onerror="this.style.backgroundColor='#2e7d32'">
-                    <div class="message-content">
-                        <span class="sender-name">ぬるたろう</span>
-                        <div class="bubble">
-                            さすがいてみちゃん！そうなのぬる！ShellArc は、アニメだけじゃなく、インディーゲーム制作、実写映画制作、多人数のTRPG創作などにも活用できるぬる！ShellArc Core を自分が使い慣れているシステムに繋げば、誰でもShell Arc を活用できるぬる。
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ===== よく使うコマンド ===== -->
-        <section class="docs-section" id="frequent">
-            <h2>まずはこれだけ！よく使うコマンド</h2>
-            <p class="intro-lead">
-                毎日の作業でよく使う5つのコマンドです。コマンドはすべて <code>..</code>（ピリオド2つ）で始まります。
-                難しいことは分からなくても、この5つを覚えれば日常の提出・受け取りはバッチリです。
-            </p>
-            <div class="frequent-grid">
-
-                <div class="freq-card">
-                    <div class="freq-icon">📤</div>
-                    <div class="freq-cmd">..up</div>
-                    <div class="freq-desc">ファイルを提出する。一番よく使うコマンドです。</div>
-                    <div class="freq-how">ファイルを添付して <b>..up</b> と送信 → 出てきたボタンを選ぶだけ。</div>
-                </div>
-
-                <div class="freq-card">
-                    <div class="freq-icon">📥</div>
-                    <div class="freq-cmd">..dl</div>
-                    <div class="freq-desc">そのカットの最新確定ファイルを受け取る。</div>
-                    <div class="freq-how">チャンネルで <b>..dl</b> と送信。過去版が欲しいときは番号を付けます。</div>
-                </div>
-
-                <div class="freq-card">
-                    <div class="freq-icon">🙋</div>
-                    <div class="freq-cmd">..reg</div>
-                    <div class="freq-desc">そのカットの担当として自分を登録する。</div>
-                    <div class="freq-how">担当するチャンネルで <b>..reg</b> と送信するだけ。</div>
-                </div>
-
-                <div class="freq-card">
-                    <div class="freq-icon">🤖</div>
-                    <div class="freq-cmd">..nuru</div>
-                    <div class="freq-desc">困ったら「ぬるたろう」に技術的な質問ができる。</div>
-                    <div class="freq-how"><b>..nuru 質問内容</b> と送ると答えてくれます。</div>
-                </div>
-
-                <div class="freq-card">
-                    <div class="freq-icon">🌤️</div>
-                    <div class="freq-cmd">..weather</div>
-                    <div class="freq-desc">天気を聞く（ひと息つきたいとき用）。</div>
-                    <div class="freq-how"><b>..weather 都市名</b>。省略すると福岡の天気が出ます。</div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ===== 全コマンド一覧（既存を流用・整理） ===== -->
-        <section class="docs-section" id="all-commands">
-            <h2>未定研 Shell Arc 2026 Discord ボット - コマンド一覧</h2>
-
-            <div class="category-title">1. Shell Arc 2026 コマンド</div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..up</span>
-                    <span class="command-badge">提出</span>
-                </div>
-                <div class="command-body">
-                    メッセージに提出したいファイルを添付して、送信すると、提出している作業などの確認UIが出てきます。UIに従って選択すると、ファイルが提出されます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..upbig</span>
-                    <span class="command-badge">巨大ファイル</span>
-                </div>
-                <div class="command-body">
-                    Discordで送信できない巨大ファイルを提出したいとき、このコマンドを送信してください。アップロード用のページ（ファイル添付）が返され、<b>180秒</b>以内にそこからアップロードしてください。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..iupbig</span>
-                    <span class="command-badge">巨大ファイル(URL版)</span>
-                </div>
-                <div class="command-body">
-                    <code>..upbig</code>と同様、巨大ファイルを提出したいときに使いますが、こちらはアップロード用の<b>URL</b>が返される版です。返されたURLから<b>5分</b>以内にアップロードしてください。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..appr</span>
-                    <span class="command-badge admin">作画監督等用</span>
-                </div>
-                <div class="command-body">
-                    [作画監督等用] ..apprと送信すると、そのチャンネルのカットを承認するか否かを選択するUIが出てきます。UIに従って選択すると、チェックができます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..dl (バージョン)</span>
-                    <span class="command-badge">ダウンロード</span>
-                </div>
-                <div class="command-body">
-                    ..dlと送信すると、デフォルトで該当カットの「最新確定カット」が返されます。<br>
-                    引数で <code>-1</code> を指定すると、「最新チェック待ちカット」が返されます。<br>
-                    引数で「バージョンインデックス」を指定すると、指定されたバージョンが返されます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..check</span>
-                    <span class="command-badge admin">作画監督等用</span>
-                </div>
-                <div class="command-body">
-                    [作画監督等用] デフォルトで「最新チェック待ちカット」が返されます。作監チェックなどに便利です。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..reg (f 代理する名前)</span>
-                    <span class="command-badge">担当登録</span>
-                </div>
-                <div class="command-body">
-                    デフォルトで自分を該当カットに登録します。<br>
-                    <code>f</code>（ハイフンなし）を第1引数に付けると、すでに該当カットに登録している人がいるかどうかにかかわらず、強制的に上書き登録できます。<br>
-                    <code>f</code> の後ろにさらに名前を指定すると（例：<code>..reg f 田中</code>）、自分の代わりにその名前で強制登録できます（代理登録）。<br>
-                    <code>o</code> を第1引数に付けると（例：<code>..reg o</code>）、新たに登録はせず、スプレッドシート上にすでに設定されている担当者情報を参照して、チャンネル名だけをその担当者名に切り替えます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..history 作業工程 (最大長さ) (-appr)</span>
-                    <span class="command-badge">履歴</span>
-                </div>
-                <div class="command-body">
-                    指定された作業工程の提出履歴を調べることができます。最大長さを指定すると、返される履歴リストの件数を制限できます。<br>
-                    末尾に <code>-appr</code> を付けると、提出履歴ではなく<b>承認履歴</b>（作監チェックなどの結果）を取得できます。<br>
-                    返される履歴は、「バージョンインデックス - 履歴内容」で表示されます。このバージョンインデックスを使い、<code>..dl</code> で過去バージョンを取得できます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..ask (メンバー)</span>
-                    <span class="command-badge">確認</span>
-                </div>
-                <div class="command-body">
-                    デフォルトで自分の現在の担当作業を確認できます。メンバー引数を指定すると、指定されたメンバーの現在の担当作業を確認できます。<br>
-                    <span style="color:var(--text-muted); font-size:0.85rem;">※ このコマンドは指定されたスケジュール相談用チャンネルでのみ反応します。</span>
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..status</span>
-                    <span class="command-badge">一覧</span>
-                </div>
-                <div class="command-body">
-                    現在チェック待ちになっている全カット・工程を一覧で表示します。「今何がチェック待ちなのか」を俯瞰したいときに使います。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..myid</span>
-                    <span class="command-badge">ID確認</span>
-                </div>
-                <div class="command-body">
-                    自分の表示名から生成される短いID（ハッシュ値）を確認できます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..spin @ロール</span>
-                    <span class="command-badge">抽選</span>
-                </div>
-                <div class="command-body">
-                    メッセージ内で1つのロールをメンションして送信すると、そのロールに所属するメンバーの中からランダムに1人を選出します。担当決めの抽選などに使えます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..sync</span>
-                    <span class="command-badge">同期</span>
-                </div>
-                <div class="command-body">
-                    クラウドにサーバー内容を同期させます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..makech カテゴリID 命名規則 開始カット 終了カット</span>
-                    <span class="command-badge admin">管理者用</span>
-                </div>
-                <div class="command-body">
-                    [管理者用] 指定したカテゴリの下に、開始カットから終了カットまでのテキストチャンネルを一括作成します。命名規則内の <code>*</code> はカット番号に置き換えられます（例：<code>cut*</code> → <code>cut12</code>）。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..onoff</span>
-                    <span class="command-badge admin">管理者用</span>
-                </div>
-                <div class="command-body">
-                    [管理者用] ボット自体の稼働／停止を切り替えます。引数は不要で、送信するたびに状態が切り替わります（稼働中なら停止、停止中なら稼働）。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..sapyc コマンド</span>
-                    <span class="command-badge dev">デベロッパー</span>
-                </div>
-                <div class="command-body">
-                    ShellArc Expression 命令系コマンド（SAPYC）を実行できます。詳しい書き方は
-                    <a href="#sapyc">下の「SAPYC 解説」</a>を参照してください。
-                </div>
-            </div>
-
-            <div class="category-title">2. ぬるたろうChat</div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..nuru 内容</span>
-                    <span class="command-badge">AIサポート</span>
-                </div>
-                <div class="command-body">
-                    テクニカルサポートチャットボット「ぬるたろう」を呼び出すコマンドです。ShellArcの使用方法などの技術的な質問に対応できます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..weather (都市名)</span>
-                    <span class="command-badge">天気</span>
-                </div>
-                <div class="command-body">
-                    指定した都市の天気予報を表示します。都市名を省略すると福岡の天気が返されます。
-                </div>
-            </div>
-
-            <div class="category-title">3. Itemi Action</div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..itemi 内容</span>
-                    <span class="command-badge">AIサポート</span>
-                </div>
-                <div class="command-body">
-                    制作進行サポートチャットボット 「いてみちゃん」 を呼び出します。<br>
-                    スケジュールについて相談できます。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..lo</span>
-                    <span class="command-badge">レイアウト</span>
-                </div>
-                <div class="command-body">
-                    そのチャンネルのカットのレイアウト（LO）を扱います。<br>
-                    ファイルを<b>添付せずに</b> <code>..lo</code> と送ると LO をダウンロード、<br>
-                    ファイルを<b>添付して</b> <code>..lo</code> と送ると LO をアップロードします。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..remind YYYYMMDDHHMM リマインド内容 (チャンネル番号) (メンバー番号)</span>
-                    <span class="command-badge">スケジューラ</span>
-                </div>
-                <div class="command-body">
-                    いてみちゃんにリマインダーを登録できます。<br>
-                    日時は <code>YYYYMMDDHHMM</code> の12桁で指定します（例：2026年5月20日14時30分 → <code>202605201430</code>）。<br>
-                    指定した日時に、登録したチャンネルへリマインドが届きます。デフォルトのリマインド対象は送信者自身です。
-                </div>
-            </div>
-
-            <div class="command-card">
-                <div class="command-header">
-                    <span class="command-name">..memo 内容 / ..memo get キーワード</span>
-                    <span class="command-badge">メモ</span>
-                </div>
-                <div class="command-body">
-                    チーム内の申し送りやちょっとした情報を記録・検索できるメモ機能です。<br>
-                    <code>..memo 内容</code> と送ると、その内容をメモとして記録します。誰がいつどのメッセージで書いたかが自動的に紐づけられます（同じ内容を再度書くと上書きされます）。<br>
-                    <code>..memo get キーワード</code> と送ると、キーワードを含むメモを検索して一覧表示します。<code>..memo get all</code> と送ると、記録されている全メモが表示されます。<br>
-                    検索結果は「投稿者 : メモ内容 - 元メッセージへのリンク」の形式で返され、リンクから元の会話にすぐ飛べます。
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== SAPYC 解説 ===== -->
-        <section class="docs-section" id="sapyc">
-            <h2>SAPYC コマンド解説（上級者向け）</h2>
-
-            <div class="sapyc-intro">
-                <strong>SAPYC（ShellArc Command Set）</strong>は、Shell Arc の内部機能に直接アクセスするための「命令文」です。
-                普段の作業では <code>..up</code> や <code>..dl</code> で十分ですが、過去データの参照付け替えや履歴の詳細取得など、
-                細かい操作をしたいときに使います。<br>
-                Discord では <code>..sapyc</code> に続けて、下記の形式の命令文を書いて送信します。
-                難しそうに見えますが、<b>下の「組み立てツール」を使えば自動で作れます</b>。
-            </div>
-
-            <div class="category-title" style="margin-top:10px;">① 構文の仕組み</div>
-            <p style="font-size:0.92rem; margin-bottom:6px;">
-                SAPYC の命令文は「どの機能を呼ぶか」を表す<b>前半</b>と、「具体的な値」を表す<b>後半</b>を、記号
-                <code>&lt;</code> で区切ります。区切り文字はそれぞれ <code>;</code>（セミコロン）です。
-            </p>
-
-            <div class="syntax-diagram">
-                <span class="tok tok-domain">ドメイン</span><span class="tok-sep">;</span><span class="tok tok-space">空間</span><span class="tok-sep">;</span><span class="tok tok-name">コマンド名</span>
-                &nbsp;<span class="tok-sep">&lt;</span>&nbsp;
-                <span class="tok tok-arg">引数1</span><span class="tok-sep">;</span><span class="tok tok-arg">引数2</span><span class="tok-sep">;</span><span class="tok tok-arg">…</span>
-                <div class="syntax-legend">
-                    <span><span class="legend-dot" style="background:#2e7d32"></span>ドメイン：機能の大分類</span>
-                    <span><span class="legend-dot" style="background:#00838f"></span>空間：対象の領域</span>
-                    <span><span class="legend-dot" style="background:#c2185b"></span>コマンド名：実行する操作</span>
-                    <span><span class="legend-dot" style="background:#5d4037"></span>引数：操作に渡す値</span>
-                </div>
-            </div>
-            <p style="font-size:0.82rem; color:var(--text-muted);">
-                ※ 命令文の末尾に <code>/</code> を付けると、それ以降はコメントとして無視されます。
-            </p>
-
-            <div class="category-title">② 組み立てツール（クリックで作成）</div>
-            <div class="builder">
-                <h3>🛠️ SAPYC 命令文ジェネレーター</h3>
-                <p class="builder-hint">コマンドを選んで値を入れると、送信できる命令文が下に自動で出来上がります。コピーして Discord に貼り付けてください。</p>
-
-                <label for="domainIn">ドメイン</label>
-                <input type="text" id="domainIn" value="shellarc" oninput="buildSapyc()">
-
-                <label for="spaceIn">空間</label>
-                <input type="text" id="spaceIn" value="core" oninput="buildSapyc()">
-
-                <label for="cmdSel">コマンド名</label>
-                <select id="cmdSel" onchange="renderArgs(); buildSapyc()">
-                    <option value="record">record（コンポーネント情報を取得）</option>
-                    <option value="repoint">repoint（データの参照先を付け替え）</option>
-                    <option value="rebase">rebase（指定コミットへ作り直す）</option>
-                    <option value="absorb">absorb（別カットのデータを取り込む）</option>
-                    <option value="history">history（コミット履歴を取得）</option>
-                    <option value="spreadsheet">spreadsheet（スプレッドシートを読む）</option>
-                </select>
-
-                <div id="argFields"></div>
-
-                <label style="margin-top:16px;">完成した命令文</label>
-                <div class="builder-output" id="sapycOut">..sapyc </div>
-                <button class="copy-btn" id="copyBtn" onclick="copySapyc()">📋 コピーする</button>
-            </div>
-
-            <div class="category-title">③ コマンド一覧表</div>
-            <p style="font-size:0.9rem; margin-bottom:4px;">
-                現在 <code>..sapyc</code> から実行できるコマンドは次の4つです。引数は左から順に <code>;</code> で区切って並べます。
-            </p>
-            <div class="sapyc-table-wrap">
-                <table class="sapyc-table">
-                    <thead>
-                        <tr>
-                            <th>コマンド名</th>
-                            <th>役割</th>
-                            <th>引数（左から順に）</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><code>record</code></td>
-                            <td>指定カットのコンポーネント情報を取得する</td>
-                            <td><code>cut_num</code>（カット番号）;<code>component</code>（部品名）;<code>branch</code>（ブランチ）;<code>commit_id</code>（任意・省略可）</td>
-                        </tr>
-                        <tr>
-                            <td><code>repoint</code></td>
-                            <td>あるカットのデータ参照先を別のカットへ付け替える</td>
-                            <td><code>be_repointed_cut</code>（付け替えられる側）;<code>repoint_target_cut</code>（参照先）;<code>component</code>（部品）</td>
-                        </tr>
-                        <tr>
-                            <td><code>rebase</code></td>
-                            <td>指定カットのデータを、指定コミットの状態へ作り直す</td>
-                            <td><code>cut_num</code>（カット番号）;<code>target_commit_id</code>（対象コミットID）;<code>component</code>（部品）</td>
-                        </tr>
-                        <tr>
-                            <td><code>absorb</code></td>
-                            <td>別カットのデータ（指定コミット）を取り込む</td>
-                            <td><code>absorbing_cut_num</code>（取り込む側）;<code>target_cut_num</code>（取り込み元）;<code>commit_id</code>（コミットID）;<code>component</code>（部品）</td>
-                        </tr>
-                        <tr>
-                            <td><code>history</code></td>
-                            <td>条件を指定してコミット履歴を取得する</td>
-                            <td><code>commit_type</code>;<code>cut_num</code>;<code>component</code>;<code>log_length</code>;<code>output_format</code>;<code>limit_scope</code>;<code>branch</code><br><span class="arg-hint">不要な項目は <code>None</code>、output_format は <code>+</code> 区切りの数字</span></td>
-                        </tr>
-                        <tr>
-                            <td><code>spreadsheet</code></td>
-                            <td>指定カットのスプレッドシート情報を読む</td>
-                            <td><code>cut_num</code>（カット番号）;<code>info_type</code>（情報種別）;<code>page_idx</code>（任意・省略可）</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="category-title">④ 具体例</div>
-            <div class="command-card">
-                <div class="command-header"><span class="command-name">record の例</span></div>
-                <div class="command-body">
-                    カット12番・「genga」コンポーネントの情報を main ブランチから取得：<br>
-                    <code>..sapyc shellarc;core;record&lt;12;genga;main</code>
-                </div>
-            </div>
-            <div class="command-card">
-                <div class="command-header"><span class="command-name">history の例</span></div>
-                <div class="command-body">
-                    カット12番の履歴を最大5件取得（不要項目は None）：<br>
-                    <code>..sapyc shellarc;core;history&lt;None;12;None;5;1;None;None</code>
-                </div>
-            </div>
-        </section>
-
-        <section class="docs-section" id="dev">
-
-            <h2 style="margin-top:35px;" id="errcode">エラーコード早見表</h2>
-            <p style="font-size:0.92rem; margin-bottom:6px;">
-                ボットがエラーを返したとき、メッセージに <code>SA_XXXX</code> という番号が表示されることがあります。
-                その番号の意味と、考えられる原因・対処をまとめました。番号は先頭の数字でグループ分けされています。
-            </p>
-
-            <span class="err-group-title err-3">SA_3xxx ｜ 通信</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_3000<div class="en">HTTP request error</div></td><td>HTTP リクエストでエラーが起きた</td><td>外部サービスとの通信に失敗。時間をおいて再実行、改善しなければ管理者へ。</td></tr>
-            </table>
-
-            <span class="err-group-title err-4">SA_4xxx ｜ 設定 (Config)</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_4001<div class="en">Cfg path not exist</div></td><td>設定ファイルのパスが存在しない</td><td>設定ファイルが見つからない。配置場所を確認。</td></tr>
-                <tr><td class="code">SA_4002<div class="en">Cfg request item key not exist</div></td><td>設定内に必要な項目（キー）が無い</td><td>設定ファイルに項目が不足。記述漏れを確認。</td></tr>
-                <tr><td class="code">SA_4101<div class="en">Spreadsheet map path not exist</div></td><td>スプレッドシート対応表のパスが無い</td><td>スプレッドシートのマップ設定ファイルが見つからない。</td></tr>
-                <tr><td class="code">SA_4102<div class="en">Spreadsheet map unconfiged coord</div></td><td>対応表に未設定の座標がある</td><td>スプレッドシートのマップに未定義のセル指定がある。</td></tr>
-            </table>
-
-            <span class="err-group-title err-5">SA_5xxx ｜ データ</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_5001<div class="en">DB unfound info</div></td><td>データベースに該当情報が見つからない</td><td>指定したカット・項目が存在しない可能性。入力値を確認。</td></tr>
-                <tr><td class="code">SA_5002<div class="en">Non active index unspecified</div></td><td>非アクティブなインデックスが未指定</td><td>対象バージョン（インデックス）の指定が必要。</td></tr>
-                <tr><td class="code">SA_5003<div class="en">Requsted status info dict not exist</div></td><td>要求された状態情報が存在しない</td><td>該当する状態データがまだ無い。提出状況を確認。</td></tr>
-                <tr><td class="code">SA_5101<div class="en">None file uploaded unexpectedly</div></td><td>ファイルが添付されていない</td><td>アップロード系の操作でファイルを添付し忘れている。</td></tr>
-                <tr><td class="code">SA_5201<div class="en">Spreadsheet index is non natural num</div></td><td>スプレッドシートの番号が自然数でない</td><td>ページ番号などに 0 以上の整数を指定。</td></tr>
-            </table>
-
-            <span class="err-group-title err-6">SA_6xxx ｜ Git / プロジェクト</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_6000<div class="en">Git remote comminication error</div></td><td>Git リモートとの通信エラー</td><td>クラウド側との同期に失敗。時間をおいて再試行。</td></tr>
-                <tr><td class="code">SA_6001<div class="en">Project index files missing essential data</div></td><td>プロジェクト索引に必須データが欠けている</td><td>プロジェクト管理ファイルが破損・不足。管理者へ。</td></tr>
-                <tr><td class="code">SA_6002<div class="en">Project json compositions key error</div></td><td>プロジェクト JSON の構成キーエラー</td><td>設定 JSON の構造に問題。記述を確認。</td></tr>
-            </table>
-
-            <span class="err-group-title err-7">SA_7xxx ｜ パラメータ</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_7000<div class="en">Incorrect parameter</div></td><td>パラメータ（引数）が正しくない</td><td>コマンドの引数の書き方・値を確認。SAPYC なら一覧表を参照。</td></tr>
-            </table>
-
-            <span class="err-group-title err-8">SA_8xxx ｜ サーバー I/O</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_8000<div class="en">Server local IO error</div></td><td>サーバー内のファイル読み書きエラー</td><td>サーバー側の一時ファイル処理に失敗。再試行か管理者へ。</td></tr>
-                <tr><td class="code">SA_8001<div class="en">Communication error</div></td><td>通信エラー</td><td>サーバー間の通信に失敗。時間をおいて再試行。</td></tr>
-                <tr><td class="code">SA_8002<div class="en">Git error</div></td><td>Git 処理エラー</td><td>バージョン管理処理で問題が発生。管理者へ。</td></tr>
-            </table>
-
-            <span class="err-group-title err-9">SA_9xxx ｜ 認証</span>
-            <table class="err-table">
-                <tr><th>コード</th><th>意味</th><th>原因・対処の目安</th></tr>
-                <tr><td class="code">SA_9000<div class="en">Auth error</div></td><td>認証エラー</td><td>権限・トークンに問題。管理者へ確認。</td></tr>
-                <tr><td class="code">SA_9001<div class="en">Expected .env file missing</div></td><td>必要な .env ファイルが無い</td><td>環境設定ファイル（.env）が未配置。セットアップを確認。</td></tr>
-            </table>
-        </section>
-
+    <button class="lang" type="button">
+      <span lang="ja">English</span><span lang="en">日本語</span>
+    </button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Open source · Apache 2.0</div>
+  <h1>ShellArc <span>2027</span></h1>
+  <p class="lead" lang="ja">アセットとタスクの管理、ハイパーグラフ型スプレッドシート、DCC ランチャーをひとつに。クリエイティブ制作のための、オープンソースのパイプラインプラットフォームです。</p>
+  <p class="lead" lang="en">Asset and task management, a hypergraph spreadsheet, and a DCC launcher in one place. An open source pipeline platform for creative production.</p>
+  <div class="actions">
+    <a class="btn primary" href="#start"><span lang="ja">はじめる</span><span lang="en">Get started</span></a>
+    <a class="btn" href="https://github.com/QU-miteiken-shelltech/Shell_Arc"><span lang="ja">GitHub で見る</span><span lang="en">View on GitHub</span></a>
+  </div>
+  <div class="badges">
+    <span>Python 3.13+</span><span>PySide6</span><span>RPyC</span><span>Cloudflare Workers + R2</span>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Features</div>
+      <h2><span lang="ja">制作の流れを、ひとつの画面で</span><span lang="en">Your whole production, one window</span></h2>
+      <p lang="ja">同じデータを、作業に合った見方で扱えます。タスクとして、表として、グラフとして。</p>
+      <p lang="en">Work with the same data in the shape that fits the job: as tasks, as a table, or as a graph.</p>
     </div>
+    <div class="grid">
+      <div class="card"><span class="tag">TASK</span>
+        <h3><span lang="ja">ファイルとタスクをつなぐ</span><span lang="en">Files tied to tasks</span></h3>
+        <p lang="ja">作業フォルダをスキャンしてファイルとコンテナを 1 対 1 で追跡。編集を検出し、式で動くカスタムタグやワークフローを使えます。</p>
+        <p lang="en">Scans your working folder, tracks files 1-to-1 with containers, detects edits, and drives custom tags and workflow actions.</p>
+      </div>
+      <div class="card"><span class="tag">TABLE</span>
+        <h3><span lang="ja">ハイパーグラフ型の表</span><span lang="en">Hypergraph spreadsheets</span></h3>
+        <p lang="ja">MSK のプロパティをヘッダーに、セルはハイパーグラフから導出。作った表は JSON テンプレートとして保存できます。</p>
+        <p lang="en">MSK properties become headers and cells are derived from the hypergraph. Save any layout as a JSON template.</p>
+      </div>
+      <div class="card"><span class="tag">GRAPH</span>
+        <h3><span lang="ja">関係をノードで見る</span><span lang="en">See the connections</span></h3>
+        <p lang="ja">コンテナのメタノードから、ノード・ポート・ワイヤーによるインタラクティブなグラフを組み立てます。</p>
+        <p lang="en">An interactive scene of nodes, ports and wires, built from container metanodes.</p>
+      </div>
+      <div class="card"><span class="tag">CHAT</span>
+        <h3><span lang="ja">会話の隣に文脈を</span><span lang="en">Chat with context</span></h3>
+        <p lang="ja"><code>shellarc-chatops</code> を組み込み、チャンネルごとに同期したノードグラフと、絞り込んだタスクを表示します。</p>
+        <p lang="en">Embeds <code>shellarc-chatops</code>, with a synchronized node graph and filtered task chips for each channel.</p>
+      </div>
+      <div class="card"><span class="tag">LAUNCHER</span>
+        <h3><span lang="ja">49 種のツールを起動</span><span lang="en">49 tools, auto-detected</span></h3>
+        <p lang="ja">Blender、Maya、Houdini、CLIP STUDIO PAINT、Unreal Engine、Unity、Nuke などを自動検出。バージョン照合にも対応します。</p>
+        <p lang="en">Finds and launches Blender, Maya, Houdini, CLIP STUDIO PAINT, Unreal Engine, Unity, Nuke and more, with version matching.</p>
+      </div>
+      <div class="card"><span class="tag">PACKAGE</span>
+        <h3><span lang="ja">プラグインで拡張</span><span lang="en">Extend with packages</span></h3>
+        <p lang="ja">CLI、Qt、Web ベースのツールをパッケージとして追加できます。CLI ツールは Podman コンテナでの実行にも対応。</p>
+        <p lang="en">Add your own CLI, Qt or web-based tools as packages. CLI tools can run isolated in Podman containers.</p>
+      </div>
+      <div class="card"><span class="tag">MSK</span>
+        <h3><span lang="ja">独自のバイナリストア</span><span lang="en">Purpose-built binary store</span></h3>
+        <p lang="ja">型付きプロパティ、メモリマップドなコンテナレコード、決定的な 128 ビット ID。バイナリのまま差分とマージができます。</p>
+        <p lang="en">Typed properties, memory-mapped container records and deterministic 128-bit IDs, with native binary diff and merge.</p>
+      </div>
+      <div class="card"><span class="tag">SYNC</span>
+        <h3><span lang="ja">チームで同期</span><span lang="en">Sync as a team</span></h3>
+        <p lang="ja">Cloudflare Workers と R2 でデータを同期し、Durable Object の分散ロックで複数ユーザーの書き込みを調整します。</p>
+        <p lang="en">Syncs through Cloudflare Workers and R2, with a Durable Object lock coordinating writes from multiple users.</p>
+      </div>
+      <div class="card"><span class="tag">CLI</span>
+        <h3><span lang="ja">スクリプトから操作</span><span lang="en">Scriptable</span></h3>
+        <p lang="ja">フィールド、型、プロパティ、コンテナ、管理ファイルをコマンドラインから扱えます。<code>--json</code> 出力つき。</p>
+        <p lang="en">Drive fields, types, properties, containers and managed files from the command line, with <code>--json</code> output.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <footer>
-        <p>&copy; 2026 未定研 (Miteiken). All Rights Reserved.</p>
-    </footer>
+<section id="architecture">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Architecture</div>
+      <h2><span lang="ja">UI とエンジンは別プロセス</span><span lang="en">UI and engine, decoupled</span></h2>
+      <p lang="ja">データを扱うのはローカルのヘッドレスなエンジンです。デスクトップアプリも CLI も、同じエンジンに RPyC で接続します。エンジンと MSK は Qt に依存しません。</p>
+      <p lang="en">A headless local engine owns the data. The desktop app and the CLI both talk to it over RPyC, and neither the engine nor MSK depends on Qt.</p>
+    </div>
+    <div class="arch">
+      <div class="layer"><code>shellarc_client<br>shellarc_cli</code>
+        <span><span lang="ja">PySide6 デスクトップアプリと、コマンドラインインターフェース</span><span lang="en">PySide6 desktop app and command-line interface</span></span></div>
+      <div class="link">shellarc_link<br>RPyC</div>
+      <div class="layer"><code>shellarc_engine</code>
+        <span><span lang="ja">トレイ常駐デーモン。設定、マウント管理、テーブル、クラウド転送</span><span lang="en">Tray-resident daemon: config, mount management, tables, cloud transfer</span></span></div>
+      <div class="link">Python API</div>
+      <div class="layer"><code>shellarc_msk</code>
+        <span><span lang="ja">バイナリストレージ、オブジェクトモデル、ハイパーグラフ、キャッシュ、差分・マージ</span><span lang="en">Binary storage, object model, hypergraph, cache, diff/merge</span></span></div>
+      <div class="link">sync</div>
+      <div class="layer"><code>cloudflare/</code>
+        <span><span lang="ja">Worker + R2 署名付き URL + Durable Object ロック</span><span lang="en">Worker + R2 presigned URLs + Durable Object lock</span></span></div>
+    </div>
+  </div>
+</section>
 
-    <script>
-        // 各コマンドの引数定義（sapyc_interpreter.py の docstring に基づく）
-        const ARG_DEFS = {
-            record: [
-                { key: "cut_num",   label: "カット番号 (cut_num)",     placeholder: "例：12",     hint: "数値。対象のカット番号" },
-                { key: "component", label: "コンポーネント (component)", placeholder: "例：genga",  hint: "部品名（文字列）" },
-                { key: "branch",    label: "ブランチ (branch)",        placeholder: "例：main",   hint: "対象ブランチ名" },
-                { key: "commit_id", label: "コミットID (commit_id) ※任意", placeholder: "省略可", hint: "空欄なら最新を取得", optional: true }
-            ],
-            repoint: [
-                { key: "be_repointed_cut",  label: "付け替えられる側のカット (be_repointed_cut)", placeholder: "例：12", hint: "参照を変更する側" },
-                { key: "repoint_target_cut", label: "参照先のカット (repoint_target_cut)",       placeholder: "例：5",  hint: "新しい参照先" },
-                { key: "component",          label: "コンポーネント (component)",                  placeholder: "例：genga", hint: "対象の部品" }
-            ],
-            rebase: [
-                { key: "cut_num",          label: "カット番号 (cut_num)",            placeholder: "例：12",  hint: "作り直す対象のカット" },
-                { key: "target_commit_id", label: "対象コミットID (target_commit_id)", placeholder: "例：a1b2c3", hint: "この状態へ作り直す" },
-                { key: "component",        label: "コンポーネント (component)",       placeholder: "例：genga", hint: "対象の部品" }
-            ],
-            absorb: [
-                { key: "absorbing_cut_num", label: "取り込む側のカット (absorbing_cut_num)", placeholder: "例：12", hint: "データを受け取る側" },
-                { key: "target_cut_num",    label: "取り込み元のカット (target_cut_num)",   placeholder: "例：5",  hint: "データの提供元" },
-                { key: "commit_id",         label: "コミットID (commit_id)",               placeholder: "例：a1b2c3", hint: "取り込むコミット" },
-                { key: "component",         label: "コンポーネント (component)",            placeholder: "例：genga", hint: "対象の部品" }
-            ],
-            history: [
-                { key: "commit_type",   label: "コミット種別 (commit_type)",   placeholder: "None", hint: "不要なら None", optional: true },
-                { key: "cut_num",       label: "カット番号 (cut_num)",         placeholder: "None または 12", hint: "不要なら None", optional: true },
-                { key: "component",     label: "コンポーネント (component)",     placeholder: "None", hint: "不要なら None", optional: true },
-                { key: "log_length",    label: "取得件数 (log_length)",        placeholder: "None または 5", hint: "不要なら None", optional: true },
-                { key: "output_format", label: "出力フォーマット (output_format)", placeholder: "例：1+2", hint: "数字を + で区切る" },
-                { key: "limit_scope",   label: "範囲制限 (limit_scope)",       placeholder: "None", hint: "不要なら None", optional: true },
-                { key: "branch",        label: "ブランチ (branch)",            placeholder: "None", hint: "不要なら None", optional: true }
-            ],
-            spreadsheet: [
-                { key: "cut_num",   label: "カット番号 (cut_num)",   placeholder: "例：12",   hint: "対象カット番号" },
-                { key: "info_type", label: "情報種別 (info_type)",   placeholder: "例：staff", hint: "読み取る情報の種類" },
-                { key: "page_idx",  label: "ページ番号 (page_idx) ※任意", placeholder: "省略可（既定0）", hint: "空欄なら0", optional: true }
-            ]
-        };
+<section id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Get started</div>
+      <h2><span lang="ja">4 ステップで動かす</span><span lang="en">Up and running in four steps</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div><b>01</b>
+          <h3><span lang="ja">取得してインストール</span><span lang="en">Clone and install</span></h3>
+          <p lang="ja">依存関係は uv がまとめて用意します。</p>
+          <p lang="en">uv takes care of the dependencies.</p></div>
+        <div class="code"><pre>git clone https://github.com/QU-miteiken-shelltech/Shell_Arc.git
+cd Shell_Arc
+uv sync</pre><button class="copy" type="button">copy</button></div>
+      </div>
+      <div class="step">
+        <div><b>02</b>
+          <h3><span lang="ja">エンジンを起動</span><span lang="en">Start the engine</span></h3>
+          <p lang="ja">トレイに緑のアイコンが出れば準備完了です。</p>
+          <p lang="en">A green icon in the system tray means it's ready.</p></div>
+        <div class="code"><pre>./bin/sser</pre><button class="copy" type="button">copy</button></div>
+      </div>
+      <div class="step">
+        <div><b>03</b>
+          <h3><span lang="ja">アプリを開く</span><span lang="en">Open the app</span></h3>
+          <p lang="ja">別のターミナルで実行します。初回はセットアップウィザードがワークスペース作りを案内します。<code>-O</code> は開発用のバックアップ確認を省くオプションです。</p>
+          <p lang="en">Run it in a second terminal. On first launch, a wizard helps you create a workspace. <code>-O</code> skips the development backup prompt.</p></div>
+        <div class="code"><pre>uv run python -O src/shellarc_client/main.py</pre><button class="copy" type="button">copy</button></div>
+      </div>
+      <div class="step">
+        <div><b>04</b>
+          <h3><span lang="ja">CLI も試す</span><span lang="en">Try the CLI</span></h3>
+          <p lang="ja">エンジンが動いていれば、そのまま使えます。</p>
+          <p lang="en">With the engine running, it works right away.</p></div>
+        <div class="code"><pre>uv run python -m shellarc_cli status
+uv run python -m shellarc_cli files scan</pre><button class="copy" type="button">copy</button></div>
+      </div>
+    </div>
+    <p class="req" lang="ja">必要なもの: Python 3.13 以上、<a href="https://docs.astral.sh/uv/">uv</a>。任意: Podman（コンテナ実行のパッケージ）、Node.js と Wrangler（Cloudflare Worker）。</p>
+    <p class="req" lang="en">Requires Python 3.13+ and <a href="https://docs.astral.sh/uv/">uv</a>. Optional: Podman for containerized packages, Node.js and Wrangler for the Cloudflare Worker.</p>
+  </div>
+</section>
 
-        function renderArgs() {
-            const cmd = document.getElementById("cmdSel").value;
-            const wrap = document.getElementById("argFields");
-            wrap.innerHTML = "";
-            ARG_DEFS[cmd].forEach(arg => {
-                const lbl = document.createElement("label");
-                lbl.textContent = arg.label;
-                const inp = document.createElement("input");
-                inp.type = "text";
-                inp.dataset.key = arg.key;
-                inp.dataset.optional = arg.optional ? "1" : "0";
-                inp.placeholder = arg.placeholder;
-                inp.oninput = buildSapyc;
-                const hint = document.createElement("div");
-                hint.className = "arg-hint";
-                hint.textContent = arg.hint;
-                wrap.appendChild(lbl);
-                wrap.appendChild(inp);
-                wrap.appendChild(hint);
-            });
-        }
+<section id="docs">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Documentation</div>
+      <h2><span lang="ja">もっと詳しく</span><span lang="en">Dig deeper</span></h2>
+    </div>
+    <div class="grid">
+      <a class="card" data-ja="docs_jpn/architecture.md" data-en="docs/architecture.md"><span class="tag">GUIDE</span>
+        <h3><span lang="ja">アーキテクチャ</span><span lang="en">Architecture</span></h3>
+        <p lang="ja">プロセスモデル、MSK のバイナリ形式、ハイパーグラフ、同期の手順、UI の構造。</p>
+        <p lang="en">Process model, MSK binary formats, hypergraph, sync protocol and UI structure.</p></a>
+      <a class="card" data-ja="docs_jpn/reference.md" data-en="docs/reference.md"><span class="tag">REFERENCE</span>
+        <h3><span lang="ja">技術リファレンス</span><span lang="en">Technical reference</span></h3>
+        <p lang="ja">CLI コマンド、設定スキーマ、パッケージ仕様、Python API、Worker のエンドポイント。</p>
+        <p lang="en">CLI commands, config schemas, package manifests, Python APIs and Worker endpoints.</p></a>
+      <a class="card" data-ja="docs_jpn/contribution.md" data-en="docs/contribution.md"><span class="tag">CONTRIBUTING</span>
+        <h3><span lang="ja">開発ガイド</span><span lang="en">Contribution guide</span></h3>
+        <p lang="ja">開発環境、コーディング規約、i18n、パッケージとワークフローの作り方。</p>
+        <p lang="en">Dev setup, coding conventions, i18n, and authoring packages and workflows.</p></a>
+    </div>
+  </div>
+</section>
 
-        function buildSapyc() {
-            const domain = document.getElementById("domainIn").value.trim() || "shellarc";
-            const space  = document.getElementById("spaceIn").value.trim() || "core";
-            const cmd    = document.getElementById("cmdSel").value;
-            const inputs = document.querySelectorAll("#argFields input");
+<section id="contribute">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Contribute</div>
+      <h2><span lang="ja">一緒につくる</span><span lang="en">Build it with us</span></h2>
+      <p lang="ja">バグ報告、機能の提案、Pull Request、パッケージの公開。どんな形の参加も歓迎します。</p>
+      <p lang="en">Bug reports, feature ideas, pull requests, your own packages. All of it is welcome.</p>
+    </div>
+    <div class="two">
+      <div class="card"><span class="tag">CORE</span>
+        <h3><span lang="ja">本体に貢献する</span><span lang="en">Contribute to the core</span></h3>
+        <p lang="ja">Pull Request を開く前に、次を確認してください。</p>
+        <p lang="en">Before you open a pull request:</p>
+        <ul lang="ja">
+          <li><code>uv run mypy src/</code> で新しい型エラーがないこと</li>
+          <li>エンジンと、クライアントまたは CLI で動作を確認</li>
+          <li>UI 文字列を変えたら日本語翻訳も更新</li>
+          <li>仕様を変えたらドキュメントも更新</li>
+        </ul>
+        <ul lang="en">
+          <li><code>uv run mypy src/</code> shows no new type errors</li>
+          <li>Test against the engine plus the client or CLI</li>
+          <li>Update the Japanese translation if UI strings changed</li>
+          <li>Update the docs if behavior or protocols changed</li>
+        </ul>
+        <a class="more" href="https://github.com/QU-miteiken-shelltech/Shell_Arc/issues">Issues →</a>
+        &nbsp;
+        <a class="more" href="https://github.com/QU-miteiken-shelltech/Shell_Arc/pulls">Pull requests →</a>
+      </div>
+      <div class="card"><span class="tag">AI POLICY</span>
+        <h3><span lang="ja">AI の利用について</span><span lang="en">On using AI</span></h3>
+        <p lang="ja">AI 支援は活用できます。ただし、コミットする内容は本人が理解していることが前提です。</p>
+        <p lang="en">AI assistance is welcome, as long as you understand what you commit.</p>
+        <ul lang="ja">
+          <li>コードのすべての部分を自分で説明できること</li>
+          <li>アーキテクチャの設計は人間が行うこと</li>
+          <li>コアへのバイブコーディングは不可</li>
+          <li>バイブコーディング製のサードパーティパッケージは歓迎</li>
+        </ul>
+        <ul lang="en">
+          <li>Be able to explain every part of your code</li>
+          <li>Architecture is designed by humans</li>
+          <li>No vibe-coded contributions to the core</li>
+          <li>Vibe-coded third-party packages are welcome</li>
+        </ul>
+        <a class="more" data-ja="docs_jpn/ai_policy.md" data-en="docs/ai_policy.md"><span lang="ja">ポリシー全文 →</span><span lang="en">Read the full policy →</span></a>
+      </div>
+    </div>
+  </div>
+</section>
 
-            // 末尾の連続した「任意かつ空欄」の引数は省略する
-            let vals = [];
-            inputs.forEach(i => vals.push({ v: i.value.trim(), opt: i.dataset.optional === "1" }));
-            while (vals.length && vals[vals.length - 1].opt && vals[vals.length - 1].v === "") {
-                vals.pop();
-            }
-            const argStr = vals.map(x => x.v).join(";");
-            const out = `..sapyc ${domain};${space};${cmd}<${argStr}`;
-            document.getElementById("sapycOut").textContent = out;
-        }
+<footer>
+  <div class="wrap">
+    <span>ShellArc 2027</span>
+    <span><span lang="ja"><a href="https://github.com/QU-miteiken-shelltech/Shell_Arc/blob/main/LICENSE">Apache License 2.0</a> のもとで公開されています</span><span lang="en">Released under the <a href="https://github.com/QU-miteiken-shelltech/Shell_Arc/blob/main/LICENSE">Apache License 2.0</a></span></span>
+    <a href="https://github.com/QU-miteiken-shelltech/Shell_Arc">github.com/QU-miteiken-shelltech/Shell_Arc</a>
+  </div>
+</footer>
 
-        function copySapyc() {
-            const text = document.getElementById("sapycOut").textContent;
-            const btn = document.getElementById("copyBtn");
-            navigator.clipboard.writeText(text).then(() => {
-                btn.textContent = "✅ コピーしました！";
-                btn.classList.add("copied");
-                setTimeout(() => {
-                    btn.textContent = "📋 コピーする";
-                    btn.classList.remove("copied");
-                }, 1600);
-            }).catch(() => {
-                // クリップボードAPIが使えない環境向けフォールバック
-                const r = document.createRange();
-                r.selectNode(document.getElementById("sapycOut"));
-                window.getSelection().removeAllRanges();
-                window.getSelection().addRange(r);
-                document.execCommand("copy");
-                window.getSelection().removeAllRanges();
-                btn.textContent = "✅ コピーしました！";
-                setTimeout(() => { btn.textContent = "📋 コピーする"; }, 1600);
-            });
-        }
-
-        // 初期化
-        renderArgs();
-        buildSapyc();
-    </script>
-
+<script>
+  const root = document.documentElement;
+  const setLang = (lang) => {
+    root.dataset.lang = root.lang = lang;
+    document.querySelectorAll("a[data-ja]").forEach((a) => {
+      a.href = "https://github.com/QU-miteiken-shelltech/Shell_Arc/blob/main/" + a.dataset[lang];
+    });
+  };
+  setLang(root.dataset.lang);
+  document.querySelector(".lang").addEventListener("click", () => {
+    setLang(root.dataset.lang === "ja" ? "en" : "ja");
+    try { localStorage.setItem("shellarc-lang", root.dataset.lang); } catch {}
+  });
+  document.querySelectorAll(".copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.previousElementSibling.textContent);
+        btn.textContent = "copied";
+      } catch {
+        btn.textContent = "failed";
+      }
+      setTimeout(() => (btn.textContent = "copy"), 1500);
+    });
+  });
+</script>
 </body>
 </html>
