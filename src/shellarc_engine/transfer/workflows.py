@@ -5,6 +5,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.engine_lock import EngineExclusiveLock
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 # One worker: MSK keeps process-global state, so workflows must not run at the same time.
@@ -41,7 +42,8 @@ def _run_workflow_func(
 def _run_workflow_job(action: str, file_path: Path, func_name: str, *args, **kwargs):
     # Nobody has to wait on the future, so a failure is logged here or it would be silent.
     try:
-        return _run_workflow_func(file_path, func_name, *args, **kwargs)
+        with EngineExclusiveLock(timeout=None):     # the engine is ours until the workflow ends
+            return _run_workflow_func(file_path, func_name, *args, **kwargs)
     except BaseException:
         print(f"[workflow] action {action} failed", file=sys.stderr)
         traceback.print_exc()
@@ -53,7 +55,7 @@ def run_workflow(action: str, *args, **kwargs) -> Future:
     Looks up ``action`` under ``"call_actions"`` in client config, loads the
     module from ``mskfs_client / "workflows"``, and invokes its configured
     function with ``*args`` and ``**kwargs``. Loading and running happen on a
-    background thread; actions are queued and run one at a time.
+    background thread, holding the engine lock; actions are queued and run one at a time.
 
     Args:
         action: Registered workflow action name.

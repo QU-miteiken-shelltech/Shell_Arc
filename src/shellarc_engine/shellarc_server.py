@@ -15,11 +15,11 @@ from pathlib import Path
 
 import pystray
 from PIL import Image, ImageDraw
-from rpyc.core.service import ClassicService
 from rpyc.utils.authenticators import AuthenticationError
 from rpyc.utils.server import ThreadedServer
 
 from shellarc_engine.config.msk_root import saved_root_on_osenv
+from shellarc_engine.engine_lock import LockedClassicService
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskut.path_solver import ROOT_ENV_VAR, MSKUT_PathSolver
 
@@ -254,7 +254,7 @@ class ShellarcEngineBoot:
         try:
             token = secrets.token_hex(32)
             server = ThreadedServer(
-                ClassicService,
+                LockedClassicService,
                 hostname=HOST,
                 port=0,
                 authenticator=_token_authenticator(token),
