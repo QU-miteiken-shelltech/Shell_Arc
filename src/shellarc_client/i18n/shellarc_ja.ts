@@ -1301,6 +1301,47 @@ Are you sure that you want to overwrite it?</source>
         <source>File : {0}</source>
         <translation>ファイル: {0}</translation>
     </message>
+    <message>
+        <source>Workflow</source>
+        <translation>ワークフロー</translation>
+    </message>
+    <message>
+        <source>Could not start the workflow.
+{0}</source>
+        <translation>ワークフローを開始できませんでした。
+{0}</translation>
+    </message>
+</context>
+<context>
+    <name>WorkflowStatusDialog</name>
+    <message>
+        <source>Workflow : {0}</source>
+        <translation>ワークフロー: {0}</translation>
+    </message>
+    <message>
+        <source>Waiting to start...</source>
+        <translation>開始待ち...</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Running...</source>
+        <translation>実行中...</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>完了しました</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>失敗しました</translation>
+    </message>
+    <message>
+        <source>Could not get the workflow status</source>
+        <translation>ワークフローの状態を取得できませんでした</translation>
+    </message>
 </context>
 <context>
     <name>TaskDisplayChip</name>

@@ -187,11 +187,14 @@ class TaskOpsUi(QWidget):
                     raise ValueError(
                         "Files without an affiliated MSK_Container is not subjected to MSK Call Operation "
                     )
-                TaskCallDialog(
+                task_call_dialog = TaskCallDialog(
                     affiliation=affiliation,
                     file_path=file_path,
                     parent=self
-                ).exec()
+                )
+                task_call_dialog.exec()
+                if task_call_dialog.workflow_status_dialog is not None:
+                    task_call_dialog.workflow_status_dialog.workflow_done.connect(self.build_ui)
             else:
                 raise ValueError("Unknown operation type")
         except Exception as e:

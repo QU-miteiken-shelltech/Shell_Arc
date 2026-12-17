@@ -221,7 +221,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 - **Worker endpoints** (`POST` only + `OPTIONS` CORS):
   - `/upload/presign` (300s R2 PUT URL), `/upload/complete` (verifies `BUCKET.head(key)`), `/download/presign` (300s R2 GET URL with sanitized `Content-Disposition`).
   - `/lock/{acquire,status,info,release,token_match}` routed to `LockDO` (`env.LOCK.idFromName(name)`), storing a single `LockRecord` with alarm-based TTL expiration (1–3600s; client uses lock `"MSK_submission"`, `ttlSec=65`).
-- **`workflows.py`** dispatches named actions from `client_config.json["call_actions"]` by dynamically loading `<MSK_ROOT>/client/workflows/<filepath>` via `importlib`.
+- **`workflows.py`** dispatches named actions from `client_config.json["call_actions"]` by dynamically loading `<MSK_ROOT>/client/workflows/<filepath>` via `importlib`. `run_workflow` validates the action synchronously, then loads and runs the script on a single background worker thread (actions are serialized) and returns a `concurrent.futures.Future`; failures are printed to stderr. Arguments must not be client-side netrefs, since the client is no longer serving the connection while the workflow runs.
 - **Distributed sync protocol (`workflows/{up,dl,appr}_workflow.py`):**
   1. Upload large production stage files **before** acquiring the 65s lock (ASCII-safe segment encoding with `"B64" + base64(..., altchars=b"-~")`).
   2. Acquire `LockRemote`, download `.msk_container_<field>`, `.msk_address`, `.msk_address_offset`, run `merge_msk.pull_container_coll`, perform writes on fresh `MSK_Container` handles, copy newly written addresses into `MSKUT_OnRamTmpData`, verify `match_token()` and `remainingMs > 20_000`.
@@ -235,6 +235,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 ### Client UI Conventions (`src/shellarc_client/`)
 - **Main window (`ui/main_ui.py`)**: 7 default tabs (`Call`, `Task`, `Chat`, `Table`, `Graph`, `Package`, `Launcher`); `-c` clean mode (`Data`, `Config`); `-i` inspect mode (`Inspect`).
   - `TaskOpsUi` populates lazily on tab switch (`_on_tab_changed`), not in `__init__`.
+  - `TaskCallDialog` starts workflows on the engine and hands the returned remote `Future` to `WorkflowStatusDialog`, which polls it with a `QTimer` and shows running / completed / failed.
   - No `QThread` workers exist; RPyC calls run synchronously on the Qt main thread. `web_ops` spawns a separate Python process (`python -m shellarc_client.ui.web_ops.web_window`) serving a local folder on `127.0.0.1:0` behind a random 16-byte URL path token because `pywebview` and Qt both require the OS main thread.
 - **Styling (`style/`)**: `apply_theme(app, dark=True)` applies Fusion + `QPalette` + templated `modern.qss`. Use dynamic Qt properties (`role="title"|"heading"|"muted"`, `variant="primary"|"danger"`, `WA_StyledBackground`) instead of hardcoding colors or overriding widget stylesheets. Buttons in dialogs/panels explicitly set `setAutoDefault(False)`.
 - **i18n (`i18n/`)**: Keep source text in English via `self.tr(...)` / `QCoreApplication.translate(...)`. Keep internal dict keys/signal payloads in English and mark them with `QT_TRANSLATE_NOOP`.
@@ -286,7 +287,7 @@ Keep these active hazards in mind when modifying or debugging the codebase:
   - `tables/build_header.py`: Header-writing loops are nested inside `if current_{col,row}_num < start_pos + len(iterator):`, so headers are skipped whenever the grid already has enough columns/rows.
   - `tables/table_cell.py`: On `item_display` compile error, resets `self.item_display = "VAL"` without updating local `code_str` before `eval()`.
   - `tables/build_table_from_file.py:92`: Invalid `raise("Target property not exist")` (`TypeError`); drops `item_display`/`nodes_display` from `cell_setters` and passes `max_metanode_num` as `str`.
-  - `transfer/workflows.py`: Imports `importlib` (not `importlib.util`) and discards the workflow function's return value. `transfer/file_transfer.py` has fallback MIME typo `"appliction/octet-stream"`.
+  - `transfer/workflows.py`: The workflow worker thread is not synchronized with RPyC request threads that access MSK. `transfer/file_transfer.py` has fallback MIME typo `"appliction/octet-stream"`.
 - **`shellarc_client` & `dev/`**:
   - `ui/data_ops/data_ops_ui.py`: `_reload_table` sets row count to `0` without adding rows and writes `container_index` into every cell; `_apply_init` reads `create_field_input` instead of `context_field_name`; `_add_container` / `_on_cell_changed` are print stubs.
   - `ui/table_ops/table_cells.py`: `self.value_edit_input` is overwritten per loop iteration in `_init_items_view`, so `Apply` always reads the last node's input.
