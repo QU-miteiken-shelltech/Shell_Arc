@@ -16,11 +16,11 @@ import threading
 from datetime import date
 
 from PySide6.QtCore import QObject, QProcess, Signal
-from PySide6.QtGui import QTextCursor
+from PySide6.QtGui import QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
     QComboBox, QHBoxLayout, QLabel,
     QLineEdit, QMainWindow, QPushButton,
-    QTextEdit, QVBoxLayout, QWidget
+    QTextBrowser, QVBoxLayout, QWidget
 )
 
 
@@ -278,6 +278,8 @@ class AiOpsWidget(QWidget):
         self.api_request = None      # the request whose reply is coming
         self.api_history = []        # the conversation so far, in the format of the selected API
         self.system_prompt = ""      # fixed while a conversation lasts: it is part of its history
+        self.tool_groups = []        # the tool calls in the chat, folded: {"calls": [], "is_open": bool}
+        self.current_tool_group = None      # the one that the next call joins
 
         self.lo = QVBoxLayout(self)
 
@@ -331,8 +333,9 @@ class AiOpsWidget(QWidget):
         self.lo.addWidget(self.model_bar)
 
         # chat history
-        self.chat_display = QTextEdit()
-        self.chat_display.setReadOnly(True)
+        self.chat_display = QTextBrowser()
+        self.chat_display.setOpenLinks(False)     # the links only fold and unfold tool calls
+        self.chat_display.anchorClicked.connect(self._toggle_tool_calls)
         self.lo.addWidget(self.chat_display)
 
         # message input
@@ -375,6 +378,7 @@ class AiOpsWidget(QWidget):
 
     def _start_new_chat(self):
         self.api_history = []
+        self.tool_groups = []
         self.chat_display.clear()
 
     def _send_message(self):
@@ -416,12 +420,48 @@ class AiOpsWidget(QWidget):
         threading.Thread(target=self.api_request.run, daemon=True).start()
 
     def _append_api_text(self, text: str):
+        self.current_tool_group = None
+        cursor = QTextCursor(self.chat_display.document())
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        cursor.insertText(text, QTextCharFormat())      # not in the style of a link before it
         self.chat_display.moveCursor(QTextCursor.MoveOperation.End)
-        self.chat_display.insertPlainText(text)
 
     def _append_api_tool_call(self, call: str):
-        self.chat_display.append(f"<i>[読み取り] {html.escape(call)}</i>")
-        self.chat_display.append("")
+        if self.current_tool_group is None:
+            self.current_tool_group = len(self.tool_groups)
+            self.tool_groups.append({"calls": [call], "is_open": False})
+            self.chat_display.append(self._tool_group_html(self.current_tool_group))
+            self.chat_display.append("")
+        else:
+            self.tool_groups[self.current_tool_group]["calls"].append(call)
+            self._redraw_tool_group(self.current_tool_group)
+
+    def _tool_group_html(self, index: int) -> str:
+        group = self.tool_groups[index]
+        mark = "▼" if group["is_open"] else "▶"
+        lines = [f'<a href="tools:{index}">{mark} データの読み取り ({len(group["calls"])}回)</a>']
+        if group["is_open"]:
+            lines += [f"<i>[読み取り] {html.escape(call)}</i>" for call in group["calls"]]
+        return "<br>".join(lines)
+
+    def _redraw_tool_group(self, index: int):
+        # a group is one text block, found by its link: its position changes as others unfold
+        block = self.chat_display.document().begin()
+        while block.isValid():
+            fragments = block.begin()
+            if not fragments.atEnd() and fragments.fragment().charFormat().anchorHref() == f"tools:{index}":
+                cursor = QTextCursor(block)
+                cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+                cursor.insertHtml(self._tool_group_html(index))
+                return
+            block = block.next()
+
+    def _toggle_tool_calls(self, url):
+        index = int(url.path())
+        self.tool_groups[index]["is_open"] = not self.tool_groups[index]["is_open"]
+        scroll_position = self.chat_display.verticalScrollBar().value()
+        self._redraw_tool_group(index)
+        self.chat_display.verticalScrollBar().setValue(scroll_position)
 
     def _report_api_failure(self, message: str):
         self.chat_display.append(f"<i>[エラー] {html.escape(message)}</i>")
@@ -431,6 +471,7 @@ class AiOpsWidget(QWidget):
 
     def _finish_api_response(self):
         self.api_request = None
+        self.current_tool_group = None
         self.chat_display.append("\n")
         self.send_btn.setEnabled(True)
         self.new_chat_btn.setEnabled(True)
