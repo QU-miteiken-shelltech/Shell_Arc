@@ -101,10 +101,10 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
             | QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
         )
         self.title = QGraphicsSimpleTextItem(self)
-        self._reset_title()
+        self.reset_title()
         self._relayout()
 
-    def _reset_title(self):
+    def reset_title(self):
         font = QFont()
         font.setPointSize(20)
         self.title.setFont(font)
@@ -123,7 +123,7 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
         self.setBrush(QColor(self.base_color))
         self.setPen(QPen())
         if hasattr(self, "title"):      # not yet there while the mixin initialises
-            self._reset_title()
+            self.reset_title()
 
     def set_color(self, hex_code: str):
         """Set the node fill color.
@@ -396,6 +396,7 @@ class MSKDN_NodeScene(QGraphicsScene):
         )
         node.setPos(pos if pos is not None else QPointF(0, 0))
         self.addItem(node)
+
         return node
 
     def _connect_ports(self, a: MSKDN_PortWidget, b: MSKDN_PortWidget):

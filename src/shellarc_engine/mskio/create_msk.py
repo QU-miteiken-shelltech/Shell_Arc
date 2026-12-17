@@ -105,7 +105,7 @@ def create_entity(field_name: str,
 def create_by_filter(field_name: str,
                      conditions: list[tuple[MSK_Property, MSK_Address]],
                      is_override: bool
-                     ):
+                     ) -> MSK_Container:
     """Find or create a unique container matching conditions and write entities.
 
     Args:
@@ -135,3 +135,4 @@ def create_by_filter(field_name: str,
             address=address,
             do_override=is_override
         )
+    return container

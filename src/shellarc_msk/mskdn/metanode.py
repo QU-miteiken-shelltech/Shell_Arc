@@ -7,6 +7,7 @@ from shellarc_msk.mskob.entity_obj import MSK_Entity
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.property_obj import MSK_Property
 
+
 class MSKDN_Metanode(UserList[MSKDN_VNode]):
     def __init__(self, 
                  prim_node: Optional[int]=0,
