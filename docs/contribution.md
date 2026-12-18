@@ -131,7 +131,7 @@ Some old spellings remain only so that existing workspaces keep working. Keep th
 3. For `type = cli` or `cli_wgui`, remember that `virtualize` defaults to `True` (Podman); set `virtualize = false` explicitly if the tool must run on the host OS.
 
 ### Writing a Sync Workflow (`<MSK_ROOT>/client/workflows/`)
-- Register actions in `client_config.json["call_actions"]` (`{"Action Name": {"filepath": "my_workflow.py", "function": "run"}}`).
+- Declare the actions in the script itself, as a module level literal: `SHELLARC_WORKFLOW_CONFIG = [{"display_name": "Upload", "action_func": "run", "order": 0}]`. It is read without running the script. `order` is optional (smaller first; actions without it come last, in file name order). Files starting with `_` are skipped.
 - Follow the transaction sequence documented in [Architecture](architecture.md#6-cloud-sync--distributed-lock-architecture-cloudflare--workflows): upload large stage files outside the lock, acquire `LockRemote`, pull with `merge_msk.pull_container_coll`, write on fresh container handles, stage new addresses into `MSKUT_OnRamTmpData`, verify token & remaining TTL (`> 20_000` ms), upload addresses before containers, and clear `MSKUT_OnRamTmpData` in `finally`.
 
 ---

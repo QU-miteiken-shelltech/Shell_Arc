@@ -1,24 +1,64 @@
 import importlib.util
 import sys
+import ast
 import traceback
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
+from typing import Literal
 
-from shellarc_engine.config.read_config import ReadClientConfig
 from shellarc_engine.engine_lock import EngineExclusiveLock
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 
 # One worker: MSK keeps process-global state, so workflows must not run at the same time.
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="shellarc-workflow")
 
-def available_actions() -> list[str]:
-    """List registered workflow action names from client configuration.
+
+def _get_workflow_config(file_path: str):
+  var_name = "SHELLARC_WORKFLOW_CONFIG"
+  with open(file_path, "r", encoding="utf-8") as f:
+    tree = ast.parse(f.read(), filename=file_path)
+
+  for node in tree.body:
+    if isinstance(node, ast.Assign):
+      for target in node.targets:
+        if isinstance(target, ast.Name) and target.id == var_name:
+          return ast.literal_eval(node.value)
+    elif isinstance(node, ast.AnnAssign):
+      if isinstance(node.target, ast.Name) and node.target.id == var_name:
+        if node.value is not None:
+          return ast.literal_eval(node.value)
+
+  return None
+
+def available_workflows() -> list[dict[Literal["display_name", "action_func", "self_filepath", "order"], str | None]]:
+    """List the workflow actions declared by the scripts in ``client/workflows``.
+
+    Each script declares its actions in a literal ``SHELLARC_WORKFLOW_CONFIG`` list; it is
+    read without running the script. Files starting with ``_`` are skipped.
 
     Returns:
-        List of action keys configured under ``"call_actions"``.
+        List of ``{"display_name", "action_func", "self_filepath", "order"}`` dicts, in file name order.
     """
-    call_actions = ReadClientConfig.get_config_item("call_actions")
-    return [x for x in call_actions]
+    workflow_configs = []
+    workflows_dir = MSKUT_PathSolver().mskfs_client / "workflows"
+    for py_file in sorted(workflows_dir.glob("*.py")):
+        if py_file.name.startswith("_"):
+            continue
+        try:
+            configs = _get_workflow_config(str(py_file))
+        except (OSError, SyntaxError, ValueError):
+            print(f"[workflow] could not read {py_file}", file=sys.stderr)
+            traceback.print_exc()
+            continue
+        if configs is None:
+            continue
+        for config in configs:
+            config["self_filepath"] = str(py_file)
+            if "order" not in config or not isinstance(config["order"], int):
+               config["order"] = None
+        workflow_configs.extend(configs)
+
+    return workflow_configs
 
 def _run_workflow_func(
         file_path: str, 
@@ -49,16 +89,18 @@ def _run_workflow_job(action: str, file_path: Path, func_name: str, *args, **kwa
         traceback.print_exc()
         raise
 
-def run_workflow(action: str, *args, **kwargs) -> Future:
-    """Start a registered workflow action on the workflow worker thread.
+def run_workflow(
+      action_config: dict[Literal["display_name", "action_func", "self_filepath", "order"], str | None]
+      , *args, **kwargs
+      ) -> Future:
+    """Start a workflow action on the workflow worker thread.
 
-    Looks up ``action`` under ``"call_actions"`` in client config, loads the
-    module from ``mskfs_client / "workflows"``, and invokes its configured
-    function with ``*args`` and ``**kwargs``. Loading and running happen on a
-    background thread, holding the engine lock; actions are queued and run one at a time.
+    Loads the script of ``action_config`` and invokes its function with ``*args`` and
+    ``**kwargs``. Loading and running happen on a background thread, holding the engine
+    lock; actions are queued and run one at a time.
 
     Args:
-        action: Registered workflow action name.
+        action_config: One entry returned by ``available_workflows()``.
         *args: Positional arguments forwarded to the workflow function.
         **kwargs: Keyword arguments forwarded to the workflow function.
 
@@ -67,26 +109,20 @@ def run_workflow(action: str, *args, **kwargs) -> Future:
         loading or running the script are logged and set on the future.
 
     Raises:
-        ValueError: If ``action`` is unregistered, its ``"filepath"`` or
-            ``"function"`` config entry is missing, or the workflow file does
-            not exist.
+        ValueError: If ``"self_filepath"`` or ``"action_func"`` is missing, or the
+            workflow file does not exist.
     """
-    call_actions = ReadClientConfig.get_config_item("call_actions")
-    call_action = call_actions.get(action, None)
-    if call_action is None:
-        raise ValueError("Unregistered action is not callable")
-    workflow_file_path = call_action.get("filepath", None)
-    workflow_func_name = call_action.get("function", None)
+    workflow_file_path = action_config.get("self_filepath")
+    workflow_func_name = action_config.get("action_func")
     if workflow_file_path is None or workflow_func_name is None:
-        raise ValueError(f"'filepath' and/or 'function' of workflow action {action} is not defined properly")
+        raise ValueError(f"'action_func' of workflow action {action_config.get('display_name')} is not defined properly")
     workflow_file_path = MSKUT_PathSolver().mskfs_client / "workflows" / str(workflow_file_path)
     if not workflow_file_path.exists():
         raise ValueError(f"Designated workflow file ({workflow_file_path}) not found")
     return _executor.submit(
         _run_workflow_job,
-        action,
+        action_config["display_name"],
         workflow_file_path,
         workflow_func_name,
         *args, **kwargs
     )
-    

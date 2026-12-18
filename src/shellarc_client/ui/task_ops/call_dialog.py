@@ -1,5 +1,6 @@
 from pathlib import Path
 from functools import partial
+from typing import Literal
 
 from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QVBoxLayout,
@@ -29,10 +30,16 @@ class TaskCallDialog(QDialog):
         self.dialog_lo.addWidget(file_path_label)
 
         btn_lo = QHBoxLayout()
-        for call_action in workflows.available_actions():
-            btn = QPushButton(call_action)
+        call_action_configs = workflows.available_workflows()
+        # reorder configs: smaller "order" first, configs without it last (in file name order)
+        call_action_configs = sorted(
+            call_action_configs,
+            key=lambda c: (c["order"] is None, c["order"] or 0)
+        )
+        for call_action_config in call_action_configs:
+            btn = QPushButton(call_action_config["display_name"])
             btn.setAutoDefault(False)
-            btn.clicked.connect(partial(self._call_workflow, call_action))
+            btn.clicked.connect(partial(self._call_workflow, call_action_config))
             btn_lo.addWidget(btn)
         self.dialog_lo.addLayout(btn_lo)
 
@@ -41,15 +48,15 @@ class TaskCallDialog(QDialog):
     def _get_entity_values(self) -> str:
         return "\n".join([f"{e.prop.prop_name} - {e.address.value}" for e in self.affiliation])
 
-    def _call_workflow(self, call_action: str):
+    def _call_workflow(self, call_action_config: dict[Literal["display_name", "action_func", "self_filepath", "order"], str | None]):
         try:
-            workflow_future = workflows.run_workflow(call_action, self.affiliation, self.file_path)
+            workflow_future = workflows.run_workflow(call_action_config, self.affiliation, self.file_path)
         except Exception as e:
             QMessageBox.warning(self, self.tr("Workflow"), self.tr("Could not start the workflow.\n{0}").format(e))
             return
         # parented to the caller of this dialog, so that it outlives this modal dialog
         self.workflow_status_dialog = WorkflowStatusDialog(
-            call_action=call_action,
+            call_action=call_action_config["display_name"],
             workflow_future=workflow_future,
             parent=self.parentWidget()
         )

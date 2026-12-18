@@ -103,7 +103,7 @@ The folder named by the environment variable `MSK_ROOT`.
 msk/                   the store (binary; see rule 1)
 client/client_config.json
 client/table_<name>.json    saved table definitions
-client/workflows/      scripts that call_actions refer to
+client/workflows/      workflow scripts (the buttons of the Task tab)
 dcc/dcc_config.json    tools of the Launcher tab
 packages/<name>/       tools of the Package tab (sa_package.ini)
 mount/                 default place of the working files
@@ -119,16 +119,29 @@ backup/                copies made before a merge
 | `mounted_dir` | Folder of working files (needed by the Task tab) |
 | `file_linkage.record_field` | Field whose containers files are linked to |
 | `file_linkage.filter_property` | `[[property, type], ...]` used to choose the container of a file |
-| `call_actions` | `{action: {"filepath": "submit.py", "function": "run"}}` |
 | `chat_ops.pivot_property` | `[property, type]`: its value names the channel of the Chat tab |
 | `managed_files`, `tables`, `msk_merge` | Written by the app. Do not edit by hand. |
 
 `file_linkage.store_property` and `indicators_settings` are in the default file but nothing reads them yet.
 
+### Workflows
+
+Each `client/workflows/*.py` declares its own buttons in a module level `SHELLARC_WORKFLOW_CONFIG`
+list. Files starting with `_` are skipped. The list is read without running the script, so it must
+be a literal.
+
+| Key | Meaning |
+| --- | --- |
+| `display_name` | Label of the button |
+| `action_func` | Name of the function in the same file |
+| `order` | Optional integer: smaller first. Buttons without it come last, in file name order |
+
 A workflow function runs in the server process:
 
 ```python
-def run(container, file_path):      # filepath in call_actions is relative to client/workflows/
+SHELLARC_WORKFLOW_CONFIG = [{"display_name": "Upload", "action_func": "run", "order": 0}]
+
+def run(container, file_path):
     print(container.container_index, file_path)
 ```
 

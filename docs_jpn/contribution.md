@@ -131,7 +131,7 @@ uv run python -m shellarc_cli status
 3. `type = cli` または `cli_wgui` の場合は、`virtualize` の既定値が `True`（Podman）であることに注意してください。ツールをホストの OS で動かす必要がある場合は、`virtualize = false` を明示的に設定します。
 
 ### 同期ワークフローの作成（`<MSK_ROOT>/client/workflows/`）
-- アクションを `client_config.json["call_actions"]` に登録します（`{"Action Name": {"filepath": "my_workflow.py", "function": "run"}}`）。
+- アクションはスクリプト自体に、モジュール直下のリテラルとして宣言します: `SHELLARC_WORKFLOW_CONFIG = [{"display_name": "Upload", "action_func": "run", "order": 0}]`。スクリプトを実行せずに読み取ります。`order` は省略できます（小さい順。指定がないものはファイル名順で後ろに並びます）。`_` で始まるファイルは読み込みません。
 - [アーキテクチャ](architecture.md)の「6. クラウド同期と分散ロックのアーキテクチャ」に書かれた手順に従ってください。大きなステージファイルはロックの外でアップロードし、`LockRemote` を取得し、`merge_msk.pull_container_coll` で pull し、新しいコンテナのハンドルに書き込み、新しいアドレスを `MSKUT_OnRamTmpData` にステージし、トークンと残りの TTL（`> 20_000` ms）を確認し、コンテナより先にアドレスをアップロードし、`finally` で `MSKUT_OnRamTmpData` を消去します。
 
 ---

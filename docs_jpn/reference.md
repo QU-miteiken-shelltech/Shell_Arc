@@ -154,12 +154,6 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
   },
   "tables": ["schedule"],
   "indicators_settings": {},
-  "call_actions": {
-    "Upload": {
-      "filepath": "up_workflow.py",
-      "function": "run"
-    }
-  },
   "chat_ops": {
     "space": "!room_or_space_id",
     "pivot_property": ["cut", "Str"]
@@ -172,6 +166,15 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
   }
 }
 ```
+
+### `<MSK_ROOT>/client/workflows/*.py`
+各スクリプトはアクションをモジュール直下のリテラルで宣言します。`available_workflows()` はスクリプトを実行せずに読み取ります。
+
+```python
+SHELLARC_WORKFLOW_CONFIG = [{"display_name": "Upload", "action_func": "run", "order": 0}]
+```
+
+`display_name` はボタンの表示名、`action_func` は同じスクリプト内の関数名です。`order` は省略できる整数です（小さい順。指定がないものはファイル名順で後ろに並びます）。`_` で始まるファイルは読み込みません。
 
 ### `<MSK_ROOT>/client/table_<name>.json`
 `shellarc_engine.tables.table_capture.write_to_disk()` が書き出し、`TableBuilder` が読み込みます。
@@ -336,7 +339,7 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 - `transfer.access_auth`: `start_login`、`get_token`、`current_user`、`logout`、`NotLoggedInError`
 - `transfer.durable_lock`: `DurableLock`、`LockRemote`
 - `transfer.file_transfer`: `upload_file`、`download_file`
-- `transfer.workflows`: `available_actions`、`run_workflow`
+- `transfer.workflows`: `available_workflows`、`run_workflow`
 
 ---
 

@@ -22,6 +22,9 @@ from shellarc_msk.mskut.on_ram_data import MSKUT_OnRamData, MSKUT_OnRamMmap, MSK
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_engine.mskio import write_msk
 
+# read by ShellArc to make the buttons of this script (must stay a literal)
+SHELLARC_WORKFLOW_CONFIG = [{"display_name": "Appr", "action_func": "appr_workflow", "order": 2}]
+
 # The lock lives 65 s (DurableLock.acquire_lock). Upload only when this much of it is left.
 LOCK_MARGIN_MS = 20_000
 

@@ -154,12 +154,6 @@ Managed by `shellarc_engine.config.read_config.ReadClientConfig`:
   },
   "tables": ["schedule"],
   "indicators_settings": {},
-  "call_actions": {
-    "Upload": {
-      "filepath": "up_workflow.py",
-      "function": "run"
-    }
-  },
   "chat_ops": {
     "space": "!room_or_space_id",
     "pivot_property": ["cut", "Str"]
@@ -172,6 +166,15 @@ Managed by `shellarc_engine.config.read_config.ReadClientConfig`:
   }
 }
 ```
+
+### `<MSK_ROOT>/client/workflows/*.py`
+Each script declares its actions in a module level literal, read by `available_workflows()` without running the script:
+
+```python
+SHELLARC_WORKFLOW_CONFIG = [{"display_name": "Upload", "action_func": "run", "order": 0}]
+```
+
+`display_name` is the button label and `action_func` a function of the same script. `order` is an optional integer (smaller first; actions without it come last, in file name order). Files starting with `_` are skipped.
 
 ### `<MSK_ROOT>/client/table_<name>.json`
 Written by `shellarc_engine.tables.table_capture.write_to_disk()` and loaded by `TableBuilder`:
@@ -336,7 +339,7 @@ All integers are unsigned 64-bit little-endian (`<Q`, 8 bytes); all indices are 
 - `transfer.access_auth`: `start_login`, `get_token`, `current_user`, `logout`, `NotLoggedInError`
 - `transfer.durable_lock`: `DurableLock`, `LockRemote`
 - `transfer.file_transfer`: `upload_file`, `download_file`
-- `transfer.workflows`: `available_actions`, `run_workflow`
+- `transfer.workflows`: `available_workflows`, `run_workflow`
 
 ---
 
