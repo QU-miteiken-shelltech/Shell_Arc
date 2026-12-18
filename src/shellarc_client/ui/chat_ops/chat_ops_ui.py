@@ -1,3 +1,6 @@
+from collections.abc import Callable
+from datetime import datetime
+
 from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QScrollArea, QLabel
@@ -186,6 +189,37 @@ class ChatOpsUi(QWidget):
         self.lo.addWidget(self.chat)
         self.chat.channel_pivot_changed.connect(self._on_pivot_changed)
         self._on_pivot_changed(self.chat.channel_pivot)
+
+    def chat_history(self) -> dict[str, dict]:
+        """Return the chat history already loaded on this machine.
+
+        Passes through to ``ChatOpsWidget.chat_history``. Message contents are
+        written by other users, so treat them as untrusted input.
+
+        Returns:
+            ``{room_id: {"name", "category", "channel_pivot", "messages"}}``,
+            or ``{}`` before login and loading are complete.
+        """
+        return self.chat.chat_history()
+
+    def load_chat_history(self, channel: str, since: datetime | None = None,
+                          until: datetime | None = None, *,
+                          callback: Callable[[dict | None, str], None]) -> bool:
+        """Load the history of one channel from the server asynchronously.
+
+        Passes through to ``ChatOpsWidget.load_chat_history``.
+
+        Args:
+            channel: Room ID (``!...``) or ``channel_pivot`` value.
+            since: Oldest timestamp to include, or None for the beginning.
+            until: Newest timestamp to include, or None for the latest.
+            callback: Called once as ``callback(result, error)``.
+
+        Returns:
+            False when not logged in or the channel is not found, in which case
+            ``callback`` is not called.
+        """
+        return self.chat.load_chat_history(channel, since, until, callback=callback)
 
     def _on_pivot_changed(self, pivot: str):
         self.graph_panel.set_pivot(pivot)

@@ -1911,7 +1911,7 @@ wheels = [
 [[package]]
 name = "shellarc-chatops"
 version = "0.1.0"
-source = { git = "https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps.git#e14ce7cd90a7b52d4eab9f2be73b17c379669ebf" }
+source = { git = "https://github.com/QU-miteiken-shelltech/ShellArc_ChatOps.git#8b5bae32a8dcf5687eda2db2090b17c6a2fdc5a5" }
 dependencies = [
     { name = "aiohttp" },
     { name = "certifi" },
