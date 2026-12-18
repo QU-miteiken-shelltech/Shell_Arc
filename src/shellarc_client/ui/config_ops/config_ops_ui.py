@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QDialog, QScrollArea
 )
 
+from shellarc_engine.config.read_config import ReadProfileConfig
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
@@ -333,20 +334,21 @@ class ConfigOpsUi(QWidget):
         script_name_input.script_path = new_script_path
 
     def _write_to_config(self):
-        client_config_path = Path(str(MSKUT_PathSolver().mskfs_client)) / "client_config.json"
-        config_preview = client_config_path.read_text(encoding="utf-8") if client_config_path.exists() else "{}"
+        ReadProfileConfig.get_config_item()     # makes the file if there is none
+        profile_config_path = Path(str(MSKUT_PathSolver().mskfs_client)) / "profile_config.json"
+        config_preview = profile_config_path.read_text(encoding="utf-8")
 
         # the preview is the current config with what was dropped here; empty areas change nothing
         try:
-            client_config = json.loads(config_preview)
+            profile_config = json.loads(config_preview)
         except json.JSONDecodeError:
-            client_config = None        # show the file as it is, to be corrected in the editor
-        if client_config is not None:
+            profile_config = None        # show the file as it is, to be corrected in the editor
+        if profile_config is not None:
             for config_key, droppable_area in (
                     ("filter_property", self.filter_property_input),
                     ("store_property", self.store_property_input)):
                 if droppable_area.holding_prop:
-                    file_linkage = client_config.setdefault("file_linkage", {})
+                    file_linkage = profile_config.setdefault("file_linkage", {})
                     file_linkage["record_field"] = self.selected_field_name
                     file_linkage[config_key] = [
                         [str(prop.prop_name), str(prop.prop_type.type_name)]
@@ -354,10 +356,10 @@ class ConfigOpsUi(QWidget):
                     ]
             if self.pivot_property_input.holding_prop:
                 pivot_property = self.pivot_property_input.holding_prop[0]
-                client_config.setdefault("chat_ops", {})["pivot_property"] = [
+                profile_config.setdefault("chat_ops", {})["pivot_property"] = [
                     str(pivot_property.prop_name), str(pivot_property.prop_type.type_name)
                 ]
-            config_preview = json.dumps(client_config, ensure_ascii=False, indent=3)
+            config_preview = json.dumps(profile_config, ensure_ascii=False, indent=3)
 
         config_edit_dialog = ConfigEditDialog(config_preview=config_preview, parent=self)
         config_edit_dialog_result = config_edit_dialog.exec()
@@ -365,7 +367,7 @@ class ConfigOpsUi(QWidget):
             return
         config_plain_text = config_edit_dialog.read_config_plaintext()
         try:
-            with open(client_config_path, "w", encoding="utf-8") as f:
+            with open(profile_config_path, "w", encoding="utf-8") as f:
                 f.write(config_plain_text)
         except OSError as e:
             QMessageBox.warning(self, self.tr("Write to Config"), self.tr("Could not write the config.\n{0}").format(e))

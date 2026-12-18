@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from shellarc_client.ui.table_ops.table_view import MSK_TableView
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadProfileConfig
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.build_table_from_file import TableBuilder
 from shellarc_client.ui.table_ops.capture_signal import capture_signal
@@ -44,7 +44,7 @@ class TableOpsUi(QWidget):
         if self.build_table_combo.lineEdit():
             self.build_table_combo.lineEdit().setPlaceholderText(self.tr("Input or Select"))
         self.build_table_combo.clear()
-        table_list = ReadClientConfig.get_config_item("tables")
+        table_list = ReadProfileConfig.get_config_item("tables")
         self.build_table_combo.addItems(table_list)
         build_table_lo.addWidget(self.build_table_combo)
         if table_list:
@@ -119,7 +119,7 @@ class TableOpsUi(QWidget):
 
     def _capture_table_to_disk(self):
         table_name=self.build_table_combo.currentText()
-        if table_name in ReadClientConfig.get_config_item("tables"):
+        if table_name in ReadProfileConfig.get_config_item("tables"):
             reply = QMessageBox.question(
                 self,
                 self.tr("Existing"),
@@ -133,7 +133,7 @@ class TableOpsUi(QWidget):
         capture_signal.capture_buffer_updated_signal.emit("Clear")
         self.build_table_combo.clear()
         self.build_table_combo.addItems(
-            ReadClientConfig.get_config_item("tables")
+            ReadProfileConfig.get_config_item("tables")
         )
         QMessageBox.information(
             self, self.tr("Success"), self.tr("Table file saved.")

@@ -11,7 +11,7 @@ so when adding a query:
   ``address.value`` instead
 - ``MSK_Type`` / ``MSK_Property`` / ``MSK_Field`` / ``MSK_Address`` create their table files
   if they are missing
-- ``ReadClientConfig`` creates client_config.json, and ``scan_mounted_dir`` rewrites it
+- ``ReadClientConfig`` / ``ReadProfileConfig`` create their json files, and ``scan_mounted_dir`` rewrites it
 - building a table evaluates the expressions written in the table file
 """
 import json
@@ -206,6 +206,10 @@ def get_client_config():
     return read_client_json("client_config.json") or {}
 
 
+def get_profile_config():
+    return read_client_json("profile_config.json") or {}
+
+
 def list_tables():
     client_dir = root_dir() / "client"
     return sorted(p.stem.removeprefix("table_") for p in client_dir.glob("table_*.json"))
@@ -222,7 +226,7 @@ QUERIES = {
     func.__name__: func for func in (
         get_status, list_fields, get_field, list_types, list_properties,
         list_containers, get_container, find_containers, list_property_values,
-        list_files, get_client_config, list_tables, get_table_definition,
+        list_files, get_client_config, get_profile_config, list_tables, get_table_definition,
     )
 }
 

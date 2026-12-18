@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadClientConfig, ReadProfileConfig
 from shellarc_engine.mskio import merge_msk
 from shellarc_engine.transfer.durable_lock import LockRemote
 from shellarc_engine.transfer.file_transfer import FileTransfer
@@ -46,9 +46,9 @@ def user_name() -> str:
 
 
 def indicator_property(key: str) -> MSK_Property:
-    index = ReadClientConfig.get_config_item("indicators_settings", key)
+    index = ReadProfileConfig.get_config_item("indicators_settings", key)
     if not isinstance(index, str) or not index:
-        raise WorkflowError(f"'indicators_settings.{key}' is not set in client_config.json")
+        raise WorkflowError(f"'indicators_settings.{key}' is not set in profile_config.json")
     return MSK_Property(prop_index=MSK_HexIndex(value=index))
 
 

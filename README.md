@@ -98,7 +98,7 @@ ShellArc stores all workspace data under the directory pointed to by the `MSK_RO
 ```text
 <MSK_ROOT>/
 ├── msk/          # Binary .msk_* database files (types, properties, addresses, fields, containers)
-├── client/       # client_config.json, table_<name>.json, workflows/
+├── client/       # client_config.json, profile_config.json, table_<name>.json, workflows/
 ├── dcc/          # dcc_config.json (tool specs & executable overrides)
 ├── packages/     # Plugin packages (each subfolder contains sa_package.ini)
 ├── std_packages/ # Official packages, fetched from the Package tab

@@ -28,7 +28,7 @@ flowchart LR
 
     subgraph LocalFS["MSK_ROOT (Local Filesystem)"]
         BIN[".msk_* Binary Store (mmap)"]
-        CFG["client_config.json / table_*.json / dcc_config.json"]
+        CFG["client_config.json / profile_config.json / table_*.json / dcc_config.json"]
         MNT["mount/ Working Directory"]
         PKG["packages/ (CLI / Podman / Qt / Web)"]
     end

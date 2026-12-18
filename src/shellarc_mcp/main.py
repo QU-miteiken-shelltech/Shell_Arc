@@ -130,6 +130,12 @@ def get_client_config() -> dict[str, Any]:
 
 
 @mcp.tool(annotations=READ_ONLY)
+def get_profile_config() -> dict[str, Any]:
+    """Get the contents of profile_config.json (team-wide settings) of the data folder."""
+    return query("get_profile_config")
+
+
+@mcp.tool(annotations=READ_ONLY)
 def list_tables() -> list[str]:
     """List the names of the saved table definitions."""
     return query("list_tables")

@@ -128,8 +128,8 @@
     <name>ChatGraphPanel</name>
     <message>
         <location filename="../ui/chat_ops/chat_ops_ui.py" line="92"/>
-        <source>Set chat_ops.pivot_property in client_config.json</source>
-        <translation>client_config.json に chat_ops.pivot_property を設定してください</translation>
+        <source>Set chat_ops.pivot_property in profile_config.json</source>
+        <translation>profile_config.json に chat_ops.pivot_property を設定してください</translation>
     </message>
     <message>
         <location filename="../ui/chat_ops/chat_ops_ui.py" line="93"/>

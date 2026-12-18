@@ -100,7 +100,7 @@ ShellArc は、すべてのワークスペースデータを環境変数 `MSK_RO
 ```text
 <MSK_ROOT>/
 ├── msk/          # バイナリ .msk_* データベースファイル（型、プロパティ、アドレス、フィールド、コンテナ）
-├── client/       # client_config.json、table_<name>.json、workflows/
+├── client/       # client_config.json、profile_config.json、table_<name>.json、workflows/
 ├── dcc/          # dcc_config.json（ツールの定義と実行ファイルの上書き）
 ├── packages/     # プラグインパッケージ（各サブフォルダに sa_package.ini がある）
 ├── std_packages/ # 公式パッケージ（Package タブから取得）

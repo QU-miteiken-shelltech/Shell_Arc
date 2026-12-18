@@ -8,7 +8,7 @@ from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskob.type_obj import MSK_Type
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadProfileConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_client.ui.graph_ops.graph_ops_ui import GraphOpsUi
 from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeScene
@@ -19,13 +19,13 @@ from shellarc_client.style.widgets import muted_label
 def pivot_property_names() -> tuple[str, str]:
     """Return the configured pivot property name and type name for chat channels.
 
-    Reads ``chat_ops.pivot_property`` from ``client_config.json``, which
+    Reads ``chat_ops.pivot_property`` from ``profile_config.json``, which
     identifies the property whose value serves as a channel's ``channel_pivot``.
 
     Returns:
         A ``(property_name, type_name)`` tuple, or ``("", "")`` when not set.
     """
-    prop = ReadClientConfig.get_config_item("chat_ops", "pivot_property")
+    prop = ReadProfileConfig.get_config_item("chat_ops", "pivot_property")
     return (str(prop[0]), str(prop[1])) if prop else ("", "")
 
 
@@ -53,7 +53,7 @@ class ChatGraphPanel(QWidget):
             combo.setEnabled(False)
         with QSignalBlocker(self.graph.pivot_property_combo), QSignalBlocker(self.graph.pivot_value_combo):
             self.graph.field_combo.setCurrentText(
-                str(ReadClientConfig.get_config_item("file_linkage", "record_field"))
+                str(ReadProfileConfig.get_config_item("file_linkage", "record_field"))
             )
             self.graph.pivot_property_combo.setCurrentIndex(self._find_pivot_property())
 
@@ -89,7 +89,7 @@ class ChatGraphPanel(QWidget):
         else:
             graph.available_metanodes = []
             self.title.setText(
-                self.tr("Set chat_ops.pivot_property in client_config.json") if not self.prop_name else
+                self.tr("Set chat_ops.pivot_property in profile_config.json") if not self.prop_name else
                 self.tr("{0} : {1} (not found in the data)").format(self.prop_name, pivot) if pivot
                 else self.tr("{0} : not set for this channel").format(self.prop_name)
             )
@@ -159,7 +159,7 @@ class ChatTaskChips(TaskOpsUi):
         if not prop_name:
             return []
         pivot_property = MSK_Property(prop_type=MSK_Type(type_name=type_name), prop_name=prop_name)
-        field_name = ReadClientConfig.get_config_item("file_linkage", "record_field")
+        field_name = ReadProfileConfig.get_config_item("file_linkage", "record_field")
         files = []
         for file_path, file_info in mount_file_manager.get_mount_file_info()["tracking"].items():
             affiliation = file_info.get("affiliation", None)
@@ -179,7 +179,7 @@ class ChatOpsUi(QWidget):
         self.graph_panel = ChatGraphPanel()
         self.task_chips = ChatTaskChips()
         self.chat = ChatOpsWidget(
-            space=str(ReadClientConfig.get_config_item("chat_ops", "space") or ""),
+            space=str(ReadProfileConfig.get_config_item("chat_ops", "space") or ""),
             bottom_widget=self.task_chips,
             side_widget=self.graph_panel
         )

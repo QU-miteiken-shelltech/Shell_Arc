@@ -15,7 +15,7 @@ from shellarc_client.ui.task_ops.task_register_dialog import RegisterTaskDialog
 from shellarc_client.ui.task_ops.call_dialog import TaskCallDialog
 from shellarc_engine.mount import mount_file_manager
 from shellarc_client.style.widgets import muted_label
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadClientConfig, ReadProfileConfig
 
 
 class TaskOpsUi(QWidget):
@@ -60,7 +60,7 @@ class TaskOpsUi(QWidget):
             task_display_item = TaskDisplayChip(
                 file_path=file_path,
                 affiliated_container=MSK_Container(
-                    field_name=ReadClientConfig.get_config_item("file_linkage", "record_field"),
+                    field_name=ReadProfileConfig.get_config_item("file_linkage", "record_field"),
                     container_index=MSK_HexIndex(file_info.get("affiliation", None))
                 ),
                 display_type=TaskDisplayChip.TaskDisplayType.STAGED_ZONE,

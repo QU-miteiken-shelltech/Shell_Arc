@@ -15,7 +15,7 @@ from PySide6.QtCore import (
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskob.type_obj import MSK_Type
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadProfileConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_client.ui.task_ops.tag_creator import TagCreatorDialog, CustomTag
 
@@ -107,7 +107,7 @@ class TaskDisplayChip(QWidget):
         return operation_lo
 
     def _build_chip_title(self):
-        filter_elements = ReadClientConfig.get_config_item("file_linkage", "filter_property")
+        filter_elements = ReadProfileConfig.get_config_item("file_linkage", "filter_property")
         # element = [prop, type]
         chip_title_ls = []
         for e in filter_elements:

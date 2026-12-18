@@ -101,7 +101,8 @@ The folder named by the environment variable `MSK_ROOT`.
 
 ```
 msk/                   the store (binary; see rule 1)
-client/client_config.json
+client/client_config.json    settings of this user
+client/profile_config.json   settings shared by the team
 client/table_<name>.json    saved table definitions
 client/workflows/      workflow scripts (the buttons of the Task tab)
 dcc/dcc_config.json    tools of the Launcher tab
@@ -117,12 +118,20 @@ backup/                copies made before a merge
 | Key | Meaning |
 | --- | --- |
 | `mounted_dir` | Folder of working files (needed by the Task tab) |
+| `user_name` | Name of the user |
+| `managed_files`, `msk_merge` | Written by the app. Do not edit by hand. |
+
+### profile_config.json
+
+| Key | Meaning |
+| --- | --- |
 | `file_linkage.record_field` | Field whose containers files are linked to |
 | `file_linkage.filter_property` | `[[property, type], ...]` used to choose the container of a file |
 | `chat_ops.pivot_property` | `[property, type]`: its value names the channel of the Chat tab |
-| `managed_files`, `tables`, `msk_merge` | Written by the app. Do not edit by hand. |
+| `tables` | Written by the app. Do not edit by hand. |
+| `indicators_settings` | Read by the bundled workflow scripts |
 
-`file_linkage.store_property` and `indicators_settings` are in the default file but nothing reads them yet.
+`file_linkage.store_property` is in the default file but nothing reads it yet.
 
 ### Workflows
 
@@ -152,7 +161,7 @@ Start: `uv run python -m shellarc_engine.shellarc_server`, then `uv run python -
 | Option | Tabs |
 | --- | --- |
 | (none) | Call, Task, Chat, Table, Graph, Package, Launcher |
-| `-c` | Data (create types, properties, fields), Config (edit client settings) |
+| `-c` | Data (create types, properties, fields), Config (edit team settings) |
 | `-i` | Inspect (decoded view of the store files) |
 
 `-d` opens the initial settings again: data folder, mount folder, existing files, client profile.

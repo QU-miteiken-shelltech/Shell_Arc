@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import QEvent
 
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadProfileConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_engine.mskio import read_msk
 from shellarc_msk.mskob.entity_obj import MSK_Entity
@@ -74,7 +74,7 @@ class RegisterFileItem(QWidget):
             metanodes.append(MSKDN_Metanode(iterable=[MSKDN_VNode(entity=entity)]))
             conditions.append((entity.prop, entity.address))
         affiliated_containers = read_msk.filter_container(
-            field_name=ReadClientConfig.get_config_item("file_linkage", "record_field"),
+            field_name=ReadProfileConfig.get_config_item("file_linkage", "record_field"),
             conditions=conditions,
             max_count=1
         )
@@ -122,13 +122,13 @@ class RegisterTaskDialog(QDialog):
         scroll_area.setWidgetResizable(True)
         scroll_widget = QWidget()
         scroll_lo = QVBoxLayout(scroll_widget)
-        filter_elements = ReadClientConfig.get_config_item("file_linkage", "filter_property")
+        filter_elements = ReadProfileConfig.get_config_item("file_linkage", "filter_property")
         # element = [prop, type]
         linkage_settings = {}
         for e in filter_elements:
             filter_property_name, filter_type_name = e[0], e[1]
             entities = read_msk.get_entities_by_property(
-                target_field_name=ReadClientConfig.get_config_item("file_linkage", "record_field"),
+                target_field_name=ReadProfileConfig.get_config_item("file_linkage", "record_field"),
                 requested_property=MSK_Property(
                     prop_type=MSK_Type(type_name=filter_type_name),
                     prop_name=filter_property_name

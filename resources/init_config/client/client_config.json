@@ -5,13 +5,5 @@
       "tracking": {},
       "detected": [],
       "untracked": []
-   },
-   "file_linkage": {
-      "filter_property": [],
-      "store_property": [],
-      "record_field": ""
-   },
-   "tables": [],
-   "indicators_settings": {},
-   "chat_ops": {"pivot_property": []}
+   }
 }

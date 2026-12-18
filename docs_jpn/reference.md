@@ -125,7 +125,7 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
 ## 4. 設定ファイルのスキーマ
 
 ### `<MSK_ROOT>/client/client_config.json`
-`shellarc_engine.config.read_config.ReadClientConfig` が管理します。
+`shellarc_engine.config.read_config.ReadClientConfig` が管理します。読み込み時に設定ファイルがない場合は、不足しているファイルを `resources/init_config/client/` からコピーします（ワークフローは `workflows/` フォルダがない場合のみ）。
 
 ```json
 {
@@ -147,6 +147,20 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
     "detected": [],
     "untracked": []
   },
+  "msk_merge": {
+    "Main": {
+      "last_merged_at": "2026-12-14T11:00:00+00:00",
+      "checked_length": 4800
+    }
+  }
+}
+```
+
+### `<MSK_ROOT>/client/profile_config.json`
+`shellarc_engine.config.read_config.ReadProfileConfig` が管理します。チームで共通の設定です。
+
+```json
+{
   "file_linkage": {
     "filter_property": [["cut", "Str"], ["work", "Str"]],
     "store_property": [["file", "Str"]],
@@ -157,12 +171,6 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
   "chat_ops": {
     "space": "!room_or_space_id",
     "pivot_property": ["cut", "Str"]
-  },
-  "msk_merge": {
-    "Main": {
-      "last_merged_at": "2026-12-14T11:00:00+00:00",
-      "checked_length": 4800
-    }
   }
 }
 ```
@@ -331,7 +339,7 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 - `mskio.write_msk`: `update_info`、`proceed_info`
 - `mskio.merge_msk`: `resolve_previous_checked`、`pull_container_coll`、`merge_container_coll`
 - `config.msk_root`: `default_msk_root`、`env_msk_root`、`usable_msk_root`、`apply_msk_root`、`persist_msk_root`、`forget_msk_root`
-- `config.read_config.ReadClientConfig`: `get_config_item(*keys)`、`write_config_item(val, *keys)`、`get_mounted_dir()`
+- `config.read_config.ReadClientConfig`: `get_config_item(*keys)`、`write_config_item(val, *keys)`、`get_mounted_dir()`; `config.read_config.ReadProfileConfig`: `get_config_item(*keys)`、`write_config_item(val, *keys)`
 - `config.root_profile`: `data_dirs`、`existing_items`、`clear_msk_root`、`backup_root`、`use_default_init_profile`、`write_mount_dir`、`ProfileInstaller`
 - `config.dcc_spec`: `resolve_tools`、`build_launch_plan`、`set_override_path`、`launch_tool`
 - `mount.mount_file_manager`: `get_mount_file_info`、`scan_mounted_dir`、`write_file_status`、`update_scanned_time`、`check_container_duplication`、`get_tag_info`、`write_tag_info`、`delete_tag_info`、`copy_to_mount`

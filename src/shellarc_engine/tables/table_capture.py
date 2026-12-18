@@ -2,7 +2,7 @@ from typing import Optional
 import json
 
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.read_config import ReadProfileConfig
 
 cls_field_name : str | None = None
 headers : dict[str, dict] = {"vertical": {}, "horizontal": {}}
@@ -98,7 +98,7 @@ def write_to_disk(table_name: str):
     """Write captured table definitions to JSON, register the table, and clear buffers.
 
     Saves ``table_<table_name>.json`` under ``mskfs_client``, appends
-    ``table_name`` to ``"tables"`` in ``client_config.json``, and calls
+    ``table_name`` to ``"tables"`` in ``profile_config.json``, and calls
     ``clear_captures()``.
 
     Args:
@@ -113,9 +113,9 @@ def write_to_disk(table_name: str):
     }
     with open(table_file_path, "w", encoding="utf-8") as f:
         json.dump(table_dict, f, ensure_ascii=False, indent=3)
-    current_table_list = ReadClientConfig.get_config_item("tables")
+    current_table_list = ReadProfileConfig.get_config_item("tables")
     current_table_list.append(table_name)
-    ReadClientConfig.write_config_item(current_table_list, "tables")
+    ReadProfileConfig.write_config_item(current_table_list, "tables")
     clear_captures()
 
                 

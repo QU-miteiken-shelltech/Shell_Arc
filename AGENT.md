@@ -39,7 +39,7 @@ It consists of six Python packages under `src/` plus a TypeScript Cloudflare Wor
 │   │   └── mskut/                  # Global RAM tables, mmap registry, MSKUT_PathSolver
 │   ├── shellarc_engine/            # PEP 420 subpackages (no subpackage __init__.py)
 │   │   ├── shellarc_server.py      # RPyC ClassicService + pystray tray daemon
-│   │   ├── config/                 # MSK_ROOT, client_config.json, profiles, DCC discovery
+│   │   ├── config/                 # MSK_ROOT, client/profile configs, profiles, DCC discovery
 │   │   ├── expression/             # Empty directory
 │   │   ├── mount/                  # Local mount folder scanner & file affiliation state
 │   │   ├── mskio/                  # High-level create/read/write/merge wrappers
@@ -59,6 +59,7 @@ It consists of six Python packages under `src/` plus a TypeScript Cloudflare Wor
 │   ├── splash.png
 │   └── init_config/                # Template copied into new MSK_ROOT workspaces
 │       ├── client/client_config.json
+│       ├── client/profile_config.json
 │       ├── dcc/dcc_config.json
 │       └── packages/{ai_ops,paint}/ # Bundled qt_standalone example packages
 ├── cloudflare/
@@ -141,7 +142,7 @@ Resolved by `MSKUT_PathSolver` (`src/shellarc_msk/mskut/path_solver.py`): uses c
 | Property on `MSKUT_PathSolver` | Subdir | Classification |
 |---|---|---|
 | `mskfs_msk` | `msk/` | Data dir (binary `.msk_*` store) |
-| `mskfs_client` | `client/` | Data dir (`client_config.json`, `table_*.json`, `workflows/`) |
+| `mskfs_client` | `client/` | Data dir (`client_config.json`, `profile_config.json`, `table_*.json`, `workflows/`) |
 | `mskfs_backup` | `backup/` | Data dir (pre-merge binary backups) |
 | `mskfs_packages` | `packages/` | Data dir (plugin subdirectories with `sa_package.ini`) |
 | `mskfs_stdpackages` | `std_packages/` | Data dir (standard packages, listed together with `packages/`) |
@@ -202,7 +203,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 
 ### `config/`
 - `msk_root.py`: OS-specific default root (`%APPDATA%\ShellArc2027`, `~/Library/Application Support/ShellArc2027`, `$XDG_DATA_HOME/ShellArc2027`), shell-profile persistence (`~/.zshenv` / `~/.bash_profile` / `~/.profile` / `setx`), and `forget_msk_root()`.
-- `read_config.py`: `ReadClientConfig` wraps `<MSK_ROOT>/client/client_config.json` using recursive `defaultdict` deserialization.
+- `read_config.py`: `ReadClientConfig` wraps `<MSK_ROOT>/client/client_config.json` (per-user keys) and `ReadProfileConfig` wraps `client/profile_config.json` (team-shared keys), both using recursive `defaultdict` deserialization.
 - `root_profile.py`: Workspace inspection, safe clear/backup (blocks operating on `Path.home()` or its ancestors), copying `resources/init_config/`, and `ProfileInstaller` (threaded HTTPS `.zip` downloader with Zip-Slip, symlink, and free-space checks; polled by client over RPyC).
 - `dcc_def.py` & `dcc_spec.py`: Built-in discovery registry for 49 DCC/creative applications across Windows/macOS/Linux, plus Epic Games Launcher & Unity Hub detection, version extraction (path regex, macOS `Info.plist`, Windows PowerShell `ProductVersion`), override persistence in `<MSK_ROOT>/dcc/dcc_config.json`, template expansion (`{exe}`, `{app}`, `{version}`, `{pathsep}`, `{<ENV>}`), and `subprocess.Popen` launching.
 
