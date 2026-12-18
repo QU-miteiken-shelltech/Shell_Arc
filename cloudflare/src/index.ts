@@ -1,5 +1,6 @@
 import { AwsClient } from "aws4fetch";
 import { DurableObject } from "cloudflare:workers";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 interface Env {
   BUCKET: R2Bucket;
@@ -9,24 +10,38 @@ interface Env {
   R2_ACCOUNT_ID: string;
   R2_BUCKET_NAME: string;
   ALLOWED_ORIGIN: string;
-  API_TOKEN: string;
+  ACCESS_TEAM_DOMAIN: string;   // https://<team>.cloudflareaccess.com
+  ACCESS_AUD: string;           // Application Audience (AUD) tag
 }
 
 const PUT_EXPIRES_SEC = 300;
 const GET_EXPIRES_SEC = 300;
 
 // AUTH
+// Cloudflare Access does the login and adds a signed JWT to every request it lets through.
+let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
+
 async function authenticate(req: Request, env: Env): Promise<string | null> {
-  const auth = req.headers.get("Authorization");
-  if (auth !== `Bearer ${env.API_TOKEN}`) return null;
-  return "demo-user";
+  const token = req.headers.get("Cf-Access-Jwt-Assertion");
+  if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return null;
+
+  jwks ??= createRemoteJWKSet(new URL(`${env.ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`));
+  try {
+    const { payload } = await jwtVerify(token, jwks, {
+      issuer: env.ACCESS_TEAM_DOMAIN,
+      audience: env.ACCESS_AUD,
+    });
+    return typeof payload.email === "string" ? payload.email : null;
+  } catch {
+    return null;
+  }
 }
 
 function cors(env: Env): HeadersInit {
   return {
     "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
   };
 }
