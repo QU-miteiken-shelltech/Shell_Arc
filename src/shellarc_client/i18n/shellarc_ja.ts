@@ -1485,6 +1485,16 @@ Double-click to open</source>
     <name>LoginDialog</name>
     <message>
         <location filename="../ui/init_ops/login_ui.py"/>
+        <source>User name</source>
+        <translation>ユーザー名</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
         <source>Log out</source>
         <translation>ログアウト</translation>
     </message>

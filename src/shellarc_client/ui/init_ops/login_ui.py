@@ -5,13 +5,19 @@ there, and this dialog waits for it without blocking the UI."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import (
+    QDialog, QHBoxLayout, QLabel,
+    QLineEdit, QPushButton, QVBoxLayout
+)
 
+from shellarc_engine.config.read_config import ReadClientConfig
 from shellarc_engine.transfer import access_auth
 
 
 class LoginDialog(QDialog):
     """Shows who is logged in, and logs in through the browser.
+
+    While client_config.json has no "user_name", it can be entered here.
 
     exec() returns Accepted when a user is logged in as the dialog closes, and
     Rejected when the user put the login off."""
@@ -29,8 +35,10 @@ class LoginDialog(QDialog):
         self.timer.timeout.connect(self._poll_login)
 
         dialog_lo = QVBoxLayout(self)
+        user_name = ReadClientConfig.get_config_item("user_name")
+        user_name = user_name.strip() if isinstance(user_name, str) else ""
         self.status_label = QLabel(
-            self.tr("Logged in as {0}").format(self.user) if self.user
+            self.tr("Logged in as {0}").format(user_name or self.user) if self.user
             else self.tr("Log in to sync with the cloud.")
         )
         self.status_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -41,6 +49,12 @@ class LoginDialog(QDialog):
         detail_label.setWordWrap(True)
         detail_label.setProperty("role", "muted")
         dialog_lo.addWidget(detail_label)
+
+        self.name_edit = None
+        if not user_name:
+            self.name_edit = QLineEdit()
+            self.name_edit.setPlaceholderText(self.tr("User name"))
+            dialog_lo.addWidget(self.name_edit)
 
         btn_lo = QHBoxLayout()
         self.logout_btn = QPushButton(self.tr("Log out"))
@@ -59,7 +73,22 @@ class LoginDialog(QDialog):
         btn_lo.addWidget(self.login_btn)
         dialog_lo.addLayout(btn_lo)
 
+        # already logged in and only the name is missing: Enter saves it, not logs in again
+        if self.user and self.name_edit is not None:
+            self.close_btn.setText(self.tr("Save"))
+            self.login_btn.setDefault(False)
+            self.login_btn.setAutoDefault(False)
+            self.close_btn.setDefault(True)
+
+    def _save_user_name(self) -> None:
+        if self.name_edit is None:
+            return
+        user_name = self.name_edit.text().strip()
+        if user_name:
+            ReadClientConfig.write_config_item(user_name, "user_name")
+
     def _start_login(self) -> None:
+        self._save_user_name()
         try:
             self.process = access_auth.start_login()
         except Exception as e:     # raised in the server: the message without the remote traceback
@@ -103,6 +132,7 @@ class LoginDialog(QDialog):
             result: Dialog result code. Closing while already logged in counts
                 as Accepted.
         """
+        self._save_user_name()
         self.timer.stop()
         if self.process is not None:
             self.process.terminate()

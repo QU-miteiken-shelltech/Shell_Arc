@@ -79,17 +79,27 @@ class MainWindow(QMainWindow):
         from shellarc_engine.transfer import access_auth
         self.login_dialog_cls = LoginDialog
         self.access_auth = access_auth
-        user = access_auth.current_user()
-        self.login_button = QPushButton(str(user) if user else self.tr("Log in"))
+        from shellarc_engine.config.read_config import ReadClientConfig
+        self.client_config = ReadClientConfig
+        self.login_button = QPushButton()
         self.login_button.clicked.connect(self._open_login)
+        self._show_user()
         self.tab_widget.setCornerWidget(self.login_button)
 
         print("START")
 
     def _open_login(self):
         self.login_dialog_cls(self).exec()
+        self._show_user()
+
+    def _show_user(self):
         user = self.access_auth.current_user()
-        self.login_button.setText(str(user) if user else self.tr("Log in"))
+        if not user:
+            self.login_button.setText(self.tr("Log in"))
+            return
+        user_name = self.client_config.get_config_item("user_name")
+        self.login_button.setText(user_name if isinstance(user_name, str) and user_name else str(user))
+        self.login_button.adjustSize()
 
     def _on_tab_changed(self, index: int):
         current_tab_widget = self.tab_widget.widget(index)
