@@ -8,7 +8,7 @@ from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskob.type_obj import MSK_Type
-from shellarc_engine.config.read_config import ReadProfileConfig
+from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_client.ui.graph_ops.graph_ops_ui import GraphOpsUi
 from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeScene

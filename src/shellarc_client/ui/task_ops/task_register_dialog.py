@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import QEvent
 
-from shellarc_engine.config.read_config import ReadProfileConfig
+from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_engine.mskio import read_msk
 from shellarc_msk.mskob.entity_obj import MSK_Entity

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QPushButton, QVBoxLayout
 )
 
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.io_config import ReadClientConfig
 from shellarc_engine.transfer import access_auth
 
 

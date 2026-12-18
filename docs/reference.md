@@ -125,7 +125,7 @@ Schema:
 ## 4. Configuration File Schemas
 
 ### `<MSK_ROOT>/client/client_config.json`
-Managed by `shellarc_engine.config.read_config.ReadClientConfig`. If a config file is missing on read, the missing files are copied from `resources/init_config/client/` (workflows only when there is no `workflows/` folder):
+Managed by `shellarc_engine.config.io_config.ReadClientConfig`. If a config file is missing on read, the missing files are copied from `resources/init_config/client/` (workflows only when there is no `workflows/` folder):
 
 ```json
 {
@@ -157,7 +157,7 @@ Managed by `shellarc_engine.config.read_config.ReadClientConfig`. If a config fi
 ```
 
 ### `<MSK_ROOT>/client/profile_config.json`
-Managed by `shellarc_engine.config.read_config.ReadProfileConfig`. Settings shared by a team.
+Managed by `shellarc_engine.config.io_config.ReadProfileConfig`. Settings shared by a team.
 
 ```json
 {
@@ -339,7 +339,7 @@ All integers are unsigned 64-bit little-endian (`<Q`, 8 bytes); all indices are 
 - `mskio.write_msk`: `update_info`, `proceed_info`
 - `mskio.merge_msk`: `resolve_previous_checked`, `pull_container_coll`, `merge_container_coll`
 - `config.msk_root`: `default_msk_root`, `env_msk_root`, `usable_msk_root`, `apply_msk_root`, `persist_msk_root`, `forget_msk_root`
-- `config.read_config.ReadClientConfig`: `get_config_item(*keys)`, `write_config_item(val, *keys)`, `get_mounted_dir()`; `config.read_config.ReadProfileConfig`: `get_config_item(*keys)`, `write_config_item(val, *keys)`
+- `config.io_config.ReadClientConfig`: `get_config_item(*keys)`, `write_config_item(val, *keys)`, `get_mounted_dir()`; `config.io_config.ReadProfileConfig`: `get_config_item(*keys)`, `write_config_item(val, *keys)`
 - `config.root_profile`: `data_dirs`, `existing_items`, `clear_msk_root`, `backup_root`, `use_default_init_profile`, `write_mount_dir`, `ProfileInstaller`
 - `config.dcc_spec`: `resolve_tools`, `build_launch_plan`, `set_override_path`, `launch_tool`
 - `mount.mount_file_manager`: `get_mount_file_info`, `scan_mounted_dir`, `write_file_status`, `update_scanned_time`, `check_container_duplication`, `get_tag_info`, `write_tag_info`, `delete_tag_info`, `copy_to_mount`

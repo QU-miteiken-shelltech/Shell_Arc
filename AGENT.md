@@ -203,7 +203,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 
 ### `config/`
 - `msk_root.py`: OS-specific default root (`%APPDATA%\ShellArc2027`, `~/Library/Application Support/ShellArc2027`, `$XDG_DATA_HOME/ShellArc2027`), shell-profile persistence (`~/.zshenv` / `~/.bash_profile` / `~/.profile` / `setx`), and `forget_msk_root()`.
-- `read_config.py`: `ReadClientConfig` wraps `<MSK_ROOT>/client/client_config.json` (per-user keys) and `ReadProfileConfig` wraps `client/profile_config.json` (team-shared keys), both using recursive `defaultdict` deserialization.
+- `io_config.py`: `ReadClientConfig` wraps `<MSK_ROOT>/client/client_config.json` (per-user keys) and `ReadProfileConfig` wraps `client/profile_config.json` (team-shared keys), both using recursive `defaultdict` deserialization.
 - `root_profile.py`: Workspace inspection, safe clear/backup (blocks operating on `Path.home()` or its ancestors), copying `resources/init_config/`, and `ProfileInstaller` (threaded HTTPS `.zip` downloader with Zip-Slip, symlink, and free-space checks; polled by client over RPyC).
 - `dcc_def.py` & `dcc_spec.py`: Built-in discovery registry for 49 DCC/creative applications across Windows/macOS/Linux, plus Epic Games Launcher & Unity Hub detection, version extraction (path regex, macOS `Info.plist`, Windows PowerShell `ProductVersion`), override persistence in `<MSK_ROOT>/dcc/dcc_config.json`, template expansion (`{exe}`, `{app}`, `{version}`, `{pathsep}`, `{<ENV>}`), and `subprocess.Popen` launching.
 
@@ -272,7 +272,7 @@ Keep these active hazards in mind when modifying or debugging the codebase:
 2. **Stale `container_bin` mmap references**: `MSK_ContainerCollection.__init__` caches `self.container_bin`. Appending an entity re-registers a new `mmap` without updating other live `MSK_ContainerCollection` / `MSK_Container` instances; always instantiate fresh handles after writes/pulls.
 3. **`MSKCC_CACHE` behavior**: Re-hashes the entire `source_bin` with `xxh3_64` on every call; keys by function object (not `on_ram_data_cls`), so alternating lookups between `MSKUT_OnRamData` and `MSKUT_OnRamTmpData` thrashes the cache.
 4. **Address table performance**: `MSK_Address._search_target_address` does not stop linear probing on empty slots (a miss scans all `119,999 * num_pages` slots), and every new address insertion rewrites the entire `.msk_address_offset` file (`>= 960 KB`).
-5. **`ReadClientConfig` & `mount_file_manager` import-time side effects**: Importing `read_config.py` immediately resolves `MSKUT_PathSolver().mskfs_client` (fails if `MSK_ROOT` is unset and freezes the path). Importing `mount_file_manager.py` freezes `mounted_dir` at import time. `ReadClientConfig.write_config_item()` mutates cached `cls.CLIENT_CONFIG` without reloading from disk first, and missing keys return `{}` (causing `TypeError` when callers expect `list`).
+5. **`ReadClientConfig` & `mount_file_manager` import-time side effects**: Importing `io_config.py` immediately resolves `MSKUT_PathSolver().mskfs_client` (fails if `MSK_ROOT` is unset and freezes the path). Importing `mount_file_manager.py` freezes `mounted_dir` at import time. `ReadClientConfig.write_config_item()` mutates cached `cls.CLIENT_CONFIG` without reloading from disk first, and missing keys return `{}` (causing `TypeError` when callers expect `list`).
 
 ### Active Bugs Worth Knowing Before Touching Related Code
 - **`shellarc_msk`**:

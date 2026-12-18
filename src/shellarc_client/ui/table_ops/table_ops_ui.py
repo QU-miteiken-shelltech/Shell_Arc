@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from shellarc_client.ui.table_ops.table_view import MSK_TableView
-from shellarc_engine.config.read_config import ReadProfileConfig
+from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_engine.tables import table_capture
 from shellarc_engine.tables.build_table_from_file import TableBuilder
 from shellarc_client.ui.table_ops.capture_signal import capture_signal

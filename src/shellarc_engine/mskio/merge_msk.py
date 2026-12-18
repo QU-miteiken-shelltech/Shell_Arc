@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.io_config import ReadClientConfig
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
 from shellarc_msk.mskdf import msk_merge
 

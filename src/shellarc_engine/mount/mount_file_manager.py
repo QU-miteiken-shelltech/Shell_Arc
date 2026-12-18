@@ -3,7 +3,7 @@ from typing import Optional
 import time
 import shutil
 
-from shellarc_engine.config.read_config import ReadClientConfig
+from shellarc_engine.config.io_config import ReadClientConfig
 
 def remove_missing_files() -> list[str]:
     """Drop non-existent detected and untracked files from the client config.

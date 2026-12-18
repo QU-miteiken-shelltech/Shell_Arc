@@ -85,8 +85,8 @@ Some old spellings remain only so that existing workspaces keep working. Keep th
 - Do not restyle or reformat untouched GUI code as part of an unrelated change.
 
 ### Test and Debug Safety for `MSK_ROOT`
-- Importing some modules reads or creates files under the workspace root. These include `shellarc_engine.config.read_config`, and anything that imports it, such as `shellarc_client.ui.main_ui` and `mount_file_manager`. MSK objects also create store files when accessed.
-- Before running or testing code, set a temporary root with `MSKUT_PathSolver.set_root(<temp dir>)`, or patch the path solver as the tests do. Call this before importing `read_config`. An inherited `MSK_ROOT` otherwise points at real data.
+- Importing some modules reads or creates files under the workspace root. These include `shellarc_engine.config.io_config`, and anything that imports it, such as `shellarc_client.ui.main_ui` and `mount_file_manager`. MSK objects also create store files when accessed.
+- Before running or testing code, set a temporary root with `MSKUT_PathSolver.set_root(<temp dir>)`, or patch the path solver as the tests do. Call this before importing `io_config`. An inherited `MSK_ROOT` otherwise points at real data.
 - When testing `persist_msk_root` or the root dialog, also point `HOME` (and `SHELL`) at a temporary directory first. Those functions write to the shell startup file (`~/.zshenv`, `~/.bash_profile`, or `~/.profile`).
 
 ---

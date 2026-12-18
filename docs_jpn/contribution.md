@@ -85,8 +85,8 @@ uv run python -m shellarc_cli status
 - 無関係な変更の中で、変更していない GUI コードのスタイルや書式を整えないでください。
 
 ### `MSK_ROOT` のテストとデバッグの安全性
-- 一部のモジュールは、インポート時にワークスペースのルート配下のファイルを読み書きします。対象は `shellarc_engine.config.read_config` と、それをインポートするモジュール（`shellarc_client.ui.main_ui`、`mount_file_manager` など）です。MSK オブジェクトも、アクセス時にストアのファイルを作ります。
-- コードを実行またはテストする前に、`MSKUT_PathSolver.set_root(<一時ディレクトリ>)` で一時的なルートを設定してください。テストで行うように、パスソルバーにパッチを当てても構いません。この設定は `read_config` をインポートする前に行ってください。継承された `MSK_ROOT` があると、実データを指してしまいます。
+- 一部のモジュールは、インポート時にワークスペースのルート配下のファイルを読み書きします。対象は `shellarc_engine.config.io_config` と、それをインポートするモジュール（`shellarc_client.ui.main_ui`、`mount_file_manager` など）です。MSK オブジェクトも、アクセス時にストアのファイルを作ります。
+- コードを実行またはテストする前に、`MSKUT_PathSolver.set_root(<一時ディレクトリ>)` で一時的なルートを設定してください。テストで行うように、パスソルバーにパッチを当てても構いません。この設定は `io_config` をインポートする前に行ってください。継承された `MSK_ROOT` があると、実データを指してしまいます。
 - `persist_msk_root` やルートのダイアログをテストする場合は、先に `HOME`（と `SHELL`）を一時ディレクトリに向けてください。これらの関数はシェルの起動ファイル（`~/.zshenv`、`~/.bash_profile`、`~/.profile`）に書き込みます。
 
 ---

@@ -79,7 +79,7 @@ class MainWindow(QMainWindow):
         from shellarc_engine.transfer import access_auth
         self.login_dialog_cls = LoginDialog
         self.access_auth = access_auth
-        from shellarc_engine.config.read_config import ReadClientConfig
+        from shellarc_engine.config.io_config import ReadClientConfig
         self.client_config = ReadClientConfig
         self.login_button = QPushButton()
         self.login_button.clicked.connect(self._open_login)

@@ -214,5 +214,5 @@ uv run pyside6-lrelease src/shellarc_client/i18n/shellarc_ja.ts
 
 There are no automated tests. Before running code that touches a store, set `MSK_ROOT` (and, if the
 code may save `MSK_ROOT` to a shell profile, `HOME`) to throwaway folders. Importing
-`read_config` or `mount_file_manager` reads the config at import time. `uv run mypy src` checks
+`io_config` or `mount_file_manager` reads the config at import time. `uv run mypy src` checks
 types; it already reports many errors.

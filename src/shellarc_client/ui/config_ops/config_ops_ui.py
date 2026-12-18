@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QDialog, QScrollArea
 )
 
-from shellarc_engine.config.read_config import ReadProfileConfig
+from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
