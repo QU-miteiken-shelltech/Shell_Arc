@@ -6,8 +6,7 @@ from PySide6.QtGui import QPainter, QAction
 from PySide6.QtWidgets import (
     QGraphicsView, QMenu, QVBoxLayout, 
     QWidget, QComboBox, QGridLayout,
-    QLabel, QHBoxLayout, QLineEdit,
-    QWidgetAction, QDialog
+    QLabel, QDialog
 )
 
 from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeScene, MSKDN_NodeWidget
@@ -156,7 +155,8 @@ class GraphOpsUi(QWidget):
         scene_pos = self.view.mapToScene(view_pos)
 
         for available_metanode in self.available_metanodes:
-            action = menu.addAction(available_metanode.get_prim_node().address.value)
+            label = available_metanode.get_prim_node().address.value
+            action = menu.addAction("(no value)" if label is None else label)
             action.setData(available_metanode)
             action.triggered.connect(
                 lambda 
@@ -164,32 +164,17 @@ class GraphOpsUi(QWidget):
                 self._spawn_node(p, a)
             )
 
-        create_container_widget = QWidget()
-        create_container_lo = QHBoxLayout(create_container_widget)
-        create_container_lo.setContentsMargins(6, 4, 6, 4)
-        new_container_input = QLineEdit("")
-        new_container_input.setPlaceholderText("Create new ...")
-        new_container_input.editingFinished.connect(
-            lambda: self._create_container_from_node(new_container_input)
+        create_action = menu.addAction("Create new ...")
+        create_action.triggered.connect(
+            lambda checked=False, p=scene_pos: self._create_container_from_node(p)
         )
-        create_container_lo.addWidget(new_container_input)
-        new_container_input.editingFinished.connect(
-            lambda: self._create_container_from_node(
-                spawn_pos=scene_pos,
-                new_input=new_container_input
-            )
-        )
-
-        create_container_action = QWidgetAction(menu)
-        create_container_action.setDefaultWidget(create_container_widget)
-        menu.addAction(create_container_action)
 
         menu.exec(glob_pos)
 
-    def _create_container_from_node(self, spawn_pos: QPointF, new_input: QLineEdit):
+    def _create_container_from_node(self, spawn_pos: QPointF):
         requied_properties_dict = { x[0] : "" for x in self.field_members }
         requied_properties_dict[self.pivot_property] = self.pivot_value.address.value
-        requied_properties_dict[self.display_property] = new_input.text()
+        requied_properties_dict[self.display_property] = ""
 
         container_create_dialog = ContainerCreateDialog(
             creating_properties=requied_properties_dict,
@@ -199,11 +184,17 @@ class GraphOpsUi(QWidget):
         if result != QDialog.DialogCode.Accepted:
             return
         creating_containers = container_create_dialog.creating_properties
+        if not creating_containers[self.display_property]:
+            return
+        self._spawn_node(
+            spawn_pos=spawn_pos,
+            creating_containers=creating_containers
+        )
 
     @overload
     def _spawn_node(self, 
                     spawn_pos: QPointF,
-                    action: QAction):
+                    action: Optional[QAction]=None):
         ...
 
     @overload
@@ -214,17 +205,11 @@ class GraphOpsUi(QWidget):
 
     def _spawn_node(self, 
                     spawn_pos: QPointF, 
-                    action: QAction, 
+                    action: Optional[QAction]=None, 
                     creating_containers: Optional[dict[MSK_Property, str]]=None):
         if creating_containers is None:
             if isinstance(action, QAction):
                 metanode : MSKDN_Metanode = action.data()
-                self.scene.add_node(
-                    metanode=metanode,
-                    input_num=1,
-                    output_num=1,
-                    pos=spawn_pos
-                )
         else:
             new : list[tuple[MSK_Property, MSK_Address]] = []
             for prop, val in creating_containers.items():
@@ -238,12 +223,19 @@ class GraphOpsUi(QWidget):
                 conditions=new,
                 is_override=True
             )
+            print(f"Executed created_container")
+            print(f"created_container = {created_container}")
             metanode = MSKDN_Metanode.container_to_metanode(
                 container=created_container
             )
-            self.scene.add_node(
-                metanode=metanode,
-                input_num=1,
-                output_num=1,
-                pos=spawn_pos
-            )
+            print(F"metanode = {metanode}")
+            for i, entity in enumerate(metanode):
+                if entity.prop == self.display_property:
+                    metanode.prim_node = i
+                    break
+        self.scene.add_node(
+            metanode=metanode,
+            input_num=1,
+            output_num=1,
+            pos=spawn_pos
+        )

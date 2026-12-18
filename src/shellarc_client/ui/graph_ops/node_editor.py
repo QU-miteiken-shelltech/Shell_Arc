@@ -109,7 +109,8 @@ class MSKDN_NodeWidget(InlineExpressionExecutorMixin, QGraphicsRectItem):
         font.setPointSize(20)
         self.title.setFont(font)
         self.title.setBrush(QApplication.palette().text())
-        self.set_text(self.metanode.get_prim_node().address.value)
+        title = self.metanode.get_prim_node().address.value
+        self.set_text("(no value)" if title is None else title)
 
     def _center_title(self):
         self.title.setPos(

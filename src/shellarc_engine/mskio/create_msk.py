@@ -135,4 +135,4 @@ def create_by_filter(field_name: str,
             address=address,
             do_override=is_override
         )
-    return container
+    return coll.request_container(container_index=container.container_index)
