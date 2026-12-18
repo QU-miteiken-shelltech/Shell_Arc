@@ -138,7 +138,7 @@ uv run python -m shellarc_cli status
 
 ## 6. セキュリティとリポジトリの衛生管理
 
-- **シークレットや、ローカルの環境ファイルを決してコミットしないでください**: `.env`、`.secret/`、`cloudflare/wrangler.toml` は gitignore されています。`R2_API_TOKEN`、`API_ENTRY_URL`、Cloudflare の認証情報はソース管理に含めないでください。
+- **シークレットや、ローカルの環境ファイルを決してコミットしないでください**: `.env`、`.secret/`、`cloudflare/wrangler.toml` は gitignore されています。`API_ENTRY_URL`、Cloudflare の認証情報はソース管理に含めないでください。
 - **動的なコードの実行**: 既存のコードでは `eval` / `exec`（`data_ops_ui.py`、`table_cell.py`、`expr_editor.py`）と、動的な `importlib` の実行（`config_ops_ui.py`、`workflows.py`）を使っています。新たに `eval` / `exec` を呼ばないでください。この部分をリファクタリングする場合は、構造化されたパーサーや安全な評価器を使うことを優先してください。
 - **アーカイブとパスの安全性**: `root_profile.py` の Zip-Slip、シンボリックリンク、`Path.home()` のガードと、ダウンロードのワークフローにあるパストラバーサルの検査を残してください。
 

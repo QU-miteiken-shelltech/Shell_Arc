@@ -99,7 +99,6 @@ Every leaf subcommand accepts **`--json`** to emit machine-readable JSON (`ensur
 | Variable | Required By | Description |
 |---|---|---|
 | `MSK_ROOT` | `MSKUT_PathSolver`, `shellarc_server`, `engine_hook` | Path to the workspace root directory. |
-| `R2_API_TOKEN` | `shellarc_engine.transfer.transfer_base.TransferBase` | Bearer token for authenticating against the Cloudflare Worker (`API_TOKEN` secret on Worker). |
 | `API_ENTRY_URL` | `shellarc_engine.transfer.transfer_base.TransferBase` | Base HTTPS URL of the deployed Cloudflare Worker. |
 
 ### Default `MSK_ROOT` Locations (`msk_root.default_msk_root()`)
@@ -334,6 +333,7 @@ All integers are unsigned 64-bit little-endian (`<Q`, 8 bytes); all indices are 
 - `config.dcc_spec`: `resolve_tools`, `build_launch_plan`, `set_override_path`, `launch_tool`
 - `mount.mount_file_manager`: `get_mount_file_info`, `scan_mounted_dir`, `write_file_status`, `update_scanned_time`, `check_container_duplication`, `get_tag_info`, `write_tag_info`, `delete_tag_info`, `copy_to_mount`
 - `transfer.transfer_base`: `RemoteKeyPrefix` (`PROJECT_FILE = "production/stage/"`, `DATA_BINARY = "production/data/"`, `DELIVERIES = "production/delivery/"`, `NOTIFICATIONS = "production/notice/"`), `TransferBase`
+- `transfer.access_auth`: `start_login`, `get_token`, `current_user`, `logout`, `NotLoggedInError`
 - `transfer.durable_lock`: `DurableLock`, `LockRemote`
 - `transfer.file_transfer`: `upload_file`, `download_file`
 - `transfer.workflows`: `available_actions`, `run_workflow`
@@ -342,7 +342,7 @@ All integers are unsigned 64-bit little-endian (`<Q`, 8 bytes); all indices are 
 
 ## 7. Cloudflare Worker HTTP API (`cloudflare/src/index.ts`)
 
-All endpoints accept **`POST`** only (plus `OPTIONS` for CORS using `ALLOWED_ORIGIN`) and require header `Authorization: Bearer <API_TOKEN>` (returns `401` on mismatch).
+All endpoints accept **`POST`** only (plus `OPTIONS` for CORS using `ALLOWED_ORIGIN`) and are protected by **Cloudflare Access**. The client logs in with `cloudflared access login` and sends the token as `cf-access-token`; the Worker verifies the `Cf-Access-Jwt-Assertion` header (Worker variables `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`), uses the e-mail address as the user ID, and returns `401` otherwise.
 
 | Endpoint | Request JSON | Success Response | Error Codes |
 |---|---|---|---|

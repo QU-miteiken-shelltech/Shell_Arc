@@ -114,7 +114,7 @@ It consists of six Python packages under `src/` plus a TypeScript Cloudflare Wor
    uv run pyside6-lupdate <source_files> -ts src/shellarc_client/i18n/shellarc_ja.ts
    uv run pyside6-lrelease src/shellarc_client/i18n/shellarc_ja.ts
    ```
-6. **Cloudflare Worker (`cloudflare/`):** Standard `npx wrangler dev` / `npx wrangler deploy` inside `cloudflare/` (requires `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `API_TOKEN` secrets and `wrangler.toml`).
+6. **Cloudflare Worker (`cloudflare/`):** Standard `npx wrangler dev` / `npx wrangler deploy` inside `cloudflare/` (requires `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, secrets, `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` variables and `wrangler.toml`).
 
 ---
 
@@ -218,7 +218,7 @@ All integers are **little-endian unsigned 64-bit (`<Q`, 8 bytes)**; all indices 
 - **Header orientation convention:** `is_vertical=True` writes across a **row** (`header_pos["rows"]`, column headers); `is_vertical=False` writes down a **column** (`header_pos["cols"]`, row headers).
 
 ### `transfer/`, `cloudflare/src/index.ts`, & `workflows/`
-- **`TransferBase`** calls the Cloudflare Worker with `Authorization: Bearer <R2_API_TOKEN>` against `API_ENTRY_URL`. Remote key prefixes (`RemoteKeyPrefix`): `production/stage/`, `production/data/`, `production/delivery/`, `production/notice/`.
+- **`TransferBase`** calls the Cloudflare Worker against `API_ENTRY_URL` with a Cloudflare Access token (`cf-access-token`), obtained through `cloudflared` (`transfer/access_auth.py`); the Worker verifies the Access JWT (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`). Remote key prefixes (`RemoteKeyPrefix`): `production/stage/`, `production/data/`, `production/delivery/`, `production/notice/`.
 - **Worker endpoints** (`POST` only + `OPTIONS` CORS):
   - `/upload/presign` (300s R2 PUT URL), `/upload/complete` (verifies `BUCKET.head(key)`), `/download/presign` (300s R2 GET URL with sanitized `Content-Disposition`).
   - `/lock/{acquire,status,info,release,token_match}` routed to `LockDO` (`env.LOCK.idFromName(name)`), storing a single `LockRecord` with alarm-based TTL expiration (1–3600s; client uses lock `"MSK_submission"`, `ttlSec=65`).

@@ -205,7 +205,7 @@ classDiagram
 | **`config/`** | `msk_root.py`（OS ごとのルートの保存）、`read_config.py`（`client_config.json` を扱う `ReadClientConfig`）、`root_profile.py`（ワークスペースの初期化、リセット、バックアップと `ProfileInstaller`）、`dcc_def.py`（組み込みの 49 種類のツール定義）、`dcc_spec.py`（実行ファイルの検出、Epic と Unity のランチャーの解析、バージョンの解決、起動プラン、`dcc_config.json` による上書きの保存）。 |
 | **`mount/`** | `mount_file_manager.py` は、設定された `mounted_dir`（非再帰的、先頭が `.` でないトップレベルのファイル）をスキャンします。ファイルの状態は `client_config.json["managed_files"]` で管理されます。優先順位は `tracking > untracked > detected` です。コンテナとファイルの 1 対 1 の対応という不変条件を守ります。編集は `mtime > last_scanned` で検出します。 |
 | **`tables/`** | Qt に依存しないスプレッドシートのモデル（`TableGrid`、`TableCell`、`BuildHeader`、`SetCells`、`table_capture`、`TableBuilder`）。ヘッダーの行と列は、あるプロパティの異なる値を列挙します。本体のセルは、上流のヘッダーのセルから `MSKDN_Hypergraph` の抽象エッジを解き、解の雛形を長方形のグリッド全体に展開します。取り込んだ定義は `<MSK_ROOT>/client/table_<name>.json` にシリアライズされます。 |
-| **`transfer/`** | `TransferBase`（Bearer 認証の HTTPS クライアント）、`DurableLock` / `LockRemote`（Cloudflare Durable Object のロック `"MSK_submission"`、有効期限 65 秒）、`file_transfer`（署名付き R2 の PUT/GET）、`transfer_utils`（接続確認）、`workflows.py`（`<MSK_ROOT>/client/workflows/*.py` の動的な `importlib` 実行）。 |
+| **`transfer/`** | `TransferBase`（Cloudflare Access で認証する HTTPS クライアント）、`access_auth`（`cloudflared` によるログイン）、`DurableLock` / `LockRemote`（Cloudflare Durable Object のロック `"MSK_submission"`、有効期限 65 秒）、`file_transfer`（署名付き R2 の PUT/GET）、`transfer_utils`（接続確認）、`workflows.py`（`<MSK_ROOT>/client/workflows/*.py` の動的な `importlib` 実行）。 |
 
 ---
 

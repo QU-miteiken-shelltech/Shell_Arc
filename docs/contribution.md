@@ -138,7 +138,7 @@ Some old spellings remain only so that existing workspaces keep working. Keep th
 
 ## 6. Security & Repository Hygiene
 
-- **Never commit secrets or local environment files**: `.env`, `.secret/`, and `cloudflare/wrangler.toml` are gitignored. Keep `R2_API_TOKEN`, `API_ENTRY_URL`, and Cloudflare credentials out of source control.
+- **Never commit secrets or local environment files**: `.env`, `.secret/`, and `cloudflare/wrangler.toml` are gitignored. Keep `API_ENTRY_URL`, and Cloudflare credentials out of source control.
 - **Dynamic code execution**: Existing code uses `eval`/`exec` (`data_ops_ui.py`, `table_cell.py`, `expr_editor.py`) and dynamic `importlib` execution (`config_ops_ui.py`, `workflows.py`). Do not introduce new `eval`/`exec` calls; prefer structured parsers or safe evaluators when refactoring these areas.
 - **Archive & path safety**: Preserve the Zip-Slip, symlink, and `Path.home()` guardrails in `root_profile.py` and path-traversal checks in download workflows.
 

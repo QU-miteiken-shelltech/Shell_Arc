@@ -99,7 +99,6 @@ uv run python -m shellarc_cli <command> [subcommand] [args...] [--json]
 | 変数 | 使用する場所 | 説明 |
 |---|---|---|
 | `MSK_ROOT` | `MSKUT_PathSolver`、`shellarc_server`、`engine_hook` | ワークスペースのルートディレクトリのパス。 |
-| `R2_API_TOKEN` | `shellarc_engine.transfer.transfer_base.TransferBase` | Cloudflare Worker に対する認証のための Bearer トークン（Worker の `API_TOKEN` シークレット）。 |
 | `API_ENTRY_URL` | `shellarc_engine.transfer.transfer_base.TransferBase` | デプロイされた Cloudflare Worker のベース HTTPS URL。 |
 
 ### 既定の `MSK_ROOT` の場所（`msk_root.default_msk_root()`）
@@ -334,6 +333,7 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 - `config.dcc_spec`: `resolve_tools`、`build_launch_plan`、`set_override_path`、`launch_tool`
 - `mount.mount_file_manager`: `get_mount_file_info`、`scan_mounted_dir`、`write_file_status`、`update_scanned_time`、`check_container_duplication`、`get_tag_info`、`write_tag_info`、`delete_tag_info`、`copy_to_mount`
 - `transfer.transfer_base`: `RemoteKeyPrefix`（`PROJECT_FILE = "production/stage/"`、`DATA_BINARY = "production/data/"`、`DELIVERIES = "production/delivery/"`、`NOTIFICATIONS = "production/notice/"`）、`TransferBase`
+- `transfer.access_auth`: `start_login`、`get_token`、`current_user`、`logout`、`NotLoggedInError`
 - `transfer.durable_lock`: `DurableLock`、`LockRemote`
 - `transfer.file_transfer`: `upload_file`、`download_file`
 - `transfer.workflows`: `available_actions`、`run_workflow`
@@ -342,7 +342,7 @@ common = entry.py           ; OS 別のキー（windows / macos / linux）を指
 
 ## 7. Cloudflare Worker の HTTP API（`cloudflare/src/index.ts`）
 
-すべてのエンドポイントは **`POST`** のみを受け付けます（CORS 用に `ALLOWED_ORIGIN` を使う `OPTIONS` も受け付けます）。ヘッダー `Authorization: Bearer <API_TOKEN>` が必要です。一致しない場合は `401` を返します。
+すべてのエンドポイントは **`POST`** のみ（`ALLOWED_ORIGIN` を使う CORS の `OPTIONS` を除く）で、**Cloudflare Access** で保護されます。クライアントは `cloudflared access login` でログインし、トークンを `cf-access-token` ヘッダーで送ります。Worker は `Cf-Access-Jwt-Assertion` ヘッダーを検証し（Worker の変数 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`）、メールアドレスをユーザー ID にします。検証に失敗すると `401` を返します。
 
 | エンドポイント | リクエストの JSON | 成功時のレスポンス | エラーコード |
 |---|---|---|---|

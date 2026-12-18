@@ -782,6 +782,11 @@ Change &quot;version&quot; or &quot;strict&quot; in dcc_config.json to use anoth
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../ui/main_ui.py"/>
+        <source>Log in</source>
+        <translation>ログイン</translation>
+    </message>
+    <message>
         <location filename="../ui/main_ui.py" line="27"/>
         <source>Inspect</source>
         <translation>インスペクト</translation>
@@ -1474,6 +1479,69 @@ Double-click to open</source>
         <location filename="../ui/inspect_ops/inspect_ops_ui.py" line="191"/>
         <source>Select an MSK binary file</source>
         <translation>MSKのバイナリファイルを選択</translation>
+    </message>
+</context>
+<context>
+    <name>LoginDialog</name>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Log out</source>
+        <translation>ログアウト</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Logged out.</source>
+        <translation>ログアウトしました。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Login</source>
+        <translation>ログイン</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Logged in as {0}</source>
+        <translation>{0} でログイン中</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Log in to sync with the cloud.</source>
+        <translation>クラウドと同期するにはログインしてください。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>The login page opens in your web browser.</source>
+        <translation>ログインページは Web ブラウザで開きます。</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Later</source>
+        <translation>あとで</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Log in again</source>
+        <translation>ログインし直す</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Log in</source>
+        <translation>ログイン</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Waiting for the browser...</source>
+        <translation>ブラウザでのログインを待っています...</translation>
+    </message>
+    <message>
+        <location filename="../ui/init_ops/login_ui.py"/>
+        <source>Login failed</source>
+        <translation>ログインに失敗しました</translation>
     </message>
 </context>
 </TS>
