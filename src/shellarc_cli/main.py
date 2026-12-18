@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 
 from shellarc_link.engine_hook import install_shellarc_engine
 
@@ -40,6 +41,9 @@ def build_parser() -> argparse.ArgumentParser:
             dest="action", required=True, metavar="action")
 
     command(groups, "status", cmd_status, "Check the connection to the engine server")
+
+    command(groups, "login", cmd_login, "Log in to the cloud (opens the browser)")
+    command(groups, "whoami", cmd_whoami, "Show the user logged in to the cloud")
 
     field = group("field", "Fields")
     command(field, "list", cmd_field_list, "List the fields")
@@ -360,6 +364,37 @@ def cmd_status(args):
     from shellarc_msk.mskut.path_solver import MSKUT_PathSolver
     emit(args, {"server": "connected", "root": str(MSKUT_PathSolver().root_dir)},
          lambda d: print(f"Connected. MSK root: {d['root']}"))
+
+
+def cmd_login(args):
+    """Log in to the cloud through the browser and wait until it is done.
+
+    Args:
+        args: Parsed CLI arguments for the ``login`` command.
+
+    Raises:
+        CliError: If the login did not finish.
+    """
+    from shellarc_engine.transfer import access_auth
+    print("Finish the login in the browser...", file=sys.stderr)
+    process = access_auth.start_login()
+    while process.poll() is None:   # polled: a long wait() would time out the RPC request
+        time.sleep(1)
+    if process.poll() != 0:
+        raise CliError("Login failed (see the engine server log)")
+    cmd_whoami(args)
+
+
+def cmd_whoami(args):
+    """Show the user logged in to the cloud.
+
+    Args:
+        args: Parsed CLI arguments for the ``whoami`` command.
+    """
+    from shellarc_engine.transfer import access_auth
+    user = access_auth.current_user()
+    emit(args, {"user": None if user is None else str(user)},
+         lambda d: print(d["user"] or "Not logged in"))
 
 
 def cmd_field_list(args):

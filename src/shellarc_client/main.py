@@ -46,6 +46,12 @@ def main():
         shutil.copytree(src=root / "msk", dst=root / "msk_1", dirs_exist_ok=True)
         atexit.register(recover_space, root)
 
+    if not (args.clean or args.inspect):
+        from shellarc_engine.transfer import access_auth
+        if access_auth.is_configured() and access_auth.current_user() is None:
+            from shellarc_client.ui.init_ops.login_ui import LoginDialog
+            LoginDialog().exec()    # "Later" starts without the login
+
     from shellarc_client.ui.main_ui import MainWindow
 
     splash_img_path = Path(__file__).resolve().parents[2] / "resources/splash.png"

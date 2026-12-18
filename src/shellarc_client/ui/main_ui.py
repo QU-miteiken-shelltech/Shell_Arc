@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QMainWindow, QTabWidget
+from PySide6.QtWidgets import QMainWindow, QPushButton, QTabWidget
 
 class MainWindow(QMainWindow):
     def __init__(self, 
@@ -74,7 +74,22 @@ class MainWindow(QMainWindow):
         launcher_ops_tab = LauncherOpsUi()
         self.tab_widget.addTab(launcher_ops_tab, self.tr("Launcher"))
 
+        print("LOGIN")
+        from shellarc_client.ui.init_ops.login_ui import LoginDialog
+        from shellarc_engine.transfer import access_auth
+        self.login_dialog_cls = LoginDialog
+        self.access_auth = access_auth
+        user = access_auth.current_user()
+        self.login_button = QPushButton(str(user) if user else self.tr("Log in"))
+        self.login_button.clicked.connect(self._open_login)
+        self.tab_widget.setCornerWidget(self.login_button)
+
         print("START")
+
+    def _open_login(self):
+        self.login_dialog_cls(self).exec()
+        user = self.access_auth.current_user()
+        self.login_button.setText(str(user) if user else self.tr("Log in"))
 
     def _on_tab_changed(self, index: int):
         current_tab_widget = self.tab_widget.widget(index)
@@ -82,4 +97,3 @@ class MainWindow(QMainWindow):
             return
         if current_tab_widget == self.task_ops_tab:
             self.task_ops_tab.build_ui()
-
