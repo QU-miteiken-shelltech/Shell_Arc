@@ -198,7 +198,7 @@ class PackageChip(QWidget):
         self.setMaximumHeight(210)
         self.chip_lo = QHBoxLayout()
 
-        self.cfg = configparser.ConfigParser()
+        self.cfg = configparser.ConfigParser(inline_comment_prefixes=(";",))
         self.cfg.read(package_config, encoding="utf-8")
 
         self.pkg_root = package_config.resolve().parent
