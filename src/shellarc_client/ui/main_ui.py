@@ -1,8 +1,12 @@
 import importlib
 
-from PySide6.QtWidgets import QMainWindow, QPushButton, QTabWidget
+from PySide6.QtWidgets import (
+    QMainWindow, QPushButton, QTabWidget,
+    QDialog
+)
 
 from shellarc_engine.config.io_config import ReadProfileConfig
+from shellarc_client.ui.utils_ops.close_dialog import CloseConfirmDialog
 
 SHELLARC_UI_MODULES = {
     "INSPECT" : ("inspect_ops.inspect_ops_ui", "InspectOpsUi"),
@@ -116,3 +120,11 @@ class MainWindow(QMainWindow):
             return
         if current_tab_widget == self.task_ops_tab:
             self.task_ops_tab.build_ui()
+
+    def closeEvent(self, event):
+        close_confirm_dialog = CloseConfirmDialog(parent=self)
+        result = close_confirm_dialog.exec()
+        if result != QDialog.DialogCode.Accepted:
+            event.ignore()
+            return
+        super().closeEvent(event)

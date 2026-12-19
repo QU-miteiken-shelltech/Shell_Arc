@@ -16,7 +16,6 @@ from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.property_obj import MSK_Property
-from shellarc_msk.mskob.containercoll_obj import MSK_ContainerCollection
 from shellarc_msk.mskdn.metanode import MSKDN_Metanode
 
 from shellarc_client.style.widgets import muted_label
