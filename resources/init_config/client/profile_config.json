@@ -1,4 +1,7 @@
 {
+   "tab_order" : [
+      "TASK", "CHAT", "TABLE", "GRAPH", "PACKAGE", "LAUNCHER"
+   ],
    "file_linkage": {
       "filter_property": [],
       "store_property": [],

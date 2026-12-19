@@ -1,4 +1,20 @@
+import importlib
+
 from PySide6.QtWidgets import QMainWindow, QPushButton, QTabWidget
+
+from shellarc_engine.config.io_config import ReadProfileConfig
+
+SHELLARC_UI_MODULES = {
+    "INSPECT" : ("inspect_ops.inspect_ops_ui", "InspectOpsUi"),
+    "DATA" : ("data_ops.data_ops_ui", "DataOpsUi"),
+    "CONFIG" : ("config_ops.config_ops_ui", "ConfigOpsUi"),
+    "TASK" : ("task_ops.task_ops_ui", "TaskOpsUi"),
+    "CHAT" : ("chat_ops.chat_ops_ui", "ChatOpsUi"),
+    "TABLE" : ("table_ops.table_ops_ui", "TableOpsUi"),
+    "GRAPH" : ("graph_ops.graph_ops_ui", "GraphOpsUi"),
+    "PACKAGE" : ("package_ops.package_ops_ui", "PackageOpsUi"),
+    "LAUNCHER" : ("launcher_ops.launcher_ops_ui", "LauncherOpsUi")
+}
 
 class MainWindow(QMainWindow):
     def __init__(self, 
@@ -19,60 +35,53 @@ class MainWindow(QMainWindow):
 
         self._init_tabs()
 
+    def import_ui_module(self, module: str):
+        module_info = SHELLARC_UI_MODULES.get(module, None)
+        if module_info is None:
+            return
+        module_subpath = module_info[0]
+        ui_entry_class_name = module_info[1]
+        try:
+            module = importlib.import_module(f"shellarc_client.ui.{module_subpath}")
+            ui_entry_class = getattr(module, ui_entry_class_name)
+            return ui_entry_class
+        except ImportError:
+            raise ImportError(f"Module {module} does not exist")
+
+    def load_ui_module(self, module: str):
+        ui_entry_class = self.import_ui_module(module=module)
+        ops_tab = ui_entry_class()
+        self.tab_widget.addTab(ops_tab, module.capitalize())
+        print(module)
+
+
     def _init_tabs(self):
         if self.is_inspect_mode:
-            from shellarc_client.ui.inspect_ops.inspect_ops_ui import InspectOpsUi
-            print("INSPECT")
-            inspect_ops_tab = InspectOpsUi()
-            self.tab_widget.addTab(inspect_ops_tab, self.tr("Inspect"))
+            self.load_ui_module(module="INSPECT")
             return
 
         if self.is_clean_mode:
-            print("DATA")
-            from shellarc_client.ui.data_ops.data_ops_ui import DataOpsUi
-            data_ops_tab = DataOpsUi()
-            self.tab_widget.addTab(data_ops_tab, self.tr("Data"))
-
-            print("CONFIG")
-            from shellarc_client.ui.config_ops.config_ops_ui import ConfigOpsUi
-            config_ops_tab = ConfigOpsUi()
-            self.tab_widget.addTab(config_ops_tab, self.tr("Config"))
+            self.load_ui_module(module="DATA")
+            self.load_ui_module(module="CONFIG")
             return
 
-        # print("CALL")
-        # from shellarc_client.ui.call_ops.call_ops_ui import CallOpsUi
-        # call_ops_tab = CallOpsUi()
-        # self.tab_widget.addTab(call_ops_tab, self.tr("Call"))
+        default_order = [
+            "TASK", "CHAT", "TABLE", "GRAPH", "PACKAGE", "LAUNCHER"
+        ]
+        loaded_ui = []
 
-        print("TASK")
-        from shellarc_client.ui.task_ops.task_ops_ui import TaskOpsUi
-        self.task_ops_tab = TaskOpsUi()
-        self.tab_widget.addTab(self.task_ops_tab, self.tr("Task"))
+        custom_order = ReadProfileConfig.get_config_item("tab_order")
 
-        print("CHAT")
-        from shellarc_client.ui.chat_ops.chat_ops_ui import ChatOpsUi
-        task_ops_tab = ChatOpsUi()
-        self.tab_widget.addTab(task_ops_tab, self.tr("Chat"))
+        for module_name in custom_order:
+            if module_name in loaded_ui:
+                continue
+            self.load_ui_module(module=module_name)
+            loaded_ui.append(module_name)
 
-        print("TABLE")
-        from shellarc_client.ui.table_ops.table_ops_ui import TableOpsUi
-        table_ops_tab = TableOpsUi()
-        self.tab_widget.addTab(table_ops_tab, self.tr("Table"))
-
-        print("GRAPH")
-        from shellarc_client.ui.graph_ops.graph_ops_ui import GraphOpsUi
-        graph_ops_tab = GraphOpsUi()
-        self.tab_widget.addTab(graph_ops_tab, self.tr("Graph"))
-
-        print("PACKAGE")
-        from shellarc_client.ui.package_ops.package_ops_ui import PackageOpsUi
-        package_ops_tab = PackageOpsUi()
-        self.tab_widget.addTab(package_ops_tab, self.tr("Package"))
-
-        print("LAUNCH")
-        from shellarc_client.ui.launcher_ops.launcher_ops_ui import LauncherOpsUi
-        launcher_ops_tab = LauncherOpsUi()
-        self.tab_widget.addTab(launcher_ops_tab, self.tr("Launcher"))
+        for module_name in default_order:
+            if module_name in loaded_ui:
+                continue
+            self.load_ui_module(module=module_name)
 
         print("LOGIN")
         from shellarc_client.ui.init_ops.login_ui import LoginDialog
