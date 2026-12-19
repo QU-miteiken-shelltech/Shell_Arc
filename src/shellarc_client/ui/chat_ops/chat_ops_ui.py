@@ -40,7 +40,7 @@ class ChatGraphPanel(QWidget):
         self.prop_name, self.type_name = pivot_property_names()
         self.scenes: dict[str, MSKDN_NodeScene] = {}    # one canvas for each cut
 
-        lo = QVBoxLayout(self)
+        lo = QVBoxLayout()
         lo.setContentsMargins(0, 12, 0, 0)
         lo.setSpacing(0)
         self.title = QLabel()
@@ -50,6 +50,7 @@ class ChatGraphPanel(QWidget):
         lo.addWidget(self.title)
         self.graph = GraphOpsUi()
         lo.addWidget(self.graph)
+        self.setLayout(lo)
 
         # these follow the channel
         for combo in (self.graph.field_combo, self.graph.pivot_property_combo, self.graph.pivot_value_combo):
@@ -177,6 +178,9 @@ class ChatTaskChips(TaskOpsUi):
 class ChatOpsUi(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.is_initialized = False
+
+    def build_ui(self):
         self.lo = QVBoxLayout(self)
         self.lo.setContentsMargins(0, 0, 0, 0)
         self.graph_panel = ChatGraphPanel()
@@ -189,6 +193,7 @@ class ChatOpsUi(QWidget):
         self.lo.addWidget(self.chat)
         self.chat.channel_pivot_changed.connect(self._on_pivot_changed)
         self._on_pivot_changed(self.chat.channel_pivot)
+        self.is_initialized = True
 
     def chat_history(self) -> dict[str, dict]:
         """Return the chat history already loaded on this machine.

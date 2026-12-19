@@ -1,5 +1,6 @@
 import sys
 import argparse
+import time
 from pathlib import Path
 
 from shellarc_link.engine_hook import install_shellarc_engine
@@ -23,6 +24,7 @@ def main():
     hook if applicable, displays the splash screen, and enters the Qt event
     loop.
     """
+    print("FIRST")
     parser = argparse.ArgumentParser()
     parser.add_argument("-c", "--clean", action="store_true", help="Clean start")
     parser.add_argument("-i", "--inspect", action="store_true", help="Inspector mode")
@@ -32,6 +34,26 @@ def main():
 
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().parents[2] / "resources/icon.png")))
+
+    splash_img_path = Path(__file__).resolve().parents[2] / "resources/splash.png"
+    splash_pixmap = QPixmap(splash_img_path)
+    splash_pixmap = splash_pixmap.scaled(
+        950, 950,
+        Qt.AspectRatioMode.KeepAspectRatio,
+        Qt.TransformationMode.SmoothTransformation
+    )
+    splash = QSplashScreen(splash_pixmap)
+    splash.show()
+    splash.showMessage(
+        QCoreApplication.translate("Splash", "Resolving initial data ..."), 
+        Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignCenter, 
+        Qt.GlobalColor.white
+    )
+    splash.raise_()
+    deadline = time.monotonic() + 0.08
+    while time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(0.01)
 
     apply_theme(app)
     install_translators(app, args.lang)
@@ -50,25 +72,12 @@ def main():
         from shellarc_engine.transfer import access_auth
         if access_auth.is_configured() and access_auth.current_user() is None:
             from shellarc_client.ui.init_ops.login_ui import LoginDialog
+            splash.hide()
             LoginDialog().exec()    # "Later" starts without the login
+            splash.show()
+            app.processEvents()
 
     from shellarc_client.ui.main_ui import MainWindow
-
-    splash_img_path = Path(__file__).resolve().parents[2] / "resources/splash.png"
-    splash_pixmap = QPixmap(splash_img_path)
-    splash_pixmap = splash_pixmap.scaled(
-        950, 950,
-        Qt.AspectRatioMode.KeepAspectRatio,
-        Qt.TransformationMode.SmoothTransformation
-    )
-    splash = QSplashScreen(splash_pixmap)
-    splash.show()
-    splash.showMessage(
-        QCoreApplication.translate("Splash", "Resolving initial data ..."), 
-        Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignCenter, 
-        Qt.GlobalColor.white
-    )
-
     window = MainWindow(is_clean_mode=args.clean, is_inspect_mode=args.inspect)
     window.show()
     splash.finish(window)

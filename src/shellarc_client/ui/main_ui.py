@@ -9,15 +9,15 @@ from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_client.ui.utils_ops.close_dialog import CloseConfirmDialog
 
 SHELLARC_UI_MODULES = {
-    "INSPECT" : ("inspect_ops.inspect_ops_ui", "InspectOpsUi"),
-    "DATA" : ("data_ops.data_ops_ui", "DataOpsUi"),
-    "CONFIG" : ("config_ops.config_ops_ui", "ConfigOpsUi"),
-    "TASK" : ("task_ops.task_ops_ui", "TaskOpsUi"),
-    "CHAT" : ("chat_ops.chat_ops_ui", "ChatOpsUi"),
-    "TABLE" : ("table_ops.table_ops_ui", "TableOpsUi"),
-    "GRAPH" : ("graph_ops.graph_ops_ui", "GraphOpsUi"),
-    "PACKAGE" : ("package_ops.package_ops_ui", "PackageOpsUi"),
-    "LAUNCHER" : ("launcher_ops.launcher_ops_ui", "LauncherOpsUi")
+    "INSPECT" : ("inspect_ops", "InspectOpsUi"),
+    "DATA" : ("data_ops", "DataOpsUi"),
+    "CONFIG" : ("config_ops", "ConfigOpsUi"),
+    "TASK" : ("task_ops", "TaskOpsUi"),
+    "CHAT" : ("chat_ops", "ChatOpsUi"),
+    "TABLE" : ("table_ops", "TableOpsUi"),
+    "GRAPH" : ("graph_ops", "GraphOpsUi"),
+    "PACKAGE" : ("package_ops", "PackageOpsUi"),
+    "LAUNCHER" : ("launcher_ops", "LauncherOpsUi")
 }
 
 class MainWindow(QMainWindow):
@@ -43,10 +43,10 @@ class MainWindow(QMainWindow):
         module_info = SHELLARC_UI_MODULES.get(module, None)
         if module_info is None:
             return
-        module_subpath = module_info[0]
+        module_opsname = module_info[0]
         ui_entry_class_name = module_info[1]
         try:
-            module = importlib.import_module(f"shellarc_client.ui.{module_subpath}")
+            module = importlib.import_module(f"shellarc_client.ui.{module_opsname}.{module_opsname}_ui")
             ui_entry_class = getattr(module, ui_entry_class_name)
             return ui_entry_class
         except ImportError:
@@ -55,6 +55,7 @@ class MainWindow(QMainWindow):
     def load_ui_module(self, module: str):
         ui_entry_class = self.import_ui_module(module=module)
         ops_tab = ui_entry_class()
+        setattr(self, module, ops_tab)
         self.tab_widget.addTab(ops_tab, module.capitalize())
         print(module)
 
@@ -116,10 +117,14 @@ class MainWindow(QMainWindow):
 
     def _on_tab_changed(self, index: int):
         current_tab_widget = self.tab_widget.widget(index)
-        if not hasattr(self, "task_ops_tab"):
-            return
-        if current_tab_widget == self.task_ops_tab:
-            self.task_ops_tab.build_ui()
+        if hasattr(self, "TASK"):
+            task_ops = getattr(self, "TASK")
+            if current_tab_widget == task_ops:
+                task_ops.build_ui()
+        if hasattr(self, "CHAT"):
+            chat_ops = getattr(self, "CHAT")
+            if current_tab_widget == chat_ops and not chat_ops.is_initialized:
+                chat_ops.build_ui()
 
     def closeEvent(self, event):
         close_confirm_dialog = CloseConfirmDialog(parent=self)
