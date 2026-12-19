@@ -2,6 +2,11 @@
    "tab_order" : [
       "TASK", "CHAT", "TABLE", "GRAPH", "PACKAGE", "LAUNCHER"
    ],
+   "default_graph_ops": {
+      "field_name": "",
+      "pivot_property_name": "",
+      "display_property_name": ""
+   },
    "file_linkage": {
       "filter_property": [],
       "store_property": [],

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 from shellarc_client.ui.graph_ops.node_editor import MSKDN_NodeScene, MSKDN_NodeWidget
 from shellarc_client.ui.graph_ops.create_container import ContainerCreateDialog
 from shellarc_engine.mskio import read_msk, create_msk
+from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_msk.mskob.field_obj import MSK_Field
 from shellarc_msk.mskob.address_obj import MSK_Address
 from shellarc_msk.mskob.property_obj import MSK_Property
@@ -34,7 +35,15 @@ class GraphOpsUi(QWidget):
         settings_lo.addWidget(QLabel(self.tr("Field : ")), 0, 0)
         self.field_combo = QComboBox()
         self.field_combo.clear()
-        self.field_combo.addItems(MSK_Field.field_names())
+        available_field_names = MSK_Field.field_names()
+        self.field_combo.addItems(available_field_names)
+        default_field_name = ReadProfileConfig.get_config_item("default_graph_ops", "field_name")
+        if available_field_names:
+            self.field_combo.setCurrentText(
+                default_field_name 
+                if (default_field_name and default_field_name in available_field_names)
+                else available_field_names[0]
+            )
         settings_lo.addWidget(self.field_combo, 0, 1)
 
         settings_lo.addWidget(QLabel(self.tr("Pivot property : ")), 1, 0)
@@ -86,6 +95,7 @@ class GraphOpsUi(QWidget):
         self.field_name = new_field_name
         self.pivot_property_combo.clear()
         self.display_property_combo.clear()
+        available_prop_name = []
         for field_item in current_field.field_ls:
             field_item_first = field_item[0]
             self.pivot_property_combo.addItem(
@@ -94,6 +104,15 @@ class GraphOpsUi(QWidget):
             self.display_property_combo.addItem(
                 field_item_first.prop_name,  field_item_first
             )
+            available_prop_name.append(field_item_first.prop_name)
+        default_field_name = ReadProfileConfig.get_config_item("default_graph_ops", "field_name")
+        if default_field_name and new_field_name == default_field_name:
+            default_pivot_property_name = ReadProfileConfig.get_config_item("default_graph_ops", "pivot_property_name")
+            if default_pivot_property_name and default_pivot_property_name in available_prop_name:
+                self.pivot_property_combo.setCurrentText(default_pivot_property_name)
+            default_display_property_name = ReadProfileConfig.get_config_item("default_graph_ops", "display_property_name")
+            if default_display_property_name and default_display_property_name in available_prop_name:
+                self.display_property_combo.setCurrentText(default_display_property_name)
 
     def switch_pivot_property(self):
         """Reload pivot value choices for the currently selected pivot property."""
