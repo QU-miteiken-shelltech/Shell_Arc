@@ -76,6 +76,8 @@ class MainWindow(QMainWindow):
         loaded_ui = []
 
         custom_order = ReadProfileConfig.get_config_item("tab_order")
+        excluded_ops = ReadProfileConfig.get_config_item("excluded_ops")
+        excluded_ops = excluded_ops if excluded_ops else []
 
         for module_name in custom_order:
             if module_name in loaded_ui:
@@ -83,10 +85,11 @@ class MainWindow(QMainWindow):
             self.load_ui_module(module=module_name)
             loaded_ui.append(module_name)
 
-        for module_name in default_order:
-            if module_name in loaded_ui:
-                continue
-            self.load_ui_module(module=module_name)
+        if "EXCEPT_INCLUDED" not in excluded_ops:
+            for module_name in default_order:
+                if module_name in loaded_ui or module_name in excluded_ops:
+                    continue
+                self.load_ui_module(module=module_name)
 
         print("LOGIN")
         from shellarc_client.ui.init_ops.login_ui import LoginDialog

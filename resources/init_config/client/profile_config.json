@@ -2,6 +2,7 @@
    "tab_order" : [
       "TASK", "CHAT", "TABLE", "GRAPH", "PACKAGE", "LAUNCHER"
    ],
+   "excluded_ops": [],
    "default_graph_ops": {
       "field_name": "",
       "pivot_property_name": "",
