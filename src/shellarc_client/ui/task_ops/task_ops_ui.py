@@ -23,6 +23,8 @@ class TaskOpsUi(QWidget):
         super().__init__(parent)
         self.lo = QVBoxLayout(self)
         self.setLayout(self.lo)
+        # kept across build_ui(), which runs after every file operation
+        self.unfolded = {"detected": False, "untracked": False}
 
     def build_ui(self):
         """Rebuild the task operations UI with current tracking, detected, and untracked files."""
@@ -94,6 +96,16 @@ class TaskOpsUi(QWidget):
         if not mount_file_info.get("detected", []):
             detected_gp_lo.addWidget(muted_label(self.tr("No files")))
         detected_gp_lo.addStretch()
+        detected_gp.setProperty("foldable", True)
+        detected_gp.setCheckable(True)
+        detected_gp.setChecked(self.unfolded["detected"])
+        detected_gp.toggled.connect(lambda checked: self._set_unfolded("detected", checked))
+        if not self.unfolded["detected"]:
+            detected_scroll_area.hide()
+            detected_gp.setFlat(True)
+            detected_gp_outer_lo.setContentsMargins(0, 0, 0, 0)
+            detected_gp.ensurePolished()
+            detected_gp.setMaximumHeight(detected_gp.sizeHint().height())
         group_splitter.addWidget(detected_gp)
 
         untracked_gp = QGroupBox(self.tr("Untracked ({0})").format(len(mount_file_info.get('untracked', []))))
@@ -116,10 +128,24 @@ class TaskOpsUi(QWidget):
         if not mount_file_info.get("untracked", []):
             untracked_gp_lo.addWidget(muted_label(self.tr("No files")))
         untracked_gp_lo.addStretch()
+        untracked_gp.setProperty("foldable", True)
+        untracked_gp.setCheckable(True)
+        untracked_gp.setChecked(self.unfolded["untracked"])
+        untracked_gp.toggled.connect(lambda checked: self._set_unfolded("untracked", checked))
+        if not self.unfolded["untracked"]:
+            untracked_scroll_area.hide()
+            untracked_gp.setFlat(True)
+            untracked_gp_outer_lo.setContentsMargins(0, 0, 0, 0)
+            untracked_gp.ensurePolished()
+            untracked_gp.setMaximumHeight(untracked_gp.sizeHint().height())
         group_splitter.addWidget(untracked_gp)
 
         group_splitter.setSizes([1, 1, 1])
         self.lo.addWidget(group_splitter)
+
+    def _set_unfolded(self, key: str, unfolded: bool) -> None:
+        self.unfolded[key] = unfolded
+        self.build_ui()
 
     def _clear_layout(self, layout):
         while layout.count():

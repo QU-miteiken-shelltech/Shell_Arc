@@ -137,6 +137,18 @@ QGroupBox::title {
     padding: 0 4px;
     color: $text_muted;
 }
+QGroupBox[foldable="true"]::indicator {
+    image: url("$style_dir/chevron_right.svg");
+    width: 10px;
+    height: 10px;
+}
+QGroupBox[foldable="true"]::indicator:checked {
+    image: url("$style_dir/chevron.svg");
+}
+QGroupBox[foldable="true"]:flat {
+    border: none;
+    padding: 0;
+}
 QGroupBox QScrollArea {
     border: none;
     background: transparent;
