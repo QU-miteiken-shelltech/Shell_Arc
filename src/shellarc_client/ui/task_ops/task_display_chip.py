@@ -19,24 +19,6 @@ from shellarc_engine.config.io_config import ReadProfileConfig
 from shellarc_engine.mount import mount_file_manager
 from shellarc_client.ui.task_ops.tag_creator import TagCreatorDialog, CustomTag
 
-class FileHyperlink(QLabel):
-    file_hyperlink_clicked = Signal(str)
-
-    def __init__(self, text: str, file_path: str, parent=None):
-        super().__init__(text=text, parent=parent)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.file_path = file_path
-
-    def mouseDoubleClickEvent(self, event: QMouseEvent):
-        """Emit ``file_hyperlink_clicked`` when double-clicked with the left button.
-
-        Args:
-            event: Mouse double-click event passed by Qt.
-        """
-        if event.button() == Qt.MouseButton.LeftButton:
-            self.file_hyperlink_clicked.emit(self.file_path)
-        super().mouseDoubleClickEvent(event)
-
         
 class TaskDisplayChip(QWidget):
     mount_status_changed_sig = Signal(str, str, object) 
@@ -56,6 +38,7 @@ class TaskDisplayChip(QWidget):
                  master_ui_widget=None,
                  parent=None):
         super().__init__(parent=parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.affiliated_container = affiliated_container
         self.file_path = file_path
         self.master_ui_widget = master_ui_widget
@@ -119,21 +102,17 @@ class TaskDisplayChip(QWidget):
         chip_title = " / ".join(chip_title_ls)
         return chip_title
 
-    def _build_file_label(self, title: str, subtitle: str) -> QVBoxLayout:
+    def _build_file_label(self, title: str) -> QVBoxLayout:
         label_lo = QVBoxLayout()
         label_lo.setSpacing(2)
-        file_hyperlink = FileHyperlink(text=title, file_path=self.file_path)
-        file_hyperlink.setProperty("role", "heading")
-        file_hyperlink.setToolTip(self.tr("{0}\nDouble-click to open").format(self.file_path))
-        file_hyperlink.file_hyperlink_clicked.connect(self._file_hyperlink_clicked_callback)
-        label_lo.addWidget(file_hyperlink)
-        label_lo.addWidget(muted_label(subtitle))
+        label_lo.addWidget(QLabel(f"{title}"))
+        label_lo.addWidget(muted_label(self.file_path))
         return label_lo
 
     def _build_tracking_ui(self) -> QHBoxLayout:
         operation_lo = QHBoxLayout()
         chip_title = self._build_chip_title()
-        operation_lo.addLayout(self._build_file_label(chip_title, Path(self.file_path).name))
+        operation_lo.addLayout(self._build_file_label(chip_title))
         operation_lo.addStretch()
         call_btn = QPushButton(self.tr("Call"))
         call_btn.setAutoDefault(False)
@@ -149,8 +128,7 @@ class TaskDisplayChip(QWidget):
 
     def _build_detected_ui(self) -> QHBoxLayout:
         operation_lo = QHBoxLayout()
-        path = Path(self.file_path)
-        operation_lo.addLayout(self._build_file_label(path.name, str(path.parent)))
+        operation_lo.addLayout(self._build_file_label(Path(self.file_path).name))
         operation_lo.addStretch()
         track_btn = QPushButton(self.tr("Track"))
         track_btn.setAutoDefault(False)
@@ -166,8 +144,7 @@ class TaskDisplayChip(QWidget):
 
     def _build_unstaged_ui(self) -> QHBoxLayout:
         operation_lo = QHBoxLayout()
-        path = Path(self.file_path)
-        operation_lo.addLayout(self._build_file_label(path.name, str(path.parent)))
+        operation_lo.addLayout(self._build_file_label(Path(self.file_path).name))
         operation_lo.addStretch()
         track_btn = QPushButton(self.tr("Track"))
         track_btn.setAutoDefault(False)
@@ -217,11 +194,18 @@ class TaskDisplayChip(QWidget):
     def _refresh_master(self):
         if self.master_ui_widget is not None:
             self.master_ui_widget.build_ui()
-    
-    def _file_hyperlink_clicked_callback(self, file_path: str):
-        local_url = QUrl.fromLocalFile(file_path)
-        open_succed = QDesktopServices.openUrl(local_url)
-        if not open_succed:
-            raise f"path {file_path} not exist, or no application to open the file"
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent):
+        """Open file when double-clicked with the left button.
+
+        Args:
+            event: Mouse double-click event passed by Qt.
+        """
+        if event.button() == Qt.MouseButton.LeftButton:
+            local_url = QUrl.fromLocalFile(self.file_path)
+            open_succed = QDesktopServices.openUrl(local_url)
+            if not open_succed:
+                raise f"path {self.file_path} not exist, or no application to open the file"
+        super().mouseDoubleClickEvent(event)
 
         
