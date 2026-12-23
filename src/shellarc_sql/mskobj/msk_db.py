@@ -1,6 +1,8 @@
 import sqlite3
 import atexit
 
+DBPATH = "/Users/shiinaayame/Documents/ShellArc2027/sample.sqlite"
+
 class MSKDB_Meta(type):
     _dbconn : sqlite3.Connection | None = None
     _atexit_registered : bool = False
@@ -8,7 +10,7 @@ class MSKDB_Meta(type):
     @property
     def MSK_DATABASE_CONN(cls) -> sqlite3.Connection:
         if cls._dbconn is None:
-            cls._dbconn = sqlite3.connect("sample.db")
+            cls._dbconn = sqlite3.connect(DBPATH)
             if not cls._atexit_registered:
                 atexit.register(cls._close_db)
                 cls._atexit_registered = True
