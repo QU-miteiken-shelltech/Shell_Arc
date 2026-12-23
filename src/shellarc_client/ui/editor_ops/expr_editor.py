@@ -176,7 +176,6 @@ class InlineExpressionEditor(QWidget):
                  target_parent=None, 
                  parent=None):
         super().__init__(parent=parent)
-        print(self.parentWidget());print("***")
         self.affiliated_container = affiliated_container
         self.title = title
         self.expression = expression

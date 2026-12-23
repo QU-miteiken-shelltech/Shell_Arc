@@ -10,10 +10,14 @@ from PySide6.QtCore import Slot, Qt
 
 from shellarc_msk.mskob.container_obj import MSK_Container
 from shellarc_msk.mskob.hexindex_obj import MSK_HexIndex
+from shellarc_msk.mskob.property_obj import MSK_Property
+from shellarc_msk.mskob.address_obj import MSK_Address
+from shellarc_msk.mskob.type_obj import MSK_Type
 from shellarc_client.ui.task_ops.task_display_chip import TaskDisplayChip
 from shellarc_client.ui.task_ops.task_register_dialog import RegisterTaskDialog
 from shellarc_client.ui.task_ops.call_dialog import TaskCallDialog
 from shellarc_engine.mount import mount_file_manager
+from shellarc_engine.mskio import read_msk
 from shellarc_client.style.widgets import muted_label
 from shellarc_engine.config.io_config import ReadClientConfig, ReadProfileConfig
 
@@ -58,11 +62,13 @@ class TaskOpsUi(QWidget):
         tracking_scroll_widget = QWidget()
         tracking_gp_lo = QVBoxLayout(tracking_scroll_widget)
         tracking_scroll_area.setWidget(tracking_scroll_widget)
-        for file_path, file_info in mount_file_info.get("tracking", {}).items():
+        tracking_file_info = mount_file_info.get("tracking", {})
+        field_name = ReadProfileConfig.get_config_item("file_linkage", "record_field")
+        for file_path, file_info in tracking_file_info.items():
             task_display_item = TaskDisplayChip(
                 file_path=file_path,
                 affiliated_container=MSK_Container(
-                    field_name=ReadProfileConfig.get_config_item("file_linkage", "record_field"),
+                    field_name=field_name,
                     container_index=MSK_HexIndex(file_info.get("affiliation", None))
                 ),
                 display_type=TaskDisplayChip.TaskDisplayType.STAGED_ZONE,
@@ -71,6 +77,36 @@ class TaskOpsUi(QWidget):
             )
             tracking_gp_lo.addWidget(task_display_item)
             task_display_item.mount_status_changed_sig.connect(self._mount_status_changed)
+        artist_property_ls = ReadProfileConfig.get_config_item("file_linkage", "artist_property")
+        artist_property_type = MSK_Type(type_name=artist_property_ls[1])
+        artist_property = MSK_Property(
+            prop_type=artist_property_type,
+            prop_name=artist_property_ls[0]
+        )
+        user_name = ReadClientConfig.get_config_item("user_name")
+        untouched_task_containers = read_msk.filter_container(
+            field_name=field_name,
+            conditions=[(
+                artist_property, MSK_Address(address_type=artist_property_type, address_value=user_name)
+            )],
+            max_count=100
+        )
+        touched_task_containers_idx = [
+            MSK_HexIndex(file_info.get("affiliation", None)) for _, file_info in tracking_file_info.items()
+        ]
+        for container in untouched_task_containers:
+            if container.container_index in touched_task_containers_idx:
+                continue
+            task_display_item = TaskDisplayChip(
+                file_path=None,
+                affiliated_container=container,
+                display_type=TaskDisplayChip.TaskDisplayType.UNBINDED_ZONE,
+                allow_custom_tag=True,
+                master_ui_widget=self
+            )
+            tracking_gp_lo.addWidget(task_display_item)
+            task_display_item.mount_status_changed_sig.connect(self._mount_status_changed)
+
         if not mount_file_info.get("tracking", {}):
             tracking_gp_lo.addWidget(muted_label(self.tr("No files")))
         tracking_gp_lo.addStretch()
@@ -221,6 +257,8 @@ class TaskOpsUi(QWidget):
                 task_call_dialog.exec()
                 if task_call_dialog.workflow_status_dialog is not None:
                     task_call_dialog.workflow_status_dialog.workflow_done.connect(self.build_ui)
+            elif operation_type == "IMPORT":
+                self._import_to_mount()
             else:
                 raise ValueError("Unknown operation type")
         except Exception as e:

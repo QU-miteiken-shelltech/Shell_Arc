@@ -3,7 +3,7 @@ from typing import Optional
 import time
 import shutil
 
-from shellarc_engine.config.io_config import ReadClientConfig
+from shellarc_engine.config.io_config import ReadClientConfig, ReadProfileConfig
 
 def remove_missing_files() -> list[str]:
     """Drop non-existent detected and untracked files from the client config.
@@ -83,7 +83,7 @@ def update_scanned_time():
     for tracking_file in managed_files_info["tracking"]:
         ReadClientConfig.write_config_item(str(time.time()), "managed_files", "tracking", tracking_file, "last_scanned")
 
-def get_tag_info(file_path) -> Optional[dict[str, str]]:
+def get_tag_info(file_path: Optional[str | Path]=None) -> Optional[dict[str, str]]:
     """Retrieve custom tag definitions configured for a tracked file.
 
     Args:
@@ -93,14 +93,21 @@ def get_tag_info(file_path) -> Optional[dict[str, str]]:
         Dictionary mapping tag titles to their metadata, or an empty dict if
         unset.
     """
-    tag_info = ReadClientConfig.get_config_item("managed_files", "tracking", file_path, "custom_tags")
+    tag_info = ReadProfileConfig.get_config_item("custom_tags")
+    if file_path is not None:
+        if not isinstance(file_path, str):
+            file_path = str(file_path)
+        specific_tag_info = ReadClientConfig.get_config_item("managed_files", "tracking", file_path, "custom_tags")
+        for tag_name, tag in specific_tag_info.items():
+            tag_info[tag_name] = tag
     return tag_info
 
 def write_tag_info(
-        file_path: str, 
+        file_path: Optional[str], 
         new_tag_title: str, 
         new_tag_expression: str,
-        new_tag_basecolor: str):
+        new_tag_basecolor: str,
+        as_common: bool=False):
     """Save or update a custom tag definition for a tracked file.
 
     Args:
@@ -109,15 +116,22 @@ def write_tag_info(
         new_tag_expression: Expression string associated with the tag.
         new_tag_basecolor: Base color string associated with the tag.
     """
-    ReadClientConfig.write_config_item(
-        {
-            "expression" : new_tag_expression,
-            "base_color" : new_tag_basecolor
-        },
-        "managed_files", "tracking", file_path, "custom_tags", new_tag_title
-    )
+    new_tag_info = {
+        "expression" : new_tag_expression,
+        "base_color" : new_tag_basecolor
+    }
+    if as_common:
+        ReadProfileConfig.write_config_item(
+            new_tag_info,
+            "custom_tags", new_tag_title
+        )
+    else:
+        ReadClientConfig.write_config_item(
+            new_tag_info,
+            "managed_files", "tracking", file_path, "custom_tags", new_tag_title
+        )
 
-def delete_tag_info(file_path: str, tag_title: str):
+def delete_tag_info(file_path: Optional[str], tag_title: str):
     """Delete a custom tag definition from a tracked file if present.
 
     Args:

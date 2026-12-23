@@ -2,6 +2,7 @@
 **/.secret/**
 **/.DS_Store
 **/__pycache__/**
+<<<<<<< Updated upstream
 **/test*.txt
 
 **/node_modules/**
@@ -21,3 +22,10 @@ analysis.html
 architecture.html
 binary_structure.html
 tool_prompt.txt
+=======
+linker_setting.yaml
+project_setting.yaml
+*.zip
+**/keys/**
+**/shellarc_native/build/**
+>>>>>>> Stashed changes

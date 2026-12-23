@@ -1,5 +1,6 @@
 from enum import StrEnum
 from pathlib import Path
+from typing import Optional
 
 from shellarc_client.style.widgets import muted_label
 from PySide6.QtWidgets import (
@@ -31,7 +32,7 @@ class TaskDisplayChip(QWidget):
         UNBINDED_ZONE = "unbinded_zone"
 
     def __init__(self, 
-                 file_path: str,
+                 file_path: Optional[str],
                  affiliated_container: MSK_Container | None,
                  display_type: TaskDisplayType,
                  allow_custom_tag: bool=True,
@@ -42,8 +43,9 @@ class TaskDisplayChip(QWidget):
         self.affiliated_container = affiliated_container
         self.file_path = file_path
         self.master_ui_widget = master_ui_widget
-        if affiliated_container is None and display_type == self.TaskDisplayType.STAGED_ZONE:
-            raise ValueError("An affiliated container must be designated in order to build a staged zone chip")
+        if ((affiliated_container is None or file_path is None) 
+            and display_type == self.TaskDisplayType.STAGED_ZONE):
+            raise ValueError("An affiliated container and a file path must be designated in order to build a staged zone chip")
         
         container_frame = QFrame()
         container_frame.setObjectName("card")
@@ -55,15 +57,16 @@ class TaskDisplayChip(QWidget):
 
         if allow_custom_tag and self.affiliated_container is not None:
             self.custom_tag_lo = QHBoxLayout()
-            add_custom_tag_btn = QPushButton(self.tr("+ Tag"))
-            add_custom_tag_btn.setAutoDefault(False)
-            add_custom_tag_btn.setObjectName("tagButton")
-            self.custom_tag_lo.addWidget(add_custom_tag_btn)
-            add_custom_tag_btn.clicked.connect(self._add_tag)
+            if self.file_path is not None:
+                add_custom_tag_btn = QPushButton(self.tr("+ Tag"))
+                add_custom_tag_btn.setAutoDefault(False)
+                add_custom_tag_btn.setObjectName("tagButton")
+                self.custom_tag_lo.addWidget(add_custom_tag_btn)
+                add_custom_tag_btn.clicked.connect(self._add_tag)
             tag_info = mount_file_manager.get_tag_info(file_path=self.file_path)
             if tag_info:
                 self.custom_tag_lo.addSpacing(8)
-                for tag_title, tag_config in mount_file_manager.get_tag_info(file_path=self.file_path).items():
+                for tag_title, tag_config in tag_info.items():
                     new_tag = CustomTag(
                         title=tag_title,
                         affiliated_container=self.affiliated_container,
@@ -87,6 +90,8 @@ class TaskDisplayChip(QWidget):
             operation_lo = self._build_detected_ui()
         elif display_type == self.TaskDisplayType.UNSTAGED_ZONE:
             operation_lo = self._build_unstaged_ui()
+        elif display_type == self.TaskDisplayType.UNBINDED_ZONE:
+            operation_lo = self._build_unbinded_ui()
         return operation_lo
 
     def _build_chip_title(self):
@@ -106,7 +111,10 @@ class TaskDisplayChip(QWidget):
         label_lo = QVBoxLayout()
         label_lo.setSpacing(2)
         label_lo.addWidget(QLabel(f"{title}"))
-        label_lo.addWidget(muted_label(self.file_path))
+        if self.file_path is not None:
+            label_lo.addWidget(muted_label(self.file_path))
+        else:
+            label_lo.addWidget(muted_label("Untouched"))
         return label_lo
 
     def _build_tracking_ui(self) -> QHBoxLayout:
@@ -159,19 +167,22 @@ class TaskDisplayChip(QWidget):
 
         return operation_lo
 
-    # def build_unbind_ui(self) -> QHBoxLayout:
-    #     operation_lo = QHBoxLayout()
-    #     chip_title = f" \
-    #         {self.affiliated_container.request_entity(requesting_prop=MSK_Property(prop_name="cut_num", prop_type="CutNo"))} - \
-    #         {self.affiliated_container.request_entity(requesting_prop=MSK_Property(prop_name="work", prop_type="Work"))} \
-    #     "
-    #     file_hyperlink = QLabel(chip_title)
-    #     operation_lo.addWidget(file_hyperlink)
-    #     operation_lo.addStretch()
-    #     stage_btn = QPushButton("Bind")
-    #     operation_lo.addWidget(stage_btn)
+    def _build_unbinded_ui(self) -> QHBoxLayout:
+        operation_lo = QHBoxLayout()
+        chip_title = self._build_chip_title()
+        operation_lo.addLayout(self._build_file_label(chip_title))
+        operation_lo.addStretch()
+        call_btn = QPushButton(self.tr("Call"))
+        call_btn.setAutoDefault(False)
+        call_btn.setProperty("variant", "primary")
+        call_btn.clicked.connect(lambda: self._mount_status_changed(operation_type="CALL"))
+        operation_lo.addWidget(call_btn)
+        import_btn = QPushButton(self.tr("Import"))
+        import_btn.setAutoDefault(False)
+        import_btn.clicked.connect(lambda: self._mount_status_changed(operation_type="IMPORT"))
+        operation_lo.addWidget(import_btn)
 
-    #     return operation_lo
+        return operation_lo
 
     def _mount_status_changed(self, operation_type: str):
         self.mount_status_changed_sig.emit(
@@ -201,6 +212,8 @@ class TaskDisplayChip(QWidget):
         Args:
             event: Mouse double-click event passed by Qt.
         """
+        if self.file_path is None:
+            return
         if event.button() == Qt.MouseButton.LeftButton:
             local_url = QUrl.fromLocalFile(self.file_path)
             open_succed = QDesktopServices.openUrl(local_url)

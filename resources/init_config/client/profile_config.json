@@ -11,6 +11,7 @@
    "file_linkage": {
       "filter_property": [],
       "store_property": [],
+      "artist_property": [],
       "record_field": ""
    },
    "tables": [],

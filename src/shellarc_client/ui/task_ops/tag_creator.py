@@ -1,14 +1,12 @@
 from typing import Optional
-import inspect
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QVBoxLayout, QLabel, QPushButton, 
-    QDialog
+    QDialog, QHBoxLayout, QCheckBox
 )
 
 from shellarc_msk.mskob.container_obj import MSK_Container
-from shellarc_msk.mskob.property_obj import MSK_Property
 from shellarc_client.ui.editor_ops.expr_editor import InlineExpressionEditor, InlineExpressionExecutorMixin
 from shellarc_engine.mount import mount_file_manager
 
@@ -40,7 +38,7 @@ class CustomTag(InlineExpressionExecutorMixin, QLabel):
             title=self.title, 
             expression=self.expression,
             base_color=self.base_color,
-            parent=self.parentWidget()
+            parent=self.parentWidget().parentWidget()
         ).exec()
         super().mouseDoubleClickEvent(event)
         if result == QDialog.DialogCode.Accepted:
@@ -54,8 +52,8 @@ class TagCreatorDialog(QDialog):
                  base_color: Optional[str]="#16a085",
                  parent=None):
         super().__init__(parent=parent)
-        print(self.parentWidget());print("***")
-        self.affiliated_container: MSK_Container = self.parentWidget().affiliated_container
+        self.parent_obj = parent
+        self.affiliated_container: MSK_Container = self.parent_obj.affiliated_container
         self.title = title
         self.expression = expression
         self.base_color = base_color
@@ -72,10 +70,15 @@ class TagCreatorDialog(QDialog):
         self.dialog_lo.addWidget(self.expr_editor)
 
         self.dialog_lo.addSpacing(5)
+        create_btn_lo = QHBoxLayout()
+        self.create_as_common_checkbox = QCheckBox("Create as common")
+        self.create_as_common_checkbox.setChecked(False)
+        create_btn_lo.addWidget(self.create_as_common_checkbox)
         create_btn = QPushButton(self.tr("Create"))
         create_btn.setAutoDefault(False)
         create_btn.clicked.connect(self._create_tag)
-        self.dialog_lo.addWidget(create_btn)
+        create_btn_lo.addWidget(create_btn)
+        self.dialog_lo.addLayout(create_btn_lo)
 
         if self.title is not None:
             delete_btn = QPushButton(self.tr("Delete"))
@@ -91,10 +94,11 @@ class TagCreatorDialog(QDialog):
         self.expression = self.expr_editor.expression_editor.toPlainText()
         self.base_color = self.expr_editor.base_color
         mount_file_manager.write_tag_info(
-            file_path=self.parentWidget().file_path,
+            file_path=self.parent_obj.file_path,
             new_tag_title=self.title,
             new_tag_expression=self.expression,
-            new_tag_basecolor=self.base_color
+            new_tag_basecolor=self.base_color,
+            as_common=self.create_as_common_checkbox.isChecked()
         )
         self.accept()
 
@@ -102,7 +106,7 @@ class TagCreatorDialog(QDialog):
         if self.title is None:
             return
         mount_file_manager.delete_tag_info(
-            file_path=self.parentWidget().file_path,
+            file_path=self.parent_obj.file_path,
             tag_title=self.title
         )
         self.accept()
